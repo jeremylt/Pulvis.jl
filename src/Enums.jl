@@ -115,8 +115,8 @@ Time integrator
 
 # Type:
 
-  - `SemiImplicitEuler`: Semi-implicit Euler
-  - `VelocityVerlet`:    Velocity Verlet
+  - `SemiImplicitEuler`: semi-implicit Euler
+  - `VelocityVerlet`:    velocity Verlet
 
 # Example:
 

@@ -153,7 +153,7 @@ function integratetimestep_sph!(
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
-    # Timestepper pre step routine - TODO
+    # Timestepper pre step routine
     preinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
 
     # Note - updateconnectivitiy method from 4C omitted here because this code is MPI local or run without MPI
@@ -169,6 +169,6 @@ function integratetimestep_sph!(
         statedata,
     )
 
-    # Timestepper post step routine - TODO
+    # Timestepper post step routine
     return nothing
 end

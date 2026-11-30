@@ -116,6 +116,7 @@ Time integrator
 # Type:
 
   - `SemiImplicitEuler`: Semi-implicit Euler
+  - `VelocityVerlet`:    Velocity Verlet
 
 # Example:
 
@@ -125,8 +126,9 @@ TimeIntegrator.Type
 # output
 Enum Pulvis.TimeIntegrator.Type:
 SemiImplicitEuler = 0
+VelocityVerlet = 1
 ```
 """
-@enum Type SemiImplicitEuler
+@enum Type SemiImplicitEuler VelocityVerlet
 
 end # submodule

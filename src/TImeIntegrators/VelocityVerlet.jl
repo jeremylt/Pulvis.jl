@@ -31,7 +31,7 @@ function preinteractionroutine_velocityverlet!(timeinfo, typeinfo, stateinfo, st
 
     for i ∈ 1:length(typeinfo)
         # Update velocity and position, then clear acceleration
-        if typeinfo[i].name != "open boundary"
+        if !occursin("open boundary", typeinfo[i].name)
             statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
         end
         statedata["acceleration"[i]] .= 0.0
@@ -52,7 +52,7 @@ function preinteractionroutine_velocityverlet!(timeinfo, typeinfo, stateinfo, st
            length(statedata["modified velocity"][i]) > 0 &&
            length(statedata["modifed acceleration"][i]) > 0
             statedata["modified velocity"][i] .= statedata["velocity"][i]
-            if typeinfo[i].name != "open boundary"
+            if !occursin("open boundary", typeinfo[i].name)
                 statedata["modified acceleration"][i] .+=
                     timeinfo.dt / 2.0 * statedata["modified acceleration"][i]
             end
@@ -89,7 +89,7 @@ function postinteractionroutine_velocityverlet!(timeinfo, typeinfo, stateinfo, s
 
     for i ∈ 1:length(typeinfo)
         # Update velocity
-        if typeinfo[i].name != "open boundary"
+        if !occursin("open boundary", typeinfo[i].name)
             statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
         end
         statedata["acceleration"[i]] .= 0.0

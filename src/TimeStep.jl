@@ -170,5 +170,6 @@ function integratetimestep_sph!(
     )
 
     # Timestepper post step routine
+    postinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
     return nothing
 end

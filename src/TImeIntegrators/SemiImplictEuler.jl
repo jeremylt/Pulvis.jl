@@ -27,7 +27,7 @@ function preinteractionroutine_semiimpliciteuler!(timeinfo, typeinfo, stateinfo,
 
     for i ∈ 1:length(typeinfo)
         # Update velocity and position, then clear acceleration
-        if typeinfo[i].name != "open boundary"
+        if !occursin("open boundary", typeinfo[i].name)
             statedata["velocity"][i] .+= timeinfo.dt * statedata["acceleration"][i]
         end
         statedata["position"][i] .+= timeinfo.dt * statedata["velocity"][i]

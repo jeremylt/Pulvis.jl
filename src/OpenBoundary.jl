@@ -5,6 +5,7 @@
 isboundarydirichlet::Array{Bool} = []
 boundaryfunctions = []
 boundarynormal::Array{Array{PulvisScalar}} = [[]]
+boundaryplanepoints::Array{Array{PulvisScalar}} = [[]]
 
 """
 ```julia
@@ -111,7 +112,7 @@ function prescribeopenboundarystates!(
     p::StateInfo,
 )
     # Dirichlet
-    boundaryindex = findfirst(t -> t.name == "open boundary, Dirichlet", typeinfo)
+    boundaryindex = findfirst(t -> t.name == "open boundary, Dirichlet phase", typeinfo)
     if typeinfo != nothing
         prescribeopenboundarystates_dirichlet!(
             time,
@@ -123,7 +124,7 @@ function prescribeopenboundarystates!(
     end
 
     # Neumann
-    boundaryindex = findfirst(t -> t.name == "open boundary, Neumann", typeinfo)
+    boundaryindex = findfirst(t -> t.name == "open boundary, Neumann phase", typeinfo)
     if typeinfo != nothing
         prescribeopenboundarystates_neumann!(
             time,
@@ -177,7 +178,7 @@ function checkopenboundaryphasechange!(
     particlestomovetoneumannboundary::Vector{Int} = []
 
     # Fluid particles to move
-    fluidtypeindex = findfirst(t -> t.name == "fluid phase", typeinfo)
+    fluidtypeindex = findfirst(t -> t.name == "fluid, phase 1", typeinfo)
     if fluidtypeindex != nothing
         r = getparticlestatedata(statedata, "position")[fluidtypeindex]
         numparticles = typeinfo[fluidtypeindex].numparticles
@@ -186,7 +187,7 @@ function checkopenboundaryphasechange!(
         for particleid_i ∈ 1:numparticles
             for boundaryid_j ∈ 1:numboundaries
                 distancefromplane =
-                    boundarynormal[boundaryid_j] ⋅ (r_i .- planepoints[boundaryid_j])
+                    boundarynormal[boundaryid_j] ⋅ (r_i .- boundarylanepoints[boundaryid_j])
                 if distancefromplane > 0.0
                     if isdirichletboundary[boundaryid_j]
                         push!(particlestomovetodirichletboundary, particleid_i)
@@ -199,7 +200,7 @@ function checkopenboundaryphasechange!(
     end
 
     # Boundary particles to move
-    for boundaryname ∈ ["open boundary, Dirichlet", "open boundary, Neumann"]
+    for boundaryname ∈ ["open boundary, Dirichlet phase", "open boundary, Neumann phase"]
         particlestomovetofluid::Vector{Int} = []
         particlestoremoveboundary::Vector{Int} = []
 
@@ -231,7 +232,7 @@ function checkopenboundaryphasechange!(
         # Move boundary particles
         copyparticles!(
             boundaryname,
-            "fluid phase",
+            "fluid, phase 1",
             particlestomovetofluid,
             particlestoremoveboundary,
             typeinfo,
@@ -250,8 +251,8 @@ function checkopenboundaryphasechange!(
     # Move fluid particles
     particlestoremovefluid::Vector{Int} = []
     copyparticles!(
-        "fluid phase",
-        "open boundary, Dirichlet",
+        "fluid, phase 1",
+        "open boundary, Dirichlet phase",
         particlestomovetodirichletboundary,
         particlestoremovefluid,
         typeinfo,
@@ -259,14 +260,20 @@ function checkopenboundaryphasechange!(
         statedata,
     )
     copyparticles!(
-        "fluid phase",
-        "open boundary, Neumann",
+        "fluid, phase 1",
+        "open boundary, Neumann phase",
         particlestomovetoneumannboundary,
         particlestoremovefluid,
         typeinfo,
         stateinfo,
         statedata,
     )
-    removeparticles!("fluid phase", particlestoremovefluid, typeinfo, stateinfo, statedata)
+    removeparticles!(
+        "fluid, phase 1",
+        particlestoremovefluid,
+        typeinfo,
+        stateinfo,
+        statedata,
+    )
     return nothing
 end

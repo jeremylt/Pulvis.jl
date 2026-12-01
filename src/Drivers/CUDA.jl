@@ -11,14 +11,14 @@ Compute the density of a single particle on a single GPU thread
 
 # Arguments:
 
-  - `particleids::Array`:     input array of local particle ids by type
-  - `typeids::Array`:         input array of particle type ids
-  - `neighborindexes::Array`: input array of neighbor particle global indexes
-  - `dimension::Int`:         spatial dimension of problem
-  - `r::StateData`:           input arrays of particle positions by particle type and id
-  - `radius::StateData`:      input arrays of particle radi by particle type and id
-  - `m::StateData`:           input arrays of particle masses by particle type and id
-  - `ρ::StateData`:           output arrays of particle densities by particle type and id
+  - `particleids::Array{Int}`:     input array of local particle ids by type
+  - `typeids::Array{Int}`:         input array of particle type ids
+  - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
+  - `dimension::Int`:              spatial dimension of problem
+  - `r::StateData`:                input arrays of particle positions by particle type and id
+  - `radius::StateData`:           input arrays of particle radi by particle type and id
+  - `m::StateData`:                input arrays of particle masses by particle type and id
+  - `ρ::StateData`:                output arrays of particle densities by particle type and id
 
 # Returns:
 
@@ -58,37 +58,46 @@ end
 
 """
 ```julia
-computedensity_cuda!(particleids, typeids, neighborindexes, dimension, p, r, m, ρ)
+computedensity_cuda!(typeinfo, particleids, typeids, neighborindexes, dimension, p, r, m, ρ)
 ```
 
 Compute the density of all particles on the GPU
 
 # Arguments:
 
-  - `particleids::Array`:     input array of local particle ids by type
-  - `typeids::Array`:         input array of particle type ids
-  - `neighborindexes::Array`: input array of neighbor particle global indexes
-  - `dimension::Int`:         spatial dimension of problem
-  - `r::StateData`:           input arrays of particle positions by particle type and id
-  - `radius::StateData`:      input arrays of particle radi by particle type and id
-  - `m::StateData`:           input arrays of particle masses by particle type and id
-  - `ρ::StateData`:           output arrays of particle densities by particle type and id
+  - `typeinfo::Array{TypeInfo}`:   input array of particle type information
+  - `particleids::Array{Int}`:     input array of local particle ids by type
+  - `typeids::Array{Int}`:         input array of particle type ids
+  - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
+  - `dimension::Int`:              spatial dimension of problem
+  - `r::StateData`:                input arrays of particle positions by particle type and id
+  - `radius::StateData`:           input arrays of particle radi by particle type and id
+  - `m::StateData`:                input arrays of particle masses by particle type and id
+  - `ρ::StateData`:                output arrays of particle densities by particle type and id
 
 # Returns:
 
   - nothing
 """
 function computedensity_cuda!(
-    particleids::Array,
-    typeids::Array,
-    neighboridexes::Array,
+    typeinfo::Array{TypeInfo},
+    particleids::Array{Int},
+    typeids::Array{Int},
+    neighboridexes::Array{Int},
     dimension::Int,
     r::StateData,
     radius::StateData,
     m::StateData,
     ρ::StateData,
 )
-    @cuda threads = length(particleids) computedensity_particle!(
+    numfluidparticles = 0
+    if typeinfo[1].name == "fluid, phase 1"
+        numfluidparticles += typeinfo[1].numparticles
+    end
+    if typeinfo[2].name == "fluid, phase 2"
+        numfluidparticles += typeinfo[2].numparticles
+    end
+    @cuda threads = numfluidparticles computedensity_particle!(
         particleids,
         typeids,
         neighborindexes,
@@ -156,13 +165,24 @@ end
 
 """
 ```julia
-computepressure_cuda!(particleids, typeids, ρ, ρ0, c, refdensityfactor, exponent, p)
+computepressure_cuda!(
+    typeinfo,
+    particleids,
+    typeids,
+    ρ,
+    ρ0,
+    c,
+    refdensityfactor,
+    exponent,
+    p,
+)
 ```
 
 Compute the pressure for all particles on the GPU
 
 # Arguments:
 
+  - `typeinfo::Array{TypeInfo}`:             input array of particle type information
   - `particleids::Array{Int}`:               input array of local particle ids by type
   - `typeids::Array{Int}`:                   input array of particle type ids
   - `ρ::StateData`:                          input arrays of particle densities by particle type and id
@@ -177,6 +197,7 @@ Compute the pressure for all particles on the GPU
   - nothing
 """
 function computepressure_cuda!(
+    typeinfo::Array{TypeInfo},
     particleids::Array{Int},
     typeids::Array{Int},
     ρ::StateData,
@@ -186,7 +207,15 @@ function computepressure_cuda!(
     exponent::Array{Int},
     p::StateData,
 )
-    @cuda threads = length(particleids) computepressure_particle!(
+    numfluidparticles = 0
+    if typeinfo[1].name == "fluid, phase 1"
+        numfluidparticles += typeinfo[1].numparticles
+    end
+    if typeinfo[2].name == "fluid, phase 2"
+        numfluidparticles += typeinfo[2].numparticles
+    end
+
+    @cuda threads = numfluidparticles computepressure_particle!(
         particleids,
         typeids,
         ρ,

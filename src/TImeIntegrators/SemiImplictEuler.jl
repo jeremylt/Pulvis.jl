@@ -26,10 +26,12 @@ function preinteractionroutine_semiimpliciteuler!(timeinfo, typeinfo, stateinfo,
         findfirst(s -> s.name == "angular acceleration", stateinfo) != nothing
 
     for i ∈ 1:length(typeinfo)
-        # Update velocity and position, then clear acceleration
-        if !occursin("open boundary", typeinfo[i].name)
-            statedata["velocity"][i] .+= timeinfo.dt * statedata["acceleration"][i]
+        if typeinfo[i].name == "boundary phase" || typeinfo[i].name == "rigid phase"
+            continue
         end
+
+        # Update velocity and position, then clear acceleration
+        statedata["velocity"][i] .+= timeinfo.dt * statedata["acceleration"][i]
         statedata["position"][i] .+= timeinfo.dt * statedata["velocity"][i]
         statedata["acceleration"[i]] .= 0.0
 
@@ -45,6 +47,7 @@ function preinteractionroutine_semiimpliciteuler!(timeinfo, typeinfo, stateinfo,
     end
     return nothing
 end
+
 """
 ```julia
 postinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)

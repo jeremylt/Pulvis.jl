@@ -348,6 +348,42 @@ function typeinfotoids!(
     particleids::Array{Int},
     typeids::Array{Int},
 )
+    # Ensure fluid types at start
+    fluid1typeindex = findfirst(t -> t.name == "fluid, phase 1", typeinfo)
+    fluid2typeindex = findfirst(t -> t.name == "fluid, phase 2", typeinfo)
+    if fluid1typeindex != nothing && fluid1typeindex != 1
+        target = 1
+        temp = typeinfo[target]
+        typeinfo[target] = typeinfo[fluid1typeindex]
+        typeinfo[fluid1typeindex] = temp
+    end
+    if fluid2typeindex != nothing && fluid2typeindex != 2
+        target = 2
+        temp = typeinfo[target]
+        typeinfo[target] = typeinfo[fluid2typeindex]
+        typeinfo[fluid2typeindex] = temp
+    end
+    # Ensure rigid, boundary phases at end
+    boundarytypeindex = findfirst(t -> t.name == "boundary phase", typeinfo)
+    rigidtypeindex = findfirst(t -> t.name == "rigid phase", typeinfo)
+    if rigidtypeindex != nothing
+        target = length(typeinfo)
+        if boundarytypeindex != nothing
+            target -= 1
+        end
+        if rigidtypeindex != target
+            temp = typeinfo[target]
+            typeinfo[target] = typeinfo[rigidtypeindex]
+            typeinfo[rigidtypeindex] = temp
+        end
+    end
+    if boundarytypeindex != nothing && boundarytypeindex != length(typeinfo)
+        target = length(typeinfo)
+        temp = typeinfo[target]
+        typeinfo[target] = typeinfo[boundarytypeindex]
+        typeinfo[boundarytypeindex] = temp
+    end
+
     # Count total particles
     numparticles = 0
     for info ∈ typeinfo

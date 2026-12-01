@@ -30,10 +30,12 @@ function preinteractionroutine_velocityverlet!(timeinfo, typeinfo, stateinfo, st
         findfirst(s -> s.name == "modified acceleration", stateinfo) != nothing
 
     for i ∈ 1:length(typeinfo)
-        # Update velocity and position, then clear acceleration
-        if !occursin("open boundary", typeinfo[i].name)
-            statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
+        if typeinfo[i].name == "boundary phase" || typeinfo[i].name == "rigid phase"
+            continue
         end
+
+        # Update velocity and position, then clear acceleration
+        statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
         statedata["acceleration"[i]] .= 0.0
 
         # Update angular velocity and acceleration
@@ -52,10 +54,8 @@ function preinteractionroutine_velocityverlet!(timeinfo, typeinfo, stateinfo, st
            length(statedata["modified velocity"][i]) > 0 &&
            length(statedata["modifed acceleration"][i]) > 0
             statedata["modified velocity"][i] .= statedata["velocity"][i]
-            if !occursin("open boundary", typeinfo[i].name)
-                statedata["modified acceleration"][i] .+=
-                    timeinfo.dt / 2.0 * statedata["modified acceleration"][i]
-            end
+            statedata["modified acceleration"][i] .+=
+                timeinfo.dt / 2.0 * statedata["modified acceleration"][i]
             statedata["modified acceleration"][i] .= 0.0
             statedata["position"][i] .+= timeinfo.dt * statedata["modified velocity"][i]
         else
@@ -64,6 +64,7 @@ function preinteractionroutine_velocityverlet!(timeinfo, typeinfo, stateinfo, st
     end
     return nothing
 end
+
 """
 ```julia
 postinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
@@ -88,10 +89,12 @@ function postinteractionroutine_velocityverlet!(timeinfo, typeinfo, stateinfo, s
         findfirst(s -> s.name == "angular acceleration", stateinfo) != nothing
 
     for i ∈ 1:length(typeinfo)
-        # Update velocity
-        if !occursin("open boundary", typeinfo[i].name)
-            statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
+        if typeinfo[i].name == "boundary phase" || typeinfo[i].name == "rigid phase"
+            continue
         end
+
+        # Update velocity
+        statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
         statedata["acceleration"[i]] .= 0.0
 
         # Update angular velocity and acceleration

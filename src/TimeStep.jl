@@ -144,7 +144,7 @@ Integrate the time step, using the selected interaction model and performing any
 
   - nothing
 """
-function integratetimestep_sph!(
+function integratetimestep!(
     particleids::Array{Int},
     typeids::Array{Int},
     neighborindexes::Array{Int},

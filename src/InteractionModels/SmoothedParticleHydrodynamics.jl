@@ -48,8 +48,8 @@ function preevaluatetimestep_SPH!(
 )
     # Get state data
     r = getparticlestatedata(statedata, "position")
-    v = getparticlestatedata(statedata, "velocity")
     radius = getparticlestatedata(statedata, "radius")
+    v = getparticlestatedata(statedata, "velocity")
     p = getparticlestatedata(statedata, "pressure")
 
     # Open boundaries
@@ -119,13 +119,34 @@ function evaluatetimestep_SPH!(
     a_modified = getparticlestatedata(statedata, "modified acceleration")
 
     # Compute density field
-    computedensity!(particleids, typeids, neighborindexes, dimension, r, radius, m, ρ)
+    computedensity!(
+        typeinfo,
+        particleids,
+        typeids,
+        neighborindexes,
+        dimension,
+        r,
+        radius,
+        m,
+        ρ,
+    )
 
     # Convert from density to pressure
-    computepressure!(particleids, typeids, ρ, ρ0, c, refdensityfactor, exponent, p)
+    computepressure!(
+        typeinfo,
+        particleids,
+        typeids,
+        ρ,
+        ρ0,
+        c,
+        refdensityfactor,
+        exponent,
+        p,
+    )
 
     # Compute various forces, acceleration, etc from density and pressure
     computeforces!(
+        typeinfo,
         particleids,
         typeids,
         neighborindexes,

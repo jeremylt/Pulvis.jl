@@ -142,6 +142,7 @@ function momentumequationneighbors!(
         absdistance = norm(r_ij)
 
         # Specific coefficient
+        # TODO - for boundary particle need to compute density here or earlier
         dWdr_ij = dwdrij(absdistance, radius[typeid][particleid], dimension)
 
         speccoeff = specificcoefficient(
@@ -166,6 +167,7 @@ function momentumequationneighbors!(
         )
 
         # Shear forces
+        # TODO - for BCs only with NoSlipBoundaryParticle
         shearforces!(
             ρ[typeid][particleid],
             ρ[typeid][neighborid],
@@ -183,8 +185,13 @@ function momentumequationneighbors!(
         )
 
         # Transport velocity - TODO
+        # Two cases, StandardTransportVelocity and GeneralizedTransportVelocity
 
         # Artificial viscosity - TODO
+        # Only when artificial viscosity > 0
+        # Only on NoSlipBoundaryParticles
+
+        # TODO - add force to boundary particle
     end
     return nothing
 end

@@ -142,6 +142,7 @@ end
 """
 ```julia
 computeforces_cpu!(
+    typeinfo,
     particleids,
     typeids,
     neighborids,
@@ -164,6 +165,7 @@ Compute the forces for all particles on the CPU
 
 # Arguments:
 
+  - `typeinfo::Array{TypeInfo}`:      input array of particle type information
   - `particleids::Array{Int}`:        input array of local particle ids by type
   - `typeids::Array{Int}`:            input array of particle type ids
   - `neighborindexes::Array{Int}`:    input array of neighbor particle global indexes
@@ -185,6 +187,7 @@ Compute the forces for all particles on the CPU
   - nothing
 """
 function computeforces_cpu!(
+    typeinfo::Array{TypeInfo},
     particleids::Array{Int},
     typeids::Array{Int},
     neighborindexes::Array{Int},
@@ -201,7 +204,23 @@ function computeforces_cpu!(
     v_modified::StateData,
     a_modified::StateData,
 )
-    @threads for i ∈ 1:length(particleids)
+    numfluidparticles = 0
+    if typeinfo[1].name == "fluid, phase 1"
+        numfluidparticles += typeinfo[1].numparticles
+    end
+    if typeinfo[2].name == "fluid, phase 2"
+        numfluidparticles += typeinfo[2].numparticles
+    end
+    boundaryindex = findfirst(t -> t.name == "open boundary, Dirichlet phase", typeinfo)
+    if boundaryindex != nothing
+        numfluidparticles += typeinfo[boundaryindex].numparticles
+    end
+    boundaryindex = findfirst(t -> t.name == "open boundary, Neumann phase", typeinfo)
+    if boundaryindex != nothing
+        numfluidparticles += typeinfo[boundaryindex].numparticles
+    end
+
+    @threads for i ∈ numfluidparticles
         momentumequationneighbors!(
             i,
             particleids,

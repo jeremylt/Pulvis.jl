@@ -59,5 +59,5 @@ function setmomentumformulation(formulationtype::MomentumFormulation.Type)
     return nothing
 end
 
-# Default momentum formulation - Monagahn
-setmomentumformulation(MomentumFormulation.Monagahn)
+# Default momentum formulation - Adami
+setmomentumformulation(MomentumFormulation.Adami)

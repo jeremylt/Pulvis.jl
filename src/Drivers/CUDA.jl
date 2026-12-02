@@ -390,10 +390,6 @@ function computeforces_cuda!(
     if typeinfo[2].name == "fluid, phase 2"
         numfluidparticles += typeinfo[2].numparticles
     end
-    boundaryindex = findfirst(t -> t.name == "open boundary, Dirichlet phase", typeinfo)
-    if boundaryindex != nothing
-        numfluidparticles += typeinfo[boundaryindex].numparticles
-    end
     boundaryindex = findfirst(t -> t.name == "open boundary, Neumann phase", typeinfo)
     if boundaryindex != nothing
         numfluidparticles += typeinfo[boundaryindex].numparticles

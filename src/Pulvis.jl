@@ -13,6 +13,7 @@ using CUDA
 using Adapt
 using LinearAlgebra: norm, dot, ⋅
 using StaticArrays
+using YAML
 
 # ------------------------------------------------------------------------------
 # Imports

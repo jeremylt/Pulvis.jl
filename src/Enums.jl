@@ -88,7 +88,6 @@ Interaction model
 # Type:
 
   - `SPH`: Smoothed particle hydrodynamics
-  - `PD`:  Peridynamics
   - `DEM`: Discrete element method
 
 # Example:
@@ -99,8 +98,7 @@ InteractionModel.Type
 # output
 Enum Pulvis.InteractionModel.Type:
 SPH = 0
-PD = 1
-DEM = 2
+DEM = 1
 ```
 """
 @enum Type SPH PD DEM

@@ -9,6 +9,43 @@ boundaryplanepoints::Array{Array{PulvisScalar}} = [[]]
 
 """
 ```julia
+prescribeopenboundarystates_neumann!(time, dimension, boundaryid, r, v)
+```
+
+Set values of boundary particles based upon prescribed boundary functions
+
+# Arguments:
+
+  - `time::PulvisScalar`:     current solver time
+  - `dimension::Int`:         spatial dimension of problem
+  - `boundaryid::Array{Int}`: input array of particle boundary ids
+  - `r::Array{PulvisScalar}`: input array of particle positions
+  - `p::Array{PulvisScalar}`: output array of particle pressures
+
+# Returns:
+
+  - nothing
+"""
+function prescribeopenboundarystates_neumann!(
+    time::PulvisScalar,
+    dimension::Int,
+    boundaryid::Array{Int},
+    r::Array{PulvisScalar},
+    v::Array{PulvisScalar},
+)
+    numparticles = length(boundaryid)
+
+    for particleid_i ∈ 1:numparticles
+        boundaryid_i = boundaryid[particleid_i]
+        r_i = view(r, ((particleid_i-1)*dimension+1):(particleid_i*dimension))
+
+        p[particleid_i] .= boundaryfunctions[boundaryid_i](r_i, time, 0)
+    end
+    return nothing
+end
+
+"""
+```julia
 prescribeopenboundarystates_dirichlet!(time, dimension, boundaryid, r, v)
 ```
 
@@ -47,43 +84,6 @@ end
 
 """
 ```julia
-prescribeopenboundarystates_neumann!(time, dimension, boundaryid, r, v)
-```
-
-Set values of boundary particles based upon prescribed boundary functions
-
-# Arguments:
-
-  - `time::PulvisScalar`:     current solver time
-  - `dimension::Int`:         spatial dimension of problem
-  - `boundaryid::Array{Int}`: input array of particle boundary ids
-  - `r::Array{PulvisScalar}`: input array of particle positions
-  - `p::Array{PulvisScalar}`: output array of particle pressures
-
-# Returns:
-
-  - nothing
-"""
-function prescribeopenboundarystates_neumann!(
-    time::PulvisScalar,
-    dimension::Int,
-    boundaryid::Array{Int},
-    r::Array{PulvisScalar},
-    v::Array{PulvisScalar},
-)
-    numparticles = length(boundaryid)
-
-    for particleid_i ∈ 1:numparticles
-        boundaryid_i = boundaryid[particleid_i]
-        r_i = view(r, ((particleid_i-1)*dimension+1):(particleid_i*dimension))
-
-        p[particleid_i] .= boundaryfunctions[boundaryid_i](r_i, time, 0)
-    end
-    return nothing
-end
-
-"""
-```julia
 prescribeopenboundarystates!(time, dimension, boundaryid, r, v)
 ```
 
@@ -111,18 +111,6 @@ function prescribeopenboundarystates!(
     v::StateInfo,
     p::StateInfo,
 )
-    # Dirichlet
-    boundaryindex = findfirst(t -> t.name == "open boundary, Dirichlet phase", typeinfo)
-    if typeinfo != nothing
-        prescribeopenboundarystates_dirichlet!(
-            time,
-            dimension,
-            boundaryid[boundaryindex],
-            r[boundaryindex],
-            v[boundaryindex],
-        )
-    end
-
     # Neumann
     boundaryindex = findfirst(t -> t.name == "open boundary, Neumann phase", typeinfo)
     if typeinfo != nothing
@@ -132,6 +120,18 @@ function prescribeopenboundarystates!(
             boundaryid[boundaryindex],
             r[boundaryindex],
             p[boundaryindex],
+        )
+    end
+
+    # Dirichlet
+    boundaryindex = findfirst(t -> t.name == "open boundary, Dirichlet phase", typeinfo)
+    if typeinfo != nothing
+        prescribeopenboundarystates_dirichlet!(
+            time,
+            dimension,
+            boundaryid[boundaryindex],
+            r[boundaryindex],
+            v[boundaryindex],
         )
     end
     return nothing
@@ -200,7 +200,7 @@ function checkopenboundaryphasechange!(
     end
 
     # Boundary particles to move
-    for boundaryname ∈ ["open boundary, Dirichlet phase", "open boundary, Neumann phase"]
+    for boundaryname ∈ ["open boundary, Neumann phase", "Open boundary, Dirichlet phase"]
         particlestomovetofluid::Vector{Int} = []
         particlestoremoveboundary::Vector{Int} = []
 
@@ -252,8 +252,8 @@ function checkopenboundaryphasechange!(
     particlestoremovefluid::Vector{Int} = []
     copyparticles!(
         "fluid, phase 1",
-        "open boundary, Dirichlet phase",
-        particlestomovetodirichletboundary,
+        "open boundary, Neumann phase",
+        particlestomovetoneumannboundary,
         particlestoremovefluid,
         typeinfo,
         stateinfo,
@@ -261,8 +261,8 @@ function checkopenboundaryphasechange!(
     )
     copyparticles!(
         "fluid, phase 1",
-        "open boundary, Neumann phase",
-        particlestomovetoneumannboundary,
+        "open boundary, Dirichlet phase",
+        particlestomovetodirichletboundary,
         particlestoremovefluid,
         typeinfo,
         stateinfo,

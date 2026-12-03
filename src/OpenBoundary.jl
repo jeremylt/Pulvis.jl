@@ -2,10 +2,12 @@
 # Open boundary conditions
 # ------------------------------------------------------------------------------
 
-isboundarydirichlet::Array{Bool} = []
-boundaryfunctions = []
-boundarynormal::Array{Array{PulvisScalar}} = [[]]
-boundaryplanepoints::Array{Array{PulvisScalar}} = [[]]
+boundaryfunctions_neumann = []
+boundarynormal_neumann::Array{Array{PulvisScalar}} = [[]]
+boundaryplanepoints_neumann::Array{Array{PulvisScalar}} = [[]]
+boundaryfunctions_dirichlet = []
+boundarynormal_dirichlet::Array{Array{PulvisScalar}} = [[]]
+boundaryplanepoints_dirichlet::Array{Array{PulvisScalar}} = [[]]
 
 """
 ```julia
@@ -39,7 +41,7 @@ function prescribeopenboundarystates_neumann!(
         boundaryid_i = boundaryid[particleid_i]
         r_i = view(r, ((particleid_i-1)*dimension+1):(particleid_i*dimension))
 
-        p[particleid_i] .= boundaryfunctions[boundaryid_i](r_i, time, 0)
+        p[particleid_i] .= boundaryfunctions_neumann[boundaryid_i](r_i, time, 0)
     end
     return nothing
 end
@@ -77,7 +79,8 @@ function prescribeopenboundarystates_dirichlet!(
         r_i = view(r, ((particleid_i-1)*dimension+1):(particleid_i*dimension))
 
         v[((particleid_i-1)*dimension+1):(particleid_i*dimension)] .=
-            -boundaryfunctions[boundaryid_i](r_i, time, 0) * boundarynormal[boundaryid_i]
+            -boundaryfunctions_dirichlet[boundaryid_i](r_i, time, 0) *
+            boundarynormal_dirichlet[boundaryid_i]
     end
     return nothing
 end
@@ -182,18 +185,24 @@ function checkopenboundaryphasechange!(
     if fluidtypeindex != nothing
         r = getparticlestatedata(statedata, "position")[fluidtypeindex]
         numparticles = typeinfo[fluidtypeindex].numparticles
-        numboundaries = length(boundarynormals)
+        numboundaries_neumann = length(boundarynormals_neumann)
+        numboundaries_dirichlet = length(boundarynormals_dirichlet)
 
         for particleid_i ∈ 1:numparticles
-            for boundaryid_j ∈ 1:numboundaries
+            for boundaryid_j ∈ 1:numboundaries_neumann
                 distancefromplane =
-                    boundarynormal[boundaryid_j] ⋅ (r_i .- boundarylanepoints[boundaryid_j])
+                    boundarynormal_neumann[boundaryid_j] ⋅
+                    (r_i .- boundaryplanepoints_neumann[boundaryid_j])
                 if distancefromplane > 0.0
-                    if isdirichletboundary[boundaryid_j]
-                        push!(particlestomovetodirichletboundary, particleid_i)
-                    else
-                        push!(particlestomovetoneumannboundary, particleid_i)
-                    end
+                    push!(particlestomovetoneumannboundary, particleid_i)
+                end
+            end
+            for boundaryid_j ∈ 1:numboundaries_dirichlet
+                distancefromplane =
+                    boundarynormal_dirichlet[boundaryid_j] ⋅
+                    (r_i .- boundaryplanepoints_dirichlet[boundaryid_j])
+                if distancefromplane > 0.0
+                    push!(particlestomovetodirichletboundary, particleid_i)
                 end
             end
         end
@@ -206,10 +215,18 @@ function checkopenboundaryphasechange!(
 
         boundarytypeindex = findfirst(t -> t.name == boundaryname, typeinfo)
         if boundarytypeindex != nothing
+            boundarynormal =
+                boundaryname =
+                    "open boundary, Neumann phase" ? boundarynormal_neumann :
+                    boundarynormal_dirichlet
+            planepoints =
+                boundaryname =
+                    "open boundary, Neumann phase" ? planepoints_neumann :
+                    planepoints_dirichlet
             boundaryid = getparticlestatedata(statedata, "boundary id")[boundarytypeindex]
             r = getparticlestatedata(statedata, "position")[boundarytypeindex]
-            numparticles = typeinfo[boundarytypeindex].numparticles
 
+            numparticles = typeinfo[boundarytypeindex].numparticles
             for particleid_i ∈ 1:numparticles
                 boundaryid_i = boundaryid[particleid_i]
                 r_i = view(r, ((particleid_i-1)*dimension+1):(particleid_i*dimension))

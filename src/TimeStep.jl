@@ -51,7 +51,6 @@ function timeloop!(
         # Pre time step routines
         preevaluatetimestep!(
             bininfo,
-            dimension,
             timeinfo[1].current,
             typeinfo,
             stateinfo,
@@ -77,7 +76,6 @@ function timeloop!(
             particleids,
             typeids,
             neighborindexes,
-            dimension,
             typeinfo,
             stateinfo,
             statedata,

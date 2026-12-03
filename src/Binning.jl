@@ -7,7 +7,7 @@ binids::Vector{Int} = []
 
 """
 ```julia
-binidtodimids(bininfo, dimension, binid)
+binidtodimids(bininfo, binid)
 ```
 
 Convert bin id to x/y/z ids
@@ -15,7 +15,6 @@ Convert bin id to x/y/z ids
 # Arguments:
 
   - `bininfo::BinInfo`: info about background bin layout
-  - `dimension::Int`:   spatial dimension of problem
   - `binid::Int`:       id of bin to get neighbors for
 
 # Returns:
@@ -33,30 +32,24 @@ counts = Array{Int}(ceil.((upper - lower) / width))
 bininfo = BinInfo(lower, upper, width, counts)
 
 # verify
-@assert Pulvis.binidtodimids(bininfo, 3, 1) == (1, 1, 1)
-@assert Pulvis.binidtodimids(bininfo, 3, 14) == (2, 2, 2)
-@assert Pulvis.binidtodimids(bininfo, 3, 27) == (3, 3, 3)
+@assert Pulvis.binidtodimids(bininfo, 1) == (1, 1, 1)
+@assert Pulvis.binidtodimids(bininfo, 14) == (2, 2, 2)
+@assert Pulvis.binidtodimids(bininfo, 27) == (3, 3, 3)
 
 # output
 
 ```
 """
-function binidtodimids(bininfo::BinInfo, dimension::Int, binid::Int)
+function binidtodimids(bininfo::BinInfo, binid::Int)
     xid = mod1(binid, bininfo.counts[1])
-    yid = 1
-    if dimension > 1
-        yid = ceil(mod1(binid, bininfo.counts[1] * bininfo.counts[2]) / bininfo.counts[1])
-    end
-    zid = 1
-    if dimension > 2
-        zid = ceil(binid / (bininfo.counts[1] * bininfo.counts[2]))
-    end
+    yid = ceil(mod1(binid, bininfo.counts[1] * bininfo.counts[2]) / bininfo.counts[1])
+    zid = ceil(binid / (bininfo.counts[1] * bininfo.counts[2]))
     return (xid, yid, zid)
 end
 
 """
 ```julia
-getneighborbinids!(bininfo, dimension, binid, neighborbinids)
+getneighborbinids!(bininfo, binid, neighborbinids)
 ```
 
 Get ids of neighboring bin based upon binid
@@ -64,7 +57,6 @@ Get ids of neighboring bin based upon binid
 # Arguments:
 
   - `bininfo::BinInfo`:            info about background bin layout
-  - `dimension::Int`:              spatial dimension of problem
   - `binid::Int`:                  id of bin to get neighbors for
   - `neighborbinids::Vector{Int}`: input/output array of neighbor bin ids
 
@@ -85,19 +77,19 @@ neighborbinids::Array{Int} = []
 resize!(neighborbinids, 28)
 
 # middle
-Pulvis.getneighborbinids!(bininfo, 3, 14, neighborbinids)
+Pulvis.getneighborbinids!(bininfo, 14, neighborbinids)
 
 # verify
 @assert neighborbinids[1:27] == 1:27
 
 # low corner
-Pulvis.getneighborbinids!(bininfo, 3, 1, neighborbinids)
+Pulvis.getneighborbinids!(bininfo, 1, neighborbinids)
 
 # verify
 @assert neighborbinids[1:9] == [1, 2, 4, 5, 10, 11, 13, 14, -1]
 
 # high corner
-Pulvis.getneighborbinids!(bininfo, 3, 27, neighborbinids)
+Pulvis.getneighborbinids!(bininfo, 27, neighborbinids)
 
 # verify
 @assert neighborbinids[1:9] == [14, 15, 17, 18, 23, 24, 26, 27, -1]
@@ -106,25 +98,14 @@ Pulvis.getneighborbinids!(bininfo, 3, 27, neighborbinids)
 
 ```
 """
-function getneighborbinids!(
-    bininfo::BinInfo,
-    dimension::Int,
-    binid::Int,
-    neighborbinids::Vector{Int},
-)
+function getneighborbinids!(bininfo::BinInfo, binid::Int, neighborbinids::Vector{Int})
     # Reconstruct x/y/z ids
-    (xid, yid, zid) = binidtodimids(bininfo, dimension, binid)
+    (xid, yid, zid) = binidtodimids(bininfo, binid)
 
     # Build neighbor ids
     xrange = max(xid-1, 1):min(xid+1, bininfo.counts[1])
-    yrange = 1:1
-    if dimension > 1
-        yrange = max(yid-1, 1):min(yid+1, bininfo.counts[2])
-    end
-    zrange = 1:1
-    if dimension > 1
-        zrange = max(zid-1, 1):min(zid+1, bininfo.counts[3])
-    end
+    yrange = max(yid-1, 1):min(yid+1, bininfo.counts[2])
+    zrange = max(zid-1, 1):min(zid+1, bininfo.counts[3])
 
     count = 1
     for k ∈ zrange
@@ -144,7 +125,7 @@ end
 
 """
 ```julia
-particlepositiontobinid(bininfo, dimension, r)
+particlepositiontobinid(bininfo, r)
 ```
 
 Convert particle coordinates to bin id
@@ -152,7 +133,6 @@ Convert particle coordinates to bin id
 # Arguments:
 
   - `bininfo::BinInfo`:       info about background bin layout
-  - `dimension::Int`:         spatial dimension of problem
   - `r::Array{PulvisScalar}`: input array of particle position
 
 # Returns:
@@ -173,37 +153,27 @@ bininfo = BinInfo(lower, upper, width, counts)
 r = [0.75, 3.0, 4.7]
 
 # verify
-@assert Pulvis.particlepositiontobinid(bininfo, 1, r) == 3
-@assert Pulvis.particlepositiontobinid(bininfo, 2, r) == 27
-@assert Pulvis.particlepositiontobinid(bininfo, 3, r) == 279
+@assert Pulvis.particlepositiontobinid(bininfo, r) == 279
 
 # output
 
 ```
 """
-function particlepositiontobinid(
-    bininfo::BinInfo,
-    dimension::Int,
-    r::AbstractArray{PulvisScalar},
-)
+function particlepositiontobinid(bininfo::BinInfo, r::AbstractArray{PulvisScalar})
     binid = max(ceil(Int, (r[1] - bininfo.lower[1]) / bininfo.width), 1)
-    if dimension > 1
-        binid +=
-            max((ceil(Int, (r[2] - bininfo.lower[2]) / bininfo.width) - 1), 0) *
-            bininfo.counts[1]
-    end
-    if dimension > 2
-        binid +=
-            max((ceil(Int, (r[3] - bininfo.lower[3]) / bininfo.width) - 1), 0) *
-            bininfo.counts[1] *
-            bininfo.counts[2]
-    end
+    binid +=
+        max((ceil(Int, (r[2] - bininfo.lower[2]) / bininfo.width) - 1), 0) *
+        bininfo.counts[1]
+    binid +=
+        max((ceil(Int, (r[3] - bininfo.lower[3]) / bininfo.width) - 1), 0) *
+        bininfo.counts[1] *
+        bininfo.counts[2]
     return binid
 end
 
 """
 ```julia
-particlestobins(bininfo, dimension, r)
+particlestobins(bininfo, r)
 ```
 
 Assign particles to bins
@@ -211,7 +181,6 @@ Assign particles to bins
 # Arguments:
 
   - `bininfo::BinInfo`:          info about background bin layout
-  - `dimension::Int`:            spatial dimension of problem
   - `r::StateData`:              input arrays of particle positions by particle type and id
   - `bins::Vector{Vector{Int}}`: input/output arrays of global particle indexes included in each bin
   - `particleids::Array{Int}`:   input/output array of bin ids for each particle
@@ -236,7 +205,7 @@ binids::Array{Int} = []
 r = StateData{2}([[0.0, 1.5, 2.5, 0.0, 1.0, 2.0], [1.0, 3.0, 5.0]])
 
 # assign particles to bins
-Pulvis.particlestobins!(bininfo, 3, r, bins, binids)
+Pulvis.particlestobins!(bininfo, r, bins, binids)
 
 # verify
 @assert bins == [[1, 2], [], [], [], [], [3]]
@@ -246,7 +215,7 @@ Pulvis.particlestobins!(bininfo, 3, r, bins, binids)
 r = StateData{2}([[0.0, 2.5, 2.5, 0.0, 1.0, 2.0, 0.5, 2.0, 3.5], [1.0, 3.0, 5.0]])
 
 # assign particles to new bins
-Pulvis.particlestobins!(bininfo, 3, r, bins, binids)
+Pulvis.particlestobins!(bininfo, r, bins, binids)
 
 # verify
 @assert bins == [[2], [1], [3], [], [], [4]]
@@ -258,19 +227,14 @@ Pulvis.particlestobins!(bininfo, 3, r, bins, binids)
 """
 function particlestobins!(
     bininfo::BinInfo,
-    dimension::Int,
     r::StateData,
     bins::Vector{Vector{Int}},
     binids::Array{Int},
 )
     # Allocate bin vectors, if needed
     totalbins = bininfo.counts[1]
-    if dimension > 1
-        totalbins *= bininfo.counts[2]
-    end
-    if dimension > 2
-        totalbins *= bininfo.counts[3]
-    end
+    totalbins *= bininfo.counts[2]
+    totalbins *= bininfo.counts[3]
     if length(bins) < totalbins
         for i ∈ (length(bins)+1):totalbins
             push!(bins, Vector{Int}([]))
@@ -285,16 +249,12 @@ function particlestobins!(
     # Populate bins
     count = 0
     for t ∈ 1:length(r)
-        numparticles = Int(length(r[t]) / dimension)
-        if length(binids) < length(r[t]) / dimension + count
+        numparticles = Int(length(r[t]) / 3)
+        if length(binids) < length(r[t]) / 3 + count
             resize!(binids, numparticles + count)
         end
         for i ∈ 1:numparticles
-            binid = particlepositiontobinid(
-                bininfo,
-                dimension,
-                view(r[t], Int((i-1)*dimension+1):Int(i*dimension)),
-            )
+            binid = particlepositiontobinid(bininfo, view(r[t], Int((i-1)*3+1):Int(i*3)))
             push!(bins[binid], i + count)
             binids[i+count] = binid
         end
@@ -376,7 +336,6 @@ end
 buildpairlist!(
     typeinfo,
     bininfo,
-    dimension,
     r,
     radius,
     particleids,
@@ -392,7 +351,6 @@ Populate list of particle pairs
   - `bininfo::BinInfo`:            info about background bin layout
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information
-  - `dimension::Int`:              spatial dimension of problem
   - `r::StateData`:                input arrays of particle positions by particle type and id
   - `radius::StateData`:           input arrays of particle radi by particle type and id
   - `particleids::Array{Int}`:     output array of local particle ids by type
@@ -429,7 +387,6 @@ neighborindexes::AbstractArray{Int} = []
 Pulvis.buildpairlist!(
     typeinfo,
     bininfo,
-    3,
     r,
     radius,
     particleids,
@@ -451,7 +408,6 @@ Pulvis.buildpairlist!(
 function buildpairlist!(
     typeinfo::Array{TypeInfo},
     bininfo::BinInfo,
-    dimension::Int,
     r::StateData,
     radius::StateData,
     particleids::Array{Int},
@@ -463,13 +419,13 @@ function buildpairlist!(
     numparticles = length(particleids)
 
     # Map particles to bins
-    particlestobins!(bininfo, dimension, r, bins, binids)
+    particlestobins!(bininfo, r, bins, binids)
 
     # Compute neighbors
     empty!(neighborindexes)
     resize!(neighborindexes, numparticles + 1)
     neighborbinids::Array{Int} = []
-    resize!(neighborbinids, 3^dimension + 1)
+    resize!(neighborbinids, 3^3 + 1)
 
     # Loop over global particle ids
     current = numparticles + 2
@@ -480,14 +436,14 @@ function buildpairlist!(
         # Particle location
         typeid = typeids[particleindex]
         particleid = particleids[particleindex]
-        r_i = view(r[typeid], ((particleid-1)*dimension+1):(particleid*dimension))
+        r_i = view(r[typeid], ((particleid-1)*3+1):(particleid*3))
 
         # Interaction radius
         radius_i = radius[typeid][particleid]
 
         # Check each neighbor bin
         binid = binids[particleindex]
-        getneighborbinids!(bininfo, dimension, binid, neighborbinids)
+        getneighborbinids!(bininfo, binid, neighborbinids)
         for neighborbin ∈ neighborbinids
             if neighborbin == -1
                 break
@@ -501,10 +457,7 @@ function buildpairlist!(
                 # Neighbor location
                 neighbortypeid = typeids[neighborindex]
                 neighborid = particleids[neighborindex]
-                r_j = view(
-                    r[neighbortypeid],
-                    ((neighborid-1)*dimension+1):(neighborid*dimension),
-                )
+                r_j = view(r[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3))
                 if norm(r_i - r_j) <= radius_i
                     push!(neighborindexes, neighborindex)
                     current += 1

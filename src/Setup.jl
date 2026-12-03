@@ -43,6 +43,16 @@ typenamefourctopulvis = Dict(
     "pdphase" => "peridynamics phase",
 )
 
+typenamepulvistofourc = Dict(
+    "fluid, phase 1" => "phase1",
+    "fluid, phase 2" => "phase2",
+    "open boundary, Neumann phase" => "neumannphase",
+    "open boundary, Dirichlet phase" => "dirichletphase",
+    "rigid phase" => "rigidphase",
+    "boundary phase" => "boundaryphase",
+    "peridynamics phase" => "pdphase",
+)
+
 """
 ```julia
 setup!(
@@ -147,78 +157,61 @@ function generateinitialparticles!(
 
     # Time info
     currenttime = 0
-    dt = 0.01
-    if haskey(data["PARTICLE DYNAMIC"], "TIMESTEP")
-        dt = data["PARTICLE DYNAMIC"]["TIMESTEP"]
-    end
-    finaltime = 1.0
-    if haskey(data["PARTICLE DYNAMIC"], "MAXTIME")
-        finaltime = data["PARTICLE DYNAMIC"]["MAXTIME"]
-    end
+    dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
+    finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
     empty!(timeinfo)
     push!(timeinfo, TimeInfo(0, currenttime, dt, finaltime))
 
     # Time integrator
-    timeintegrator = TimeIntegrator.SemiImplicitEuler
-    if haskey(data["PARTICLE DYNAMIC"], "DYNAMICTYPE")
-        timeintegrator =
-            timeintegratorfourctopulvis[data["PARTICLE DYNAMIC"]["DYNAMICTYPE"]]
-    end
+    timeintegrator =
+        get(data["PARTICLE DYNAMIC"], "DYNAMICTYPE", TimeIntegrator.SemiImplicitEuler)
     settimeintegrator(timeintegrator)
 
     # Interaction model
-    interactionmodel = InteractionModel.SPH
-    if haskey(data["PARTICLE DYNAMIC"], "INTERACTION")
-        interactionmodel =
-            interactionmodelfourctopulvis[data["PARTICLE DYNAMIC"]["INTERACTION"]]
-    end
+    interactionmodel = get(data["PARTICLE DYNAMIC"], "INTERACTION", InteractionModel.SPH)
     setinteractionmodel(interactionmodel)
 
     # Kernel parameters
-    kerneltype = Kernel.CubicSpline
-    if haskey(data["PARTICLE DYNAMIC/SPH"], "KERNEL")
-        kerneltype = kerneltypefourctopulvis[data["PARTICLE DYNAMIC/SPH"]["KERNEL"]]
-    end
+    kerneltype = get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", Kernel.CubicSpline)
     setkerneltype(kerneltype)
-    global dimension = 1
-    if haskey(data["PARTICLE DYNAMIC/SPH"], "KERNEL_SPACE_DIM")
-        dimension =
-            kerneldimensionfourctopulvis[data["PARTICLE DYNAMIC/SPH"]["KERNEL_SPACE_DIM"]]
-    end
+    global dimension = get(data["PARTICLE DYNAMIC/SPH"], "KERNEL_SPACE_DIM", 1)
 
     # Equations of state
-    equationsofstate = EquationOfState.GenTait
-    if haskey(data["PARTICLE DYNAMIC/SPH"], "EQUATIONOFSTATE")
-        equationsofstate =
-            equationsofstatefourctopulvis[data["PARTICLE DYNAMIC/SPH"]["EQUATIONOFSTATE"]]
-    end
+    equationsofstate =
+        get(data["PARTICLE DYNAMIC/SPH"], "EQUATIONOFSTATE", EquationOfState.GenTait)
     setequationsofstate(equationsofstate)
 
     # Momentum formulation
-    momentumformulation = MomentumFormulation.Adami
-    if haskey(data["PARTICLE DYNAMIC/SPH"], "MOMENTUMFORMULATION")
-        momentumformulation =
-            momentumformulationfourctopulvis[data["PARTICLE DYNAMIC/SPH"]["MOMENTUMFORMULATION"]]
-    end
+    momentumformulation =
+        get(data["PARTICLE DYNAMIC/SPH"], "MOMENTUMFORMULATION", MomentumFormulation.Adami)
     setmomentumformulation(momentumformulation)
 
     # Type Info
-    typenamesunordered = [
-        typenamefourctopulvis[name] for
-        name ∈ split(data["PARTICLE DYNAMIC"]["PHASE_TO_MATERIAL_ID"])[1:2:end]
+    # -- particle types
+    typenamesfourc =
+        [name for name ∈ split(data["PARTICLE DYNAMIC"]["PHASE_TO_MATERIAL_ID"])[1:2:end]]
+    materialids = [
+        parse(Int, id) for
+        id ∈ split(data["PARTICLE DYNAMIC"]["PHASE_TO_MATERIAL_ID"])[2:2:end]
     ]
-    typenames = filter!(name -> name ∈ typenamesunordered, copy(typenamesordered))
-
+    # -- particle counts
+    dataparticles = [split(line) for line ∈ data["PARTICLES"]]
+    particlecounts = [count(p -> p[2] == name, dataparticles) for name ∈ typenamesfourc]
+    # -- typeinfo
     empty!(typeinfo)
-    for name ∈ typenames
-        push!(typeinfo, TypeInfo(name, 0))
+    for typename ∈ typenamesordered
+        fourctypename = typenamespulvistofourc[name]
+        index = findfirst(t -> t == fourctypename, typenamesfourc)
+        if index != nothing
+            push!(typeinfo, TypeInfo(name, particlecounts[index]))
+        end
     end
 
     # State info
     # -- default states
-    addparticlestate!("position", dimension, stateinfo)
-    addparticlestate!("velocity", dimension, stateinfo)
-    addparticlestate!("acceleration", dimension, stateinfo)
+    addparticlestate!("position", 3, stateinfo)
+    addparticlestate!("velocity", 3, stateinfo)
+    addparticlestate!("acceleration", 3, stateinfo)
     addparticlestate!("mass", 1, stateinfo)
     addparticlestate!("radius", 1, stateinfo)
     addparticlestate!("density", 1, stateinfo)
@@ -228,17 +221,90 @@ function generateinitialparticles!(
        "boundary phase" ∈ typenames ||
        "peridynamics phase" ∈ typenames
         addparticlestate!("boundary pressure", 1, stateinfo)
-        addparticlestate!("boundary velocity", dimension, stateinfo)
+        addparticlestate!("boundary velocity", 3, stateinfo)
     end
     # -- open boundary phases
     if "open boundary, Neumann phase" ∈ typenames ||
        "open boundary, Dirichlet phase" ∈ typenames
         addparticlestate!("open boundary id", 1, stateinfo)
     end
-    # -- Velocity Verlet fields
-    if timeintegrator == TimeIntegrator.VelocityVerlet
-        addparticlestate!("modified velocity", dimension, stateinfo)
-        addparticlestate!("modified acceleration", dimension, stateinfo)
+    # -- Transport velocity - TODO
+    #if timeintegrator == TimeIntegrator.VelocityVerlet
+    #    addparticlestate!("modified velocity", 3, stateinfo)
+    #    addparticlestate!("modified acceleration", 3, stateinfo)
+    #end
+
+    # Particle data
+    # -- allocate memory
+    for typename ∈ typenames
+        addparticlestatedata!(
+            typename,
+            typeinfo,
+            ["position", "velocity", "acceleration", "mass", "radius"],
+            stateinfo,
+            statedata,
+        )
+        if typename ∈ ["boundary phase", "rigid phase", "peridynamics phase"]
+            addparticlestatedata!(
+                typename,
+                typeinfo,
+                ["boundary pressure", "boundary velocity"],
+                stateinfo,
+                statedata,
+            )
+        else
+            addparticlestatedata!(
+                typename,
+                typeinfo,
+                ["density", "pressure"],
+                stateinfo,
+                statedata,
+            )
+            if typename ∈ ["open boundary, Neumann phase", "open boundary, Dirichlet phase"]
+                addparticlestatedata!(
+                    typename,
+                    typeinfo,
+                    ["open boundary id"],
+                    stateinfo,
+                    statedata,
+                )
+            end
+        end
+    end
+    particlesadded = fill!(Vector{Int}(undef, length(typeinfo)), 0)
+    typeindexes = Dict()
+    for typenamefourc ∈ typenamesfourc
+        typenamepulvis = typenamesfourctopulvis[typenamefourc]
+        typeindexes[typenamefourc] = findfirst(t -> t.name == typenamepulvis, typeinfo)
+    end
+    neumanncount =
+        length(get(data["PARTICLE DYNAMIC/OPEN BOUNDARIES"], "NEUMANN_BOUNDARIES", []))
+    # -- read each particle
+    for line ∈ dataparticles
+        typenamefourc = line[2]
+        typeindex = typeindexes[typenamefourc]
+        particlesadded[typeindex] += 1
+        particleid = particlesadded[typeindex]
+        # -- position
+        posindex = findfirst(d -> d == "POS", line)
+        @assert posindex != nothing "POS is a mandatory field"
+        for i ∈ 1:3
+            statedata[typeindex][1][(particleid-1)*3+i] =
+                parse(PulvisScalar, line[posindex+i])
+        end
+        # -- radius
+        radindex = findfirst(d -> d == "RAD", line)
+        if radindex != nothing
+            statedata[typeindex][5][particleid] = parse(PulvisScalar, line[radindex+1])
+        end
+        # -- open boundary id
+        boundaryindex = findfirst(d -> d == "BOUNDARYID", line)
+        if boundaryindex != nothing
+            idindex = findfirst(s -> s.name == "open boundary id", stateinfo)
+            statedata[typeindex][idindex][particleid] =
+                parse(Int, line[boundaryindex+1]) +
+                (typenamefourc == "neumannphase" ? 0 : neumanncount)
+        end
     end
     return nothing
 end

@@ -4,7 +4,7 @@
 
 """
 ```julia
-gradwij!(r_ij, support, e_ij, gradW_ij)
+gradwij!(r_ij, support, dimension, e_ij, gradW_ij)
 ```
 
 Compute the gradient of the kernel
@@ -13,7 +13,7 @@ Compute the gradient of the kernel
 
   - `r_ij::PulvisScalar`:            distance between particles
   - `support::PulvisScalar`:         support radius
-  - `dimension::PulvisScalar`:       spatial dimension
+  - `dimension::Int`:                spatial dimension
   - `e_ij::Array{PulvisScalar}`:     input array of normalized distance between particles
   - `gradW_ij::Array{PulvisScalar}`: output array of kernel gradient
 

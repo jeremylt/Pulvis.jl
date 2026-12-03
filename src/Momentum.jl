@@ -60,15 +60,15 @@ neighborindexes = [3, 5, 2, 3]
 μ_dynamic = [1.1, 1.2]
 μ_bulk = [2.1, 2.2]
 dimension = 2
-r = StateData{2}([[1.0, 1.0, 1.1, 1.2], [1.3, 1.4]])
+r = StateData{2}([[1.0, 1.0, 0.0, 1.1, 1.2, 0.0], [1.3, 1.4, 0.0]])
 radius = StateData{2}([[1.0, 1.1], [1.2]])
 m = StateData{2}([[42.0, 13.0], [14.0]])
 ρ = StateData{2}([[1.0, 2.0], [3.0]])
 p = StateData{2}([[1.0, 2.0], [3.0]])
-v = StateData{2}([[1.0, 2.0, 1.1, 2.1], [3.0, 3.1]])
-a = StateData{2}([[1.0, 2.0, 0.0, 0.0], [0.0, 0.0]])
-v_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0], [0.0, 0.0]])
-a_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0], [0.0, 0.0]])
+v = StateData{2}([[1.0, 2.0, 0.0, 1.1, 2.1, 0.0], [3.0, 3.1, 0.0]])
+a = StateData{2}([[1.0, 2.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
+v_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
+a_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 
 # set shape function
 setkernelshape(Kernel.CubicSpline)
@@ -97,14 +97,14 @@ Pulvis.momentumequationneighbors!(
 )
 
 # verify
-@assert a[typeids[particleindex]][((particleids[particleindex]-1)*dimension+1):(particleids[particleindex]*dimension)] ≈
-        [2778.2561852752383, 3851.6790419419376]
+@assert a[typeids[particleindex]][((particleids[particleindex]-1)*3+1):(particleids[particleindex]*3)] ≈
+        [2778.2561852752383, 3851.6790419419376, 0.0]
 neighborindex = neighborindexes[3]
-@assert a[typeids[neighborindex]][((particleids[neighborindex]-1)*dimension+1):(particleids[neighborindex]*dimension)] ≈
-        [0.0, 0.0]
+@assert a[typeids[neighborindex]][((particleids[neighborindex]-1)*3+1):(particleids[neighborindex]*3)] ≈
+        [0.0, 0.0, 0.0]
 neighborindex = neighborindexes[4]
-@assert a[typeids[neighborindex]][((particleids[neighborindex]-1)*dimension+1):(particleids[neighborindex]*dimension)] ≈
-        [0.0, 0.0]
+@assert a[typeids[neighborindex]][((particleids[neighborindex]-1)*3+1):(particleids[neighborindex]*3)] ≈
+        [0.0, 0.0, 0.0]
 
 # output
 
@@ -137,8 +137,8 @@ function momentumequationneighbors!(
         neighbortypeid = typeids[neighborindex]
 
         r_ij =
-            view(r[neighbortypeid], ((neighborid-1)*dimension+1):(neighborid*dimension)) -
-            view(r[typeid], ((particleid-1)*dimension+1):(particleid*dimension))
+            view(r[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3)) -
+            view(r[typeid], ((particleid-1)*3+1):(particleid*3))
         absdistance = norm(r_ij)
 
         # Specific coefficient
@@ -163,7 +163,7 @@ function momentumequationneighbors!(
             p[neighbortypeid][neighborid],
             speccoeff,
             e_ij,
-            view(a[typeid], ((particleid-1)*dimension+1):(particleid*dimension)),
+            view(a[typeid], ((particleid-1)*3+1):(particleid*3)),
         )
 
         # Shear forces
@@ -171,8 +171,8 @@ function momentumequationneighbors!(
         shearforces!(
             ρ[typeid][particleid],
             ρ[typeid][neighborid],
-            view(v[typeid], ((particleid-1)*dimension+1):(particleid*dimension)),
-            view(v[neighbortypeid], ((neighborid-1)*dimension+1):(neighborid*dimension)),
+            view(v[typeid], ((particleid-1)*3+1):(particleid*3)),
+            view(v[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3)),
             dimension + 2,
             μ_dynamic[typeid],
             μ_dynamic[neighbortypeid],
@@ -181,7 +181,7 @@ function momentumequationneighbors!(
             absdistance,
             speccoeff,
             e_ij,
-            view(a[typeid], ((particleid-1)*dimension+1):(particleid*dimension)),
+            view(a[typeid], ((particleid-1)*3+1):(particleid*3)),
         )
 
         # Transport velocity - TODO

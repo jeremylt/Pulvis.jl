@@ -38,8 +38,6 @@ function setinteractionmodel(interactiontype::InteractionModel.Type)
         global preevaluatetimestep! = preevaluatetimestep_SPH!
         global evaluatetimestep! = evaluatetimestep_SPH!
         global postevaluatetimestep! = postevaluatetimestep_SPH!
-    elseif interactiontype == InteractionModel.PD
-        error("Peridynamics not yet implemented")
     elseif interactiontype == InteractionModel.DEM
         error("Discrete element method not yet implemented")
     end

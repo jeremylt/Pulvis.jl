@@ -20,7 +20,7 @@ equationsofstatefourctopulvis =
 
 momentumformulationfourctopulvis = Dict(
     "AdamiMomentumFormulation" => MomentumFormulation.Adami,
-    "MonaghanMomentumFormulation" => MomentumFormulation.Monaghan,
+    "MonaghanMomentumFormulation" => MomentumFormulation.Monagahn,
 )
 
 typenamesordered = [
@@ -207,11 +207,38 @@ function generateinitialparticles!(
         typenamefourctopulvis[name] for
         name ∈ split(data["PARTICLE DYNAMIC"]["PHASE_TO_MATERIAL_ID"])[1:2:end]
     ]
-    typenames = filter!(name -> name in typenamesunordered, copy(typenamesordered))
+    typenames = filter!(name -> name ∈ typenamesunordered, copy(typenamesordered))
 
     empty!(typeinfo)
     for name ∈ typenames
         push!(typeinfo, TypeInfo(name, 0))
+    end
+
+    # State info
+    # -- default states
+    addparticlestate!("position", dimension, stateinfo)
+    addparticlestate!("velocity", dimension, stateinfo)
+    addparticlestate!("acceleration", dimension, stateinfo)
+    addparticlestate!("mass", 1, stateinfo)
+    addparticlestate!("radius", 1, stateinfo)
+    addparticlestate!("density", 1, stateinfo)
+    addparticlestate!("pressure", 1, stateinfo)
+    # -- rigid, boundary, and peridyanmics phases
+    if "rigid phase" ∈ typenames ||
+       "boundary phase" ∈ typenames ||
+       "peridynamics phase" ∈ typenames
+        addparticlestate!("boundary pressure", 1, stateinfo)
+        addparticlestate!("boundary velocity", dimension, stateinfo)
+    end
+    # -- open boundary phases
+    if "open boundary, Neumann phase" ∈ typenames ||
+       "open boundary, Dirichlet phase" ∈ typenames
+        addparticlestate!("open boundary id", 1, stateinfo)
+    end
+    # -- Velocity Verlet fields
+    if timeintegrator == TimeIntegrator.VelocityVerlet
+        addparticlestate!("modified velocity", dimension, stateinfo)
+        addparticlestate!("modified acceleration", dimension, stateinfo)
     end
     return nothing
 end

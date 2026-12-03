@@ -50,7 +50,7 @@ include("Drivers.jl")
 export PulvisScalar, StateData, PulvisVector
 export TypeInfo, StateInfo, BinInfo
 export Kernel, MomentumFormulation, EquationOfState, InteractionModel
-export setkernelshape, setmomentumformulation, setequationsofstate
+export setkernelshape, setmomentumformulation, setequationsofstate, setinteractionmodel
 export setdevicecomputation
 
 end # module Pulvis

@@ -38,6 +38,7 @@ include("Momentum.jl")
 include("InteractionModels.jl")
 
 # Time stepping
+include("TimeIntegrators.jl")
 include("TimeStep.jl")
 
 # Drivers
@@ -49,8 +50,9 @@ include("Drivers.jl")
 
 export PulvisScalar, StateData, PulvisVector
 export TypeInfo, StateInfo, BinInfo
-export Kernel, MomentumFormulation, EquationOfState, InteractionModel
-export setkernelshape, setmomentumformulation, setequationsofstate, setinteractionmodel
+export Kernel, MomentumFormulation, EquationOfState, InteractionModel, TimeIntegrator
+export setkernelshape,
+    setmomentumformulation, setequationsofstate, setinteractionmodel, settimeintegrator
 export setdevicecomputation
 
 end # module Pulvis

@@ -3,8 +3,8 @@
 # ------------------------------------------------------------------------------
 
 # source files
-include("TimeIntegrators/SemiImplicitEuler.jl")
-include("TimeIntegrators/VelocityVerlet.jl")
+include("TImeIntegrators/SemiImplicitEuler.jl")
+include("TImeIntegrators/VelocityVerlet.jl")
 
 """
 ```julia
@@ -25,7 +25,7 @@ Set the time integrator
 
 ```jldoctest
 # set time integrator
-Pulvis.settimeintegrator(TimeIntegrator.SemiImplictEuler)
+Pulvis.settimeintegrator(TimeIntegrator.SemiImplicitEuler)
 
 # verify
 @assert Pulvis.preinteractionroutine! == Pulvis.preinteractionroutine_semiimpliciteuler!;
@@ -42,8 +42,8 @@ Pulvis.settimeintegrator(TimeIntegrator.VelocityVerlet)
 """
 function settimeintegrator(integratortype::TimeIntegrator.Type)
     if integratortype == TimeIntegrator.SemiImplicitEuler
-        global preinteractionroutine! = preinteractionroutine_semiimplicteuler!
-        global postinteractionroutine! = postinteractionroutine_semiimplicteuler!
+        global preinteractionroutine! = preinteractionroutine_semiimpliciteuler!
+        global postinteractionroutine! = postinteractionroutine_semiimpliciteuler!
     elseif integratortype == TimeIntegrator.VelocityVerlet
         global preinteractionroutine! = preinteractionroutine_velocityverlet!
         global postinteractionroutine! = postinteractionroutine_velocityverlet!

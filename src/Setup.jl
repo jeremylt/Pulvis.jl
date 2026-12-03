@@ -10,12 +10,12 @@ timeintegratorfourctopulvis = Dict(
 interactionmodelfourctopulvis =
     Dict("SPH" => InteractionModel.SPH, "DEM" => InteractionModel.DEM)
 
-kerneltypefourctopulvis =
+kernelshapefourctopulvis =
     Dict("CubicSpline" => Kernel.CubicSpline, "QuinticSpline" => Kernel.QuinticSpline)
 
 kerneldimensionfourctopulvis = Dict("Kernel1D" => 1, "Kernel2D" => 2, "Kernel3D" => 3)
 
-equationsofstatefourctopulvis =
+equationofstatefourctopulvis =
     Dict("GenTait" => EquationOfState.GenTait, "IdealGas" => EquationOfState.IdealGas)
 
 momentumformulationfourctopulvis = Dict(
@@ -163,27 +163,42 @@ function generateinitialparticles!(
     push!(timeinfo, TimeInfo(0, currenttime, dt, finaltime))
 
     # Time integrator
-    timeintegrator =
-        get(data["PARTICLE DYNAMIC"], "DYNAMICTYPE", TimeIntegrator.SemiImplicitEuler)
+    timeintegrator = timeintegratorfourctopulvis[get(
+        data["PARTICLE DYNAMIC"],
+        "DYNAMICTYPE",
+        "SemiImplicitEuler",
+    ),]
     settimeintegrator(timeintegrator)
 
     # Interaction model
-    interactionmodel = get(data["PARTICLE DYNAMIC"], "INTERACTION", InteractionModel.SPH)
+    interactionmodel =
+        interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
     setinteractionmodel(interactionmodel)
 
     # Kernel parameters
-    kerneltype = get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", Kernel.CubicSpline)
-    setkerneltype(kerneltype)
-    global dimension = get(data["PARTICLE DYNAMIC/SPH"], "KERNEL_SPACE_DIM", 1)
+    kernelshape =
+        kernelshapefourctopulvis[get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", "CubicSpline")]
+    setkernelshape(kernelshape)
+    global dimension = kerneldimensionfourctopulvis[get(
+        data["PARTICLE DYNAMIC/SPH"],
+        "KERNEL_SPACE_DIM",
+        "Kernel1D",
+    )]
 
     # Equations of state
-    equationsofstate =
-        get(data["PARTICLE DYNAMIC/SPH"], "EQUATIONOFSTATE", EquationOfState.GenTait)
+    equationsofstate = equationofstatefourctopulvis[get(
+        data["PARTICLE DYNAMIC/SPH"],
+        "EQUATIONOFSTATE",
+        "GenTait",
+    ),]
     setequationsofstate(equationsofstate)
 
     # Momentum formulation
-    momentumformulation =
-        get(data["PARTICLE DYNAMIC/SPH"], "MOMENTUMFORMULATION", MomentumFormulation.Adami)
+    momentumformulation = momentumformulationfourctopulvis[get(
+        data["PARTICLE DYNAMIC/SPH"],
+        "MOMENTUMFORMULATION",
+        "AdamiMomentumFormulation",
+    ),]
     setmomentumformulation(momentumformulation)
 
     # Type Info
@@ -200,12 +215,13 @@ function generateinitialparticles!(
     # -- typeinfo
     empty!(typeinfo)
     for typename ∈ typenamesordered
-        fourctypename = typenamespulvistofourc[name]
+        fourctypename = typenamepulvistofourc[typename]
         index = findfirst(t -> t == fourctypename, typenamesfourc)
         if index != nothing
-            push!(typeinfo, TypeInfo(name, particlecounts[index]))
+            push!(typeinfo, TypeInfo(typename, particlecounts[index]))
         end
     end
+    typenames = [entry.name for entry ∈ typeinfo]
 
     # State info
     # -- default states
@@ -274,7 +290,7 @@ function generateinitialparticles!(
     particlesadded = fill!(Vector{Int}(undef, length(typeinfo)), 0)
     typeindexes = Dict()
     for typenamefourc ∈ typenamesfourc
-        typenamepulvis = typenamesfourctopulvis[typenamefourc]
+        typenamepulvis = typenamefourctopulvis[typenamefourc]
         typeindexes[typenamefourc] = findfirst(t -> t.name == typenamepulvis, typeinfo)
     end
     neumanncount =
@@ -289,19 +305,19 @@ function generateinitialparticles!(
         posindex = findfirst(d -> d == "POS", line)
         @assert posindex != nothing "POS is a mandatory field"
         for i ∈ 1:3
-            statedata[typeindex][1][(particleid-1)*3+i] =
+            statedata["position"][typeindex][(particleid-1)*3+i] =
                 parse(PulvisScalar, line[posindex+i])
         end
         # -- radius
         radindex = findfirst(d -> d == "RAD", line)
         if radindex != nothing
-            statedata[typeindex][5][particleid] = parse(PulvisScalar, line[radindex+1])
+            statedata["radius"][typeindex][particleid] =
+                parse(PulvisScalar, line[radindex+1])
         end
         # -- open boundary id
         boundaryindex = findfirst(d -> d == "BOUNDARYID", line)
         if boundaryindex != nothing
-            idindex = findfirst(s -> s.name == "open boundary id", stateinfo)
-            statedata[typeindex][idindex][particleid] =
+            statedata["open boundary id"][typeindex][particleid] =
                 parse(Int, line[boundaryindex+1]) +
                 (typenamefourc == "neumannphase" ? 0 : neumanncount)
         end

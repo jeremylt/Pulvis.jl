@@ -167,7 +167,7 @@ function generateinitialparticles!(
         data["PARTICLE DYNAMIC"],
         "DYNAMICTYPE",
         "SemiImplicitEuler",
-    ),]
+    )]
     settimeintegrator(timeintegrator)
 
     # Interaction model
@@ -190,7 +190,7 @@ function generateinitialparticles!(
         data["PARTICLE DYNAMIC/SPH"],
         "EQUATIONOFSTATE",
         "GenTait",
-    ),]
+    )]
     setequationsofstate(equationsofstate)
 
     # Momentum formulation
@@ -198,7 +198,7 @@ function generateinitialparticles!(
         data["PARTICLE DYNAMIC/SPH"],
         "MOMENTUMFORMULATION",
         "AdamiMomentumFormulation",
-    ),]
+    )]
     setmomentumformulation(momentumformulation)
 
     # Type Info

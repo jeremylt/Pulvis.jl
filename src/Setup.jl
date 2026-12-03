@@ -130,7 +130,7 @@ statedata = Dict()
 
 # test
 Pulvis.generateinitialparticles!(
-    "test/inputs/particle_sph_2d_openboundary_straight_channel.4C.yml",
+    joinpath(dirname(dirname(pathof(Pulvis))), "test", "inputs", "particle_sph_2d_openboundary_straight_channel.4C.yml"),
     bininfo,
     timeinfo,
     typeinfo,

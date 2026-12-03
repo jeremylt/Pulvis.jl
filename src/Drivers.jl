@@ -57,4 +57,4 @@ function setdevicecomputation(flag::Bool)
 end
 
 # Default driver - cuda
-setdevicecomputation(true)
+setdevicecomputation(false)

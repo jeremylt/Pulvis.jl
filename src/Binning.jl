@@ -333,15 +333,7 @@ end
 
 """
 ```julia
-buildpairlist!(
-    typeinfo,
-    bininfo,
-    r,
-    radius,
-    particleids,
-    typeids,
-    neighborindexes,
-)
+buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighborindexes)
 ```
 
 Populate list of particle pairs
@@ -384,15 +376,7 @@ radius = StateData{2}([[2.0, 2.0, 1.0], [2.0]])
 particleids::AbstractArray{Int} = []
 typeids::AbstractArray{Int} = []
 neighborindexes::AbstractArray{Int} = []
-Pulvis.buildpairlist!(
-    typeinfo,
-    bininfo,
-    r,
-    radius,
-    particleids,
-    typeids,
-    neighborindexes,
-)
+Pulvis.buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighborindexes)
 
 # verify
 @assert particleids == [1, 2, 3, 1]

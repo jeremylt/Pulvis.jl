@@ -156,14 +156,7 @@ end
 
 """
 ```julia
-postevaluatetimestep!(
-    particleids,
-    typeids,
-    neighborindexes,
-    typeinfo,
-    stateinfo,
-    statedata,
-)
+postevaluatetimestep!(particleids, typeids, neighborindexes, typeinfo, stateinfo, statedata)
 ```
 
 Conclude time step; check boundary phase changes, evaluate peridynamic damage, etc

@@ -278,7 +278,7 @@ end
 
 """
 ```julia
-squareparticlestatedata!(typeinfo, particledata)
+squareparticlestatedata!(typeinfo, stateinfo, statedata)
 ```
 
 Ensure all state data arrays have the same length

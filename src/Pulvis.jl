@@ -49,7 +49,7 @@ include("Drivers.jl")
 # ------------------------------------------------------------------------------
 
 export PulvisScalar, StateData, PulvisVector
-export TypeInfo, StateInfo, BinInfo
+export TimeInfo, TypeInfo, StateInfo, BinInfo
 export Kernel, MomentumFormulation, EquationOfState, InteractionModel, TimeIntegrator
 export setkernelshape,
     setmomentumformulation, setequationsofstate, setinteractionmodel, settimeintegrator

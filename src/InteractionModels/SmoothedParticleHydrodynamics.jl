@@ -79,6 +79,7 @@ Evaluate time step; compute density, convert density to pressure, then various f
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
   - `dimension::Int`:              spatial dimension of problem
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information
+  - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
 
@@ -92,6 +93,7 @@ function evaluatetimestep_SPH!(
     neighborindexes::Array{Int},
     dimension::Int,
     typeinfo::Array{TypeInfo},
+    materialdata::Dict,
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
@@ -105,6 +107,14 @@ function evaluatetimestep_SPH!(
     a = getparticlestatedata(statedata, "acceleration")
     v_modified = getparticlestatedata(statedata, "modified velocity")
     a_modified = getparticlestatedata(statedata, "modified acceleration")
+
+    # Get material data
+    ρ_0 = materialdata["initial density"]
+    c = materialdata["speed of sound"]
+    refdensityfactor = materialdata["reference density factor"]
+    exponent = materialdata["exponent"]
+    μ_dynamic = materialdata["dynamic viscosity"]
+    μ_bulk = materialdata["bulk viscosity"]
 
     # Compute density field
     computedensity!(
@@ -125,7 +135,7 @@ function evaluatetimestep_SPH!(
         particleids,
         typeids,
         ρ,
-        ρ0,
+        ρ_0,
         c,
         refdensityfactor,
         exponent,

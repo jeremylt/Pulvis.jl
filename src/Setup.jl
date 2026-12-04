@@ -100,7 +100,7 @@ end
 
 """
 ```julia
-generateinitialparticles!(filepath, bininfo, timeinfo, typeinfo, stateinfo, statedata)
+generateinitialparticles!(filepath, bininfo, timeinfo, typeinfo, materialdata, stateinfo, statedata)
 ```
 
 Read input file and generate initial particles
@@ -111,6 +111,7 @@ Read input file and generate initial particles
   - `bininfo::Array{BinInfo}`:     info about background bin layout
   - `timeinfo::Array{TimeInfo}`:   input/output array with time object
   - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
+  - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
 
@@ -127,6 +128,7 @@ timeinfo::Array{TimeInfo} = []
 typeinfo::Array{TypeInfo} = []
 stateinfo::Array{StateInfo} = []
 statedata = Dict()
+materialdata = Dict()
 
 # test
 Pulvis.generateinitialparticles!(
@@ -134,6 +136,7 @@ Pulvis.generateinitialparticles!(
     bininfo,
     timeinfo,
     typeinfo,
+    materialdata,
     stateinfo,
     statedata,
 )
@@ -147,6 +150,7 @@ function generateinitialparticles!(
     bininfo::Array{BinInfo},
     timeinfo::Array{TimeInfo},
     typeinfo::Array{TypeInfo},
+    materialdata::Dict,
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
@@ -227,7 +231,7 @@ function generateinitialparticles!(
         typenamefourc = typenamepulvistofourc[typenamepulvis]
         index = findfirst(t -> t == typenamefourc, typenamesfourc)
         if index != nothing
-            push!(typeinfo, TypeInfo(typenamepulvis, particlecounts[index]))
+            addparticletype!(typenamepulvis, particlecounts[index], typeinfo)
         end
     end
     typenames = [entry.name for entry ∈ typeinfo]
@@ -241,7 +245,6 @@ function generateinitialparticles!(
     addparticlestate!("radius", 1, stateinfo)
     addparticlestate!("density", 1, stateinfo)
     addparticlestate!("pressure", 1, stateinfo)
-    addparticlestate!("material id", 1, stateinfo)
     # -- rigid, boundary, and peridyanmics phases
     if "rigid phase" ∈ typenames ||
        "boundary phase" ∈ typenames ||
@@ -260,13 +263,53 @@ function generateinitialparticles!(
     #    addparticlestate!("modified acceleration", 3, stateinfo)
     #end
 
+    # Material data
+    r_0 = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    ρ_0 = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    refdensityfactor = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    exponent = fill!(Vector{Int}(undef, length(typeinfo)), 0)
+    p_background = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    k_bulk = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    c = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    μ_dynamic = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    μ_bulk = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    μ_artificial = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    nummaterials = length(data["MATERIALS"])
+    for id ∈ 1:nummaterials
+        key = findfirst(item -> length(item) > 1, data["MATERIALS"][id])
+        materialdata = data["MATERIALS"][id][key]
+        typeids = filter(i -> materialids[i] == id, 1:length(typeinfo))
+        @assert haskey(materialdata, "INITRADIUS") "INITRADIUS is a required parameter"
+        r_0[typeids] .= materialdata["INITRADIUS"]
+        @assert haskey(materialdata, "INITDENSITY") "INITDENSITY is a required parameter"
+        ρ_0[typeids] .= materialdata["INITDENSITY"]
+        refdensityfactor[typeids] .= get(materialdata, "REFDENSFAC", 0)
+        exponent[typeids] .= get(materialdata, "EXPONENT", 0)
+        p_background[typeids] .= get(materialdata, "BACKGROUNDPRESSURE", 0)
+        k_bulk[typeids] .= get(materialdata, "BULK_MODULUS", 0)
+        μ_dynamic[typeids] .= get(materialdata, "DYNAMIC_VISCOSITY", 0)
+        μ_bulk[typeids] .= get(materialdata, "BULK_VISCOSITY", 0)
+        μ_artificial[typeids] .= get(materialdata, "ARTIFICIAL_VISCOSITY", 0)
+    end
+    materialdata["initial radius"] = r_0
+    materialdata["initial density"] = ρ_0
+    materialdata["reference density factor"] = refdensityfactor
+    materialdata["exponent"] = exponent
+    materialdata["background pressure"] = p_background
+    materialdata["bulk modulus"] = k_bulk
+    materialdata["dynamic viscosity"] = μ_dynamic
+    materialdata["bulk viscosity"] = μ_bulk
+    materialdata["artificial viscosity"] = μ_artificial
+    c .= .√(k_bulk ./ ρ_0)
+    materialdata["speed of sound"] = c
+
     # Particle data
     # -- allocate memory
     for typename ∈ typenames
         addparticlestatedata!(
             typename,
             typeinfo,
-            ["position", "velocity", "acceleration", "mass", "radius", "material id"],
+            ["position", "velocity", "acceleration", "mass", "radius"],
             stateinfo,
             statedata,
         )
@@ -298,53 +341,40 @@ function generateinitialparticles!(
         end
     end
     particlesadded = fill!(Vector{Int}(undef, length(typeinfo)), 0)
-    typeindexes = Dict()
+    typeids = Dict()
     for typenamefourc ∈ typenamesfourc
         typenamepulvis = typenamefourctopulvis[typenamefourc]
-        typeindexes[typenamefourc] = findfirst(t -> t.name == typenamepulvis, typeinfo)
+        typeids[typenamefourc] = findfirst(t -> t.name == typenamepulvis, typeinfo)
     end
     neumanncount =
         length(get(data["PARTICLE DYNAMIC/OPEN BOUNDARIES"], "NEUMANN_BOUNDARIES", []))
     # -- read each particle
     for line ∈ dataparticles
         typenamefourc = line[2]
-        typeindex = typeindexes[typenamefourc]
-        particlesadded[typeindex] += 1
-        particleid = particlesadded[typeindex]
+        typeid = typeids[typenamefourc]
+        particlesadded[typeid] += 1
+        particleid = particlesadded[typeid]
         # -- material id
         typeindexfourc = findfirst(t -> t == typenamefourc, typenamesfourc)
-        materialid = materialids[typeindexfourc]
-        statedata["material id"][typeindex][particleid] = materialid
-        materialkey = findfirst(item -> length(item) > 1, data["MATERIALS"][materialid])
         # -- position
         posindex = findfirst(d -> d == "POS", line)
         @assert posindex != nothing "POS is a mandatory field"
         for i ∈ 1:3
             posindex = findfirst(d -> d == "POS", line)
-            statedata["position"][typeindex][(particleid-1)*3+i] =
+            statedata["position"][typeid][(particleid-1)*3+i] =
                 parse(PulvisScalar, line[posindex+i])
         end
         # -- radius
         radindex = findfirst(d -> d == "RAD", line)
         if radindex != nothing
-            statedata["radius"][typeindex][particleid] =
-                parse(PulvisScalar, line[radindex+1])
-        else
-            statedata["radius"][typeindex][particleid] =
-                data["MATERIALS"][materialid][materialkey]["INITRADIUS"]
+            statedata["radius"][typeid][particleid] = parse(PulvisScalar, line[radindex+1])
         end
         # -- open boundary id
         boundaryindex = findfirst(d -> d == "BOUNDARYID", line)
         if boundaryindex != nothing
-            statedata["open boundary id"][typeindex][particleid] =
+            statedata["open boundary id"][typeid][particleid] =
                 parse(Int, line[boundaryindex+1]) +
                 (typenamefourc == "neumannphase" ? 0 : neumanncount)
-        end
-        # -- init density
-        if haskey(data["MATERIALS"][materialid][materialkey], "INITDENSITY") &&
-           length(statedata["density"][typeindex]) > 0
-            statedata["density"][typeindex][particleid] =
-                data["MATERIALS"][materialid][materialkey]["INITDENSITY"]
         end
     end
     # Cleanup

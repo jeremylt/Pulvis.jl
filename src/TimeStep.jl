@@ -11,6 +11,7 @@ timeloop!(
     dimension,
     bininfo,
     typeinfo,
+    materialdata,
     stateinfo,
     statedata,
 )
@@ -27,6 +28,7 @@ Evaluate time step; compute density, convert density to pressure, then various f
   - `bininfo::BinInfo`:            info about background bin layout
   - `timeinfo::Array{TimeInfo}`:   input/output array with time object
   - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
+  - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
 
@@ -41,6 +43,7 @@ function timeloop!(
     bininfo::BinInfo,
     timeinfo::Array{TimeInfo},
     typeinfo::Array{TypeInfo},
+    materialdata::Dict,
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
@@ -67,6 +70,7 @@ function timeloop!(
             neighborindexes,
             dimension,
             typeinfo,
+            materialdata,
             stateinfo,
             statedata,
         )
@@ -121,6 +125,7 @@ integratetimestep!(
     neighborindexes,
     dimension,
     typeinfo,
+    materialdata,
     stateinfo,
     statedata,
 )
@@ -135,6 +140,7 @@ Integrate the time step, using the selected interaction model and performing any
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
   - `dimension::Int`:              spatial dimension of problem
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information
+  - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
 
@@ -148,6 +154,7 @@ function integratetimestep!(
     neighborindexes::Array{Int},
     dimension::Int,
     typeinfo::Array{TypeInfo},
+    materialdata::Dict,
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
@@ -163,6 +170,7 @@ function integratetimestep!(
         neighborindexes,
         dimension,
         typeinfo,
+        materialdata,
         stateinfo,
         statedata,
     )

@@ -100,7 +100,16 @@ end
 
 """
 ```julia
-generateinitialparticles!(filepath, bininfo, timeinfo, typeinfo, materialdata, stateinfo, statedata)
+generateinitialparticles!(
+    filepath,
+    bininfo,
+    timeinfo,
+    boundarydata,
+    typeinfo,
+    materialdata,
+    stateinfo,
+    statedata,
+)
 ```
 
 Read input file and generate initial particles
@@ -110,6 +119,7 @@ Read input file and generate initial particles
   - `filepath::String`:            input yaml filepath
   - `bininfo::Array{BinInfo}`:     info about background bin layout
   - `timeinfo::Array{TimeInfo}`:   input/output array with time object
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
   - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
   - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
@@ -125,6 +135,7 @@ Read input file and generate initial particles
 # setup
 bininfo::Array{BinInfo} = []
 timeinfo::Array{TimeInfo} = []
+boundarydata = Dict()
 typeinfo::Array{TypeInfo} = []
 stateinfo::Array{StateInfo} = []
 statedata = Dict()
@@ -132,9 +143,15 @@ materialdata = Dict()
 
 # test
 Pulvis.generateinitialparticles!(
-    joinpath(dirname(dirname(pathof(Pulvis))), "test", "inputs", "particle_sph_2d_openboundary_straight_channel.4C.yml"),
+    joinpath(
+        dirname(dirname(pathof(Pulvis))),
+        "test",
+        "inputs",
+        "particle_sph_2d_openboundary_straight_channel.4C.yml",
+    ),
     bininfo,
     timeinfo,
+    boundarydata,
     typeinfo,
     materialdata,
     stateinfo,
@@ -149,6 +166,7 @@ function generateinitialparticles!(
     filepath::String,
     bininfo::Array{BinInfo},
     timeinfo::Array{TimeInfo},
+    boundarydata::Dict,
     typeinfo::Array{TypeInfo},
     materialdata::Dict,
     stateinfo::Array{StateInfo},
@@ -348,6 +366,8 @@ function generateinitialparticles!(
     end
     neumanncount =
         length(get(data["PARTICLE DYNAMIC/OPEN BOUNDARIES"], "NEUMANN_BOUNDARIES", []))
+    dirichletcount =
+        length(get(data["PARTICLE DYNAMIC/OPEN BOUNDARIES"], "DIRICHLET_BOUNDARIES", []))
     # -- read each particle
     for line ∈ dataparticles
         typenamefourc = line[2]
@@ -379,5 +399,61 @@ function generateinitialparticles!(
     end
     # Cleanup
     squareparticlestatedata!(typeinfo, stateinfo, statedata)
+
+    # Boundaries
+    functionlist = []
+    functioncount = 0
+    havemorefunctions = true
+    while havemorefunctions == true
+        functionkey = "FUNCT$(functioncount + 1)"
+        if haskey(data, functionkey)
+            functiondata = data[functionkey]
+            functionsource =
+                "function boundary$(functioncount + 1)(r, t, comp)\n" *
+                "    x = r[1]\n    y = r[2]\n    z = r[3]\n    " *
+                functiondata[2]["NAME"] *
+                " = " *
+                functiondata[2]["DESCRIPTION"][1] *
+                "\n    return " *
+                functiondata[1]["SYMBOLIC_FUNCTION_OF_SPACE_TIME"] *
+                "\nend"
+            functioncount += 1
+            push!(functionlist, eval(Meta.parse(functionsource)))
+        else
+            havemorefunctions = false
+        end
+    end
+    functions = []
+    normals = []
+    planepoints = []
+    for i ∈ 1:neumanncount
+        boundarydata =
+            data["PARTICLE DYNAMIC/OPEN BOUNDARIES"]["NEUMANN_BOUNDARIES"][i]["NeumannNormalToPlane"]
+        if haskey(boundarydata, "FUNCT")
+            push!(functions, functionlist[boundarydata["FUNCT"]])
+        else
+            push!(functions, boundaryfunction_default)
+        end
+        push!(normals, Array{PulvisScalar}(boundarydata["OUTWARD_NORMAL"]))
+        push!(planepoints, Array{PulvisScalar}(boundarydata["PLANE_POINT"]))
+    end
+    for i ∈ 1:dirichletcount
+        boundarydata =
+            data["PARTICLE DYNAMIC/OPEN BOUNDARIES"]["DIRICHLET_BOUNDARIES"][i]["DirichletNormalToPlane"]
+        if haskey(boundarydata, "FUNCT")
+            push!(functions, functionlist[boundarydata["FUNCT"]])
+        else
+            push!(functions, boundaryfunction_default)
+        end
+        push!(normals, Array{PulvisScalar}(boundarydata["OUTWARD_NORMAL"]))
+        push!(planepoints, Array{PulvisScalar}(boundarydata["PLANE_POINT"]))
+    end
+    boundarydata["number of Neumann boundaries"] = neumanncount
+    boundarydata["functions"] = functions
+    boundarydata["normals"] = normals
+    boundarydata["plane points"] = planepoints
+    boundarydata["initial particle spacing"] =
+        get(data["PARTICLE DYNAMIC"], "INITIALPARTICLESPACING", 0.0)
+    boundarydata["max interaction distance"] = maximum(r_0)
     return nothing
 end

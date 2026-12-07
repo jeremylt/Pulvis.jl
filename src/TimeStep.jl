@@ -27,6 +27,7 @@ Evaluate time step; compute density, convert density to pressure, then various f
   - `dimension::Int`:              spatial dimension of problem
   - `bininfo::BinInfo`:            info about background bin layout
   - `timeinfo::Array{TimeInfo}`:   input/output array with time object
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
   - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
   - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
@@ -40,8 +41,10 @@ function timeloop!(
     particleids::Array{Int},
     typeids::Array{Int},
     neighborindexes::Array{Int},
+    dimension::Int,
     bininfo::BinInfo,
     timeinfo::Array{TimeInfo},
+    boundarydata::Dict,
     typeinfo::Array{TypeInfo},
     materialdata::Dict,
     stateinfo::Array{StateInfo},
@@ -55,6 +58,7 @@ function timeloop!(
         preevaluatetimestep!(
             bininfo,
             timeinfo[1].current,
+            boundarydata,
             typeinfo,
             stateinfo,
             statedata,
@@ -76,14 +80,7 @@ function timeloop!(
         )
 
         # Post time step routines
-        postevaluatetimestep!(
-            particleids,
-            typeids,
-            neighborindexes,
-            typeinfo,
-            stateinfo,
-            statedata,
-        )
+        postevaluatetimestep!(boundarydata, typeinfo, stateinfo, statedata)
 
         # Write output and restart
         writeoutput!(typeinfo, stateinfo, statedata)

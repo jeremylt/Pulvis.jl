@@ -7,6 +7,7 @@
 preevaluatetimestep!(
     bininfo,
     time,
+    boundarydata,
     typeinfo,
     stateinfo,
     statedata,
@@ -22,6 +23,7 @@ Prepare for timestep; apply the open boundary conditions, update local particle 
 
   - `bininfo::BinInfo`:            info about background bin layout
   - `time::PulvisScalar`:          current solver time
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
@@ -36,6 +38,7 @@ Prepare for timestep; apply the open boundary conditions, update local particle 
 function preevaluatetimestep_SPH!(
     bininfo::BinInfo,
     time::PulvisScalar,
+    boundarydata::Dict,
     typeinfo::Array{TypeInfo},
     stateinfo::Array{StateInfo},
     statedata::Dict,
@@ -50,7 +53,7 @@ function preevaluatetimestep_SPH!(
     p = getparticlestatedata(statedata, "pressure")
 
     # Open boundaries
-    prescribeopenboundarystates!(typeinfo, time, boundaryid, r, v, p)
+    prescribeopenboundarystates!(typeinfo, time, boundarydata, boundaryid, r, v)
 
     # Build pair list
     buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, nighborindexes)
@@ -166,30 +169,30 @@ end
 
 """
 ```julia
-postevaluatetimestep!(particleids, typeids, neighborindexes, typeinfo, stateinfo, statedata)
+postevaluatetimestep!(boundarydata, typeinfo, stateinfo, statedata)
 ```
 
 Conclude time step; check boundary phase changes, evaluate peridynamic damage, etc
 
 # Arguments:
 
-  - `maxinteractiondistance::PulvisScalar`: max distance between particles for interaction
-  - `typeinfo::Array{TypeInfo}`:            input/output array of particle type information
-  - `stateinfo::Array{StateInfo}`:          input array of particle state information
-  - `statedata::Dict`:                      input/output dictionary of particle state data arrays
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
+  - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
+  - `stateinfo::Array{StateInfo}`: input array of particle state information
+  - `statedata::Dict`:             input/output dictionary of particle state data arrays
 
 # Returns:
 
   - nothing
 """
 function postevaluatetimestep_SPH!(
-    maxinteractiondistance::PulvisScalar,
+    boundarydata::Dict,
     typeinfo::Array{TypeInfo},
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
     # Boundaries
-    checkopenboundaryphasechange!(maxinteractiondistance, typeinfo, stateinfo, statedata)
+    checkopenboundaryphasechange!(boundaryinfo, typeinfo, stateinfo, statedata)
 
     # Standard phase change - TODO
     # evaluatephasechange!(typeinfo, stateinfo, statedata)

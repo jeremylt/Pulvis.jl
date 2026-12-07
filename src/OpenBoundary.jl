@@ -2,16 +2,30 @@
 # Open boundary conditions
 # ------------------------------------------------------------------------------
 
-boundaryfunctions_neumann = []
-boundarynormal_neumann::Array{Array{PulvisScalar}} = [[]]
-boundaryplanepoints_neumann::Array{Array{PulvisScalar}} = [[]]
-boundaryfunctions_dirichlet = []
-boundarynormal_dirichlet::Array{Array{PulvisScalar}} = [[]]
-boundaryplanepoints_dirichlet::Array{Array{PulvisScalar}} = [[]]
+"""
+```julia
+boundarydefault!(r, t, comp)
+```
+
+Default boundary function
+
+# Arguments:
+
+  - `r::PulvisScalar`:    position
+  - `t::PulvisScalar`:    current solver time
+  - `comp::PulvisScalar`: component id
+
+# Returns:
+
+  - 0
+"""
+function boundaryfunction_default(r, t, comp)
+    return 0
+end
 
 """
 ```julia
-prescribeopenboundarystates_neumann!(time, dimension, boundaryid, r, v)
+prescribeopenboundarystates_neumann!(time, functions, boundaryid, r, v)
 ```
 
 Set values of boundary particles based upon prescribed boundary functions
@@ -19,7 +33,7 @@ Set values of boundary particles based upon prescribed boundary functions
 # Arguments:
 
   - `time::PulvisScalar`:     current solver time
-  - `dimension::Int`:         spatial dimension of problem
+  - `functions::Array`:       input array of boundary functions
   - `boundaryid::Array{Int}`: input array of particle boundary ids
   - `r::Array{PulvisScalar}`: input array of particle positions
   - `p::Array{PulvisScalar}`: output array of particle pressures
@@ -30,7 +44,7 @@ Set values of boundary particles based upon prescribed boundary functions
 """
 function prescribeopenboundarystates_neumann!(
     time::PulvisScalar,
-    dimension::Int,
+    functions::Array,
     boundaryid::Array{Int},
     r::Array{PulvisScalar},
     v::Array{PulvisScalar},
@@ -39,27 +53,28 @@ function prescribeopenboundarystates_neumann!(
 
     for particleid_i ∈ 1:numparticles
         boundaryid_i = boundaryid[particleid_i]
-        r_i = view(r, ((particleid_i-1)*dimension+1):(particleid_i*dimension))
+        r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
 
-        p[particleid_i] .= boundaryfunctions_neumann[boundaryid_i](r_i, time, 0)
+        p[particleid_i] .= functions[boundaryid_i](r_i, time, 0)
     end
     return nothing
 end
 
 """
 ```julia
-prescribeopenboundarystates_dirichlet!(time, dimension, boundaryid, r, v)
+prescribeopenboundarystates_dirichlet!(time, functions, normals, boundaryid, r, v)
 ```
 
 Set values of boundary particles based upon prescribed boundary functions
 
 # Arguments:
 
-  - `time::PulvisScalar`:     current solver time
-  - `dimension::Int`:         spatial dimension of problem
-  - `boundaryid::Array{Int}`: input array of particle boundary ids
-  - `r::Array{PulvisScalar}`: input array of particle positions
-  - `v::Array{PulvisScalar}`: output array of particle velocities
+  - `time::PulvisScalar`:                  current solver time
+  - `functions::Array`:                    input array of boundary functions
+  - `normals::Array{Array{PulvisScalar}}`: input array of boundary normals
+  - `boundaryid::Array{Int}`:              input array of particle boundary ids
+  - `r::Array{PulvisScalar}`:              input array of particle positions
+  - `v::Array{PulvisScalar}`:              output array of particle velocities
 
 # Returns:
 
@@ -67,7 +82,8 @@ Set values of boundary particles based upon prescribed boundary functions
 """
 function prescribeopenboundarystates_dirichlet!(
     time::PulvisScalar,
-    dimension::Int,
+    functions::Array,
+    normals::Array{Array{PulvisScalar}},
     boundaryid::Array{Int},
     r::Array{PulvisScalar},
     v::Array{PulvisScalar},
@@ -76,31 +92,30 @@ function prescribeopenboundarystates_dirichlet!(
 
     for particleid_i ∈ 1:numparticles
         boundaryid_i = boundaryid[particleid_i]
-        r_i = view(r, ((particleid_i-1)*dimension+1):(particleid_i*dimension))
+        r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
 
-        v[((particleid_i-1)*dimension+1):(particleid_i*dimension)] .=
-            -boundaryfunctions_dirichlet[boundaryid_i](r_i, time, 0) *
-            boundarynormal_dirichlet[boundaryid_i]
+        v[((particleid_i-1)*3+1):(particleid_i*3)] .=
+            -functions[boundaryid_i](r_i, time, 0) * normals[boundaryid_i]
     end
     return nothing
 end
 
 """
 ```julia
-prescribeopenboundarystates!(time, dimension, boundaryid, r, v)
+prescribeopenboundarystates!(typeinfo, time, boundarydata, boundaryid, r, v)
 ```
 
 Set values of boundary particles based upon prescribed boundary functions
 
 # Arguments:
 
-  - `typeinfo::Array{TypeInfo}`: input array of particle type information
-  - `time::PulvisScalar`:        current solver time
-  - `dimension::Int`:            spatial dimension of problem
-  - `boundaryid::Array{Int}`:    input arrays of particle boundary ids by particle type and id
-  - `r::Array{PulvisScalar}`:    input arrays of particle positions by particle type and id
-  - `v::Array{PulvisScalar}`:    output arrays of particle velocities by particle type and id
-  - `p::Array{PulvisScalar}`:    output arrays of particle pressures by particle type and id
+  - `typeinfo::Array{TypeInfo}`:   input array of particle type information
+  - `time::PulvisScalar`:          current solver time
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
+  - `boundaryid::Array{Int}`:      input arrays of particle boundary ids by particle type and id
+  - `r::Array{PulvisScalar}`:      input arrays of particle positions by particle type and id
+  - `v::Array{PulvisScalar}`:      output arrays of particle velocities by particle type and id
+  - `p::Array{PulvisScalar}`:      output arrays of particle pressures by particle type and id
 
 # Returns:
 
@@ -108,18 +123,22 @@ Set values of boundary particles based upon prescribed boundary functions
 """
 function prescribeopenboundarystates!(
     time::PulvisScalar,
-    dimension::Int,
+    boundarydata::Dict,
     boundaryid::StateInfo,
     r::StateInfo,
     v::StateInfo,
     p::StateInfo,
 )
+    # Boundary data
+    functions = boundarydata["functions"]
+    normals = boundarydata["normals"]
+
     # Neumann
     boundaryindex = findfirst(t -> t.name == "open boundary, Neumann phase", typeinfo)
     if typeinfo != nothing
         prescribeopenboundarystates_neumann!(
             time,
-            dimension,
+            functions,
             boundaryid[boundaryindex],
             r[boundaryindex],
             p[boundaryindex],
@@ -131,7 +150,8 @@ function prescribeopenboundarystates!(
     if typeinfo != nothing
         prescribeopenboundarystates_dirichlet!(
             time,
-            dimension,
+            functions,
+            normals,
             boundaryid[boundaryindex],
             r[boundaryindex],
             v[boundaryindex],
@@ -144,36 +164,39 @@ end
 ```julia
 checkopenboundaryphasechange!(
     maxinteractiondistance,
-    dimension,
+    boundarydata,
     typeinfo,
     stateinfo,
     statedata,
 )
 ```
 
-Set values of boundary particles based upon prescribed boundary functions
+Check for open boundary phase changes
 
 # Arguments:
 
-  - `maxinteractiondistance::PulvisScalar`: max distance between particles for interaction
-  - `dimension::Int`:                       spatial dimension of problem
-  - `typeinfo::Array{TypeInfo}`:            input/output array of particle type information
-  - `stateinfo::Array{StateInfo}`:          input array of particle state information
-  - `statedata::Dict`:                      input/output dictionary of particle state data arrays
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
+  - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
+  - `stateinfo::Array{StateInfo}`: input array of particle state information
+  - `statedata::Dict`:             input/output dictionary of particle state data arrays
 
 # Returns:
 
   - nothing
 """
 function checkopenboundaryphasechange!(
-    maxinteractiondistance::PulvisScalar,
-    dimension::Int,
+    boundarydata::Dict,
     typeinfo::Array{TypeInfo},
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
     # Parameters
-    numparticlesperdirection = Int(round(maxinteractiondistance ./ initialparticlespacing))
+    neumanncount = boundarydata["number of Neumann boundaries"]
+    normals = boundarydata["normals"]
+    planepoints = boundarydata["plane points"]
+    maxinteractiondistance = boundarydata["max interaction distance"]
+    initialparticlespacing = boundarydata["initial particle spacing"]
+    numparticlesperdirection = Int(round(maxinteractiondistance / initialparticlespacing))
     toleranceopenboundarytofluid = 0.1 * initialparticlespacing
 
     # Particles to move and remove
@@ -185,24 +208,18 @@ function checkopenboundaryphasechange!(
     if fluidtypeindex != nothing
         r = getparticlestatedata(statedata, "position")[fluidtypeindex]
         numparticles = typeinfo[fluidtypeindex].numparticles
-        numboundaries_neumann = length(boundarynormals_neumann)
-        numboundaries_dirichlet = length(boundarynormals_dirichlet)
+        numboundaries = length(normals)
 
         for particleid_i ∈ 1:numparticles
-            for boundaryid_j ∈ 1:numboundaries_neumann
+            for boundaryid_j ∈ 1:numboundaries
                 distancefromplane =
-                    boundarynormal_neumann[boundaryid_j] ⋅
-                    (r_i .- boundaryplanepoints_neumann[boundaryid_j])
+                    normals[boundaryid_j] ⋅ (r_i .- planepoints[boundaryid_j])
                 if distancefromplane > 0.0
-                    push!(particlestomovetoneumannboundary, particleid_i)
-                end
-            end
-            for boundaryid_j ∈ 1:numboundaries_dirichlet
-                distancefromplane =
-                    boundarynormal_dirichlet[boundaryid_j] ⋅
-                    (r_i .- boundaryplanepoints_dirichlet[boundaryid_j])
-                if distancefromplane > 0.0
-                    push!(particlestomovetodirichletboundary, particleid_i)
+                    if boundaryid_j > neumanncount
+                        push!(particlestomovetodirichletboundary, particleid_i)
+                    else
+                        push!(particlestomovetoneumannboundary, particleid_i)
+                    end
                 end
             end
         end
@@ -215,31 +232,23 @@ function checkopenboundaryphasechange!(
 
         boundarytypeindex = findfirst(t -> t.name == boundaryname, typeinfo)
         if boundarytypeindex != nothing
-            boundarynormal =
-                boundaryname =
-                    "open boundary, Neumann phase" ? boundarynormal_neumann :
-                    boundarynormal_dirichlet
-            planepoints =
-                boundaryname =
-                    "open boundary, Neumann phase" ? planepoints_neumann :
-                    planepoints_dirichlet
             boundaryid = getparticlestatedata(statedata, "boundary id")[boundarytypeindex]
             r = getparticlestatedata(statedata, "position")[boundarytypeindex]
 
             numparticles = typeinfo[boundarytypeindex].numparticles
             for particleid_i ∈ 1:numparticles
                 boundaryid_i = boundaryid[particleid_i]
-                r_i = view(r, ((particleid_i-1)*dimension+1):(particleid_i*dimension))
+                r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
 
                 distancefromplane =
-                    boundarynormal[boundaryid_i] ⋅ (r_i .- planepoints[boundaryid_i])
-                if distancefromplane < -toleranceopenboundarytofluid[boundaryid_i]
+                    normals[boundaryid_i] ⋅ (r_i .- planepoints[boundaryid_i])
+                if distancefromplane < -toleranceopenboundarytofluid
                     # Change over to fluid phase
                     push!(particlestomovetofluid, particleid_i)
                     r_i .+=
-                        numparticlesperdirection[boundaryid_i] *
-                        boundaryinitialparticlespacing[boundaryid_id] *
-                        boundarynormal[boundaryid_i]
+                        numparticlesperdirection *
+                        initialparticlespacing *
+                        normals[boundaryid_i]
                 elseif distancefromplane > maxinteractiondistance
                     push!(particlestoremoveboundary, particleid_i)
                 end

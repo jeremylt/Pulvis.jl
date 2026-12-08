@@ -208,6 +208,7 @@ function addparticlestatedata!(
                 statedata[statename][typeindex],
                 typeinfo[typeindex].numparticles * stateinfo[stateindex].dimension,
             )
+            statedata[statename][typeindex] .= 0
         end
     end
     return nothing
@@ -602,6 +603,10 @@ function removeparticles!(
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
+    if length(particleids) == 0
+        return nothing
+    end
+
     typelength = length(typeinfo)
     typeindex = findfirst(t -> t.name == typename, typeinfo)
     @assert typeindex != nothing "Type not known"
@@ -763,6 +768,10 @@ function copyparticles!(
     stateinfo::Array{StateInfo},
     statedata::Dict,
 )
+    if length(particleidstocopy) == 0
+        return nothing
+    end
+
     typelength = length(typeinfo)
     typeindexsource = findfirst(t -> t.name == typenamesource, typeinfo)
     @assert typeindexsource != nothing "Source type not known"

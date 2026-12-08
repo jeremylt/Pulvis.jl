@@ -458,7 +458,7 @@ function generateinitialparticles!(
     boundarydata["normals"] = normals
     boundarydata["plane points"] = planepoints
     boundarydata["initial particle spacing"] =
-        get(data["PARTICLE DYNAMIC"], "INITIALPARTICLESPACING", 0.0)
+        get(data["PARTICLE DYNAMIC/SPH"], "INITIALPARTICLESPACING", 0.01)
     boundarydata["max interaction distance"] = maximum(r_0)
     return nothing
 end

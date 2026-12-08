@@ -213,6 +213,8 @@ function checkopenboundaryphasechange!(
         numboundaries = length(normals)
 
         for particleid_i ∈ 1:numparticles
+            r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
+
             for boundaryid_j ∈ 1:numboundaries
                 distancefromplane =
                     normals[boundaryid_j] ⋅ (r_i .- planepoints[boundaryid_j])

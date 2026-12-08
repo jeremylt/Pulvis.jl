@@ -193,7 +193,7 @@ function postevaluatetimestep_SPH!(
     statedata::Dict,
 )
     # Boundaries
-    checkopenboundaryphasechange!(boundaryinfo, typeinfo, stateinfo, statedata)
+    checkopenboundaryphasechange!(boundarydata, typeinfo, stateinfo, statedata)
 
     # Standard phase change - TODO
     # evaluatephasechange!(typeinfo, stateinfo, statedata)

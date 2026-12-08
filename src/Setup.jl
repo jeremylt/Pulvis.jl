@@ -295,19 +295,19 @@ function generateinitialparticles!(
     nummaterials = length(data["MATERIALS"])
     for id ∈ 1:nummaterials
         key = findfirst(item -> length(item) > 1, data["MATERIALS"][id])
-        materialdata = data["MATERIALS"][id][key]
+        materialdict = data["MATERIALS"][id][key]
         typeids = filter(i -> materialids[i] == id, 1:length(typeinfo))
-        @assert haskey(materialdata, "INITRADIUS") "INITRADIUS is a required parameter"
-        r_0[typeids] .= materialdata["INITRADIUS"]
-        @assert haskey(materialdata, "INITDENSITY") "INITDENSITY is a required parameter"
-        ρ_0[typeids] .= materialdata["INITDENSITY"]
-        refdensityfactor[typeids] .= get(materialdata, "REFDENSFAC", 0)
-        exponent[typeids] .= get(materialdata, "EXPONENT", 0)
-        p_background[typeids] .= get(materialdata, "BACKGROUNDPRESSURE", 0)
-        k_bulk[typeids] .= get(materialdata, "BULK_MODULUS", 0)
-        μ_dynamic[typeids] .= get(materialdata, "DYNAMIC_VISCOSITY", 0)
-        μ_bulk[typeids] .= get(materialdata, "BULK_VISCOSITY", 0)
-        μ_artificial[typeids] .= get(materialdata, "ARTIFICIAL_VISCOSITY", 0)
+        @assert haskey(materialdict, "INITRADIUS") "INITRADIUS is a required parameter"
+        r_0[typeids] .= materialdict["INITRADIUS"]
+        @assert haskey(materialdict, "INITDENSITY") "INITDENSITY is a required parameter"
+        ρ_0[typeids] .= materialdict["INITDENSITY"]
+        refdensityfactor[typeids] .= get(materialdict, "REFDENSFAC", 0)
+        exponent[typeids] .= get(materialdict, "EXPONENT", 0)
+        p_background[typeids] .= get(materialdict, "BACKGROUNDPRESSURE", 0)
+        k_bulk[typeids] .= get(materialdict, "BULK_MODULUS", 0)
+        μ_dynamic[typeids] .= get(materialdict, "DYNAMIC_VISCOSITY", 0)
+        μ_bulk[typeids] .= get(materialdict, "BULK_VISCOSITY", 0)
+        μ_artificial[typeids] .= get(materialdict, "ARTIFICIAL_VISCOSITY", 0)
     end
     materialdata["initial radius"] = r_0
     materialdata["initial density"] = ρ_0
@@ -427,26 +427,26 @@ function generateinitialparticles!(
     normals = []
     planepoints = []
     for i ∈ 1:neumanncount
-        boundarydata =
+        boundarydict =
             data["PARTICLE DYNAMIC/OPEN BOUNDARIES"]["NEUMANN_BOUNDARIES"][i]["NeumannNormalToPlane"]
-        if haskey(boundarydata, "FUNCT")
-            push!(functions, functionlist[boundarydata["FUNCT"]])
+        if haskey(boundarydict, "FUNCT")
+            push!(functions, functionlist[boundarydict["FUNCT"]])
         else
             push!(functions, boundaryfunction_default)
         end
-        push!(normals, Array{PulvisScalar}(boundarydata["OUTWARD_NORMAL"]))
-        push!(planepoints, Array{PulvisScalar}(boundarydata["PLANE_POINT"]))
+        push!(normals, Array{PulvisScalar}(boundarydict["OUTWARD_NORMAL"]))
+        push!(planepoints, Array{PulvisScalar}(boundarydict["PLANE_POINT"]))
     end
     for i ∈ 1:dirichletcount
-        boundarydata =
+        boundarydict =
             data["PARTICLE DYNAMIC/OPEN BOUNDARIES"]["DIRICHLET_BOUNDARIES"][i]["DirichletNormalToPlane"]
-        if haskey(boundarydata, "FUNCT")
-            push!(functions, functionlist[boundarydata["FUNCT"]])
+        if haskey(boundarydict, "FUNCT")
+            push!(functions, functionlist[boundarydict["FUNCT"]])
         else
             push!(functions, boundaryfunction_default)
         end
-        push!(normals, Array{PulvisScalar}(boundarydata["OUTWARD_NORMAL"]))
-        push!(planepoints, Array{PulvisScalar}(boundarydata["PLANE_POINT"]))
+        push!(normals, Array{PulvisScalar}(boundarydict["OUTWARD_NORMAL"]))
+        push!(planepoints, Array{PulvisScalar}(boundarydict["PLANE_POINT"]))
     end
     boundarydata["number of Neumann boundaries"] = neumanncount
     boundarydata["functions"] = functions

@@ -14,6 +14,7 @@ end
 struct StateInfo
     name::String
     dimension::Int
+    type::Type
 end
 
 struct BinInfo

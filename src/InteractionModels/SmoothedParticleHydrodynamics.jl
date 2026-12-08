@@ -47,13 +47,14 @@ function preevaluatetimestep_SPH!(
     neighborindexes::Array{Int},
 )
     # Get state data
+    boundaryid = getparticlestatedata(statedata, "boundary id")
     r = getparticlestatedata(statedata, "position")
     radius = getparticlestatedata(statedata, "radius")
     v = getparticlestatedata(statedata, "velocity")
     p = getparticlestatedata(statedata, "pressure")
 
     # Open boundaries
-    prescribeopenboundarystates!(typeinfo, time, boundarydata, boundaryid, r, v)
+    prescribeopenboundarystates!(time, boundarydata, typeinfo, boundaryid, r, v, p)
 
     # Build pair list
     buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, nighborindexes)

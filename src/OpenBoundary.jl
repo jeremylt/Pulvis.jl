@@ -25,7 +25,7 @@ end
 
 """
 ```julia
-prescribeopenboundarystates_neumann!(time, functions, boundaryid, r, v)
+prescribeopenboundarystates_neumann!(time, functions, boundaryid, r, p)
 ```
 
 Set values of boundary particles based upon prescribed boundary functions
@@ -47,7 +47,7 @@ function prescribeopenboundarystates_neumann!(
     functions::Array,
     boundaryid::Array{Int},
     r::Array{PulvisScalar},
-    v::Array{PulvisScalar},
+    p::Array{PulvisScalar},
 )
     numparticles = length(boundaryid)
 
@@ -102,7 +102,7 @@ end
 
 """
 ```julia
-prescribeopenboundarystates!(typeinfo, time, boundarydata, boundaryid, r, v)
+prescribeopenboundarystates!(time, boundarydata, typeinfo, boundaryid, r, v)
 ```
 
 Set values of boundary particles based upon prescribed boundary functions
@@ -112,6 +112,7 @@ Set values of boundary particles based upon prescribed boundary functions
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information
   - `time::PulvisScalar`:          current solver time
   - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
+  - `typeinfo::Array{TypeInfo}`:   input array of particle type information
   - `boundaryid::Array{Int}`:      input arrays of particle boundary ids by particle type and id
   - `r::Array{PulvisScalar}`:      input arrays of particle positions by particle type and id
   - `v::Array{PulvisScalar}`:      output arrays of particle velocities by particle type and id
@@ -124,10 +125,11 @@ Set values of boundary particles based upon prescribed boundary functions
 function prescribeopenboundarystates!(
     time::PulvisScalar,
     boundarydata::Dict,
-    boundaryid::StateInfo,
-    r::StateInfo,
-    v::StateInfo,
-    p::StateInfo,
+    typeinfo::Array{TypeInfo},
+    boundaryid::StateData,
+    r::StateData,
+    v::StateData,
+    p::StateData,
 )
     # Boundary data
     functions = boundarydata["functions"]
@@ -135,7 +137,7 @@ function prescribeopenboundarystates!(
 
     # Neumann
     boundaryindex = findfirst(t -> t.name == "open boundary, Neumann phase", typeinfo)
-    if typeinfo != nothing
+    if boundaryindex != nothing
         prescribeopenboundarystates_neumann!(
             time,
             functions,
@@ -147,7 +149,7 @@ function prescribeopenboundarystates!(
 
     # Dirichlet
     boundaryindex = findfirst(t -> t.name == "open boundary, Dirichlet phase", typeinfo)
-    if typeinfo != nothing
+    if boundaryindex != nothing
         prescribeopenboundarystates_dirichlet!(
             time,
             functions,

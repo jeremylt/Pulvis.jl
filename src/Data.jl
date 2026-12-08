@@ -73,26 +73,33 @@ Add a particle state name and dimension
 stateinfo::Array{StateInfo} = []
 
 # add new state
-Pulvis.addparticlestate!("baz", 2, stateinfo)
+Pulvis.addparticlestate!("baz", 2, PulvisScalar, stateinfo)
 
 # verify
 @assert stateinfo[1].name == "baz"
 @assert stateinfo[1].dimension == 2
+@assert stateinfo[1].type == PulvisScalar
 
 # add second state
-Pulvis.addparticlestate!("quux", 3, stateinfo)
+Pulvis.addparticlestate!("quux", 3, Int, stateinfo)
 
 # verify
 @assert stateinfo[2].name == "quux"
 @assert stateinfo[2].dimension == 3
+@assert stateinfo[2].type == Int
 
 # output
 
 ```
 """
-function addparticlestate!(name::String, dimension::Int, stateinfo::Array{StateInfo})
+function addparticlestate!(
+    name::String,
+    dimension::Int,
+    type::Type,
+    stateinfo::Array{StateInfo},
+)
     @assert findfirst(s -> s.name == name, stateinfo) == nothing "States must have unique names"
-    push!(stateinfo, StateInfo(name, dimension))
+    push!(stateinfo, StateInfo(name, dimension, type))
     return nothing
 end
 
@@ -129,8 +136,8 @@ Pulvis.addparticletype!("foo", 3, typeinfo)
 Pulvis.addparticletype!("bar", 4, typeinfo)
 
 # add new states
-Pulvis.addparticlestate!("baz", 2, stateinfo)
-Pulvis.addparticlestate!("quux", 3, stateinfo)
+Pulvis.addparticlestate!("baz", 2, PulvisScalar, stateinfo)
+Pulvis.addparticlestate!("quux", 3, Int, stateinfo)
 
 # add particle state data
 # -- add state for second type, allocate memory
@@ -174,6 +181,7 @@ function addparticlestatedata!(
         statelength = hasstate ? length(statedata[statename]) : 0
         stateindex = findfirst(s -> s.name == statename, stateinfo)
         @assert stateindex != nothing "State not known"
+        statetype = stateinfo[stateindex].type
 
         # Expand data for specific state for current type, as needed
         if typelength > statelength
@@ -186,12 +194,12 @@ function addparticlestatedata!(
             end
             # Add new empty vectors
             for j ∈ (statelength+1):typelength
-                newstatedata[j] = PulvisVector{PulvisScalar}()
+                newstatedata[j] = PulvisVector{statetype}()
             end
             # And copy to execution space
             statedata[statename] = adapt(
                 PulvisVector,
-                StateData{typelength,PulvisVector{PulvisScalar}}(newstatedata),
+                StateData{typelength,PulvisVector{statetype}}(newstatedata),
             )
         end
         # Allocate vector only if requested
@@ -233,8 +241,8 @@ statedata = Dict()
 Pulvis.addparticletype!("foo", 3, typeinfo)
 
 # add new states
-Pulvis.addparticlestate!("baz", 2, stateinfo)
-Pulvis.addparticlestate!("quux", 3, stateinfo)
+Pulvis.addparticlestate!("baz", 2, PulvisScalar, stateinfo)
+Pulvis.addparticlestate!("quux", 3, Int, stateinfo)
 
 # add particle state data
 # -- add states for first type, don't allocate memory
@@ -305,8 +313,8 @@ statedata = Dict()
 Pulvis.addparticletype!("foo", 3, typeinfo)
 
 # add new states
-Pulvis.addparticlestate!("baz", 2, stateinfo)
-Pulvis.addparticlestate!("quux", 3, stateinfo)
+Pulvis.addparticlestate!("baz", 2, PulvisScalar, stateinfo)
+Pulvis.addparticlestate!("quux", 3, Int, stateinfo)
 
 # add particle state data
 # -- add states for first type, don't allocate memory
@@ -344,6 +352,7 @@ function squareparticlestatedata!(
     # Check all states
     for i ∈ 1:length(stateinfo)
         statename = stateinfo[i].name
+        statetype = stateinfo[i].type
         hasstate = haskey(statedata, statename)
         statelength = hasstate ? length(statedata[statename]) : 0
 
@@ -356,12 +365,12 @@ function squareparticlestatedata!(
             newstatedata[1:statelength] .= statedata[statename]
             # Add new empty vectors
             for j ∈ (statelength+1):typelength
-                newstatedata[j] = PulvisVector{PulvisScalar}()
+                newstatedata[j] = PulvisVector{statetype}()
             end
             # And copy to execution space
             statedata[statename] = adapt(
                 PulvisVector,
-                StateData{typelength,PulvisVector{PulvisScalar}}(newstatedata),
+                StateData{typelength,PulvisVector{statetype}}(newstatedata),
             )
         end
     end
@@ -401,8 +410,8 @@ Pulvis.addparticletype!("foo", 3, typeinfo)
 Pulvis.addparticletype!("bar", 4, typeinfo)
 
 # add particle states
-Pulvis.addparticlestate!("baz", 2, stateinfo)
-Pulvis.addparticlestate!("quux", 3, stateinfo)
+Pulvis.addparticlestate!("baz", 2, PulvisScalar, stateinfo)
+Pulvis.addparticlestate!("quux", 3, Int, stateinfo)
 
 # add particle state data
 Pulvis.addparticlestatedata!("foo", typeinfo, ["baz", "quux"], stateinfo, statedata, true)
@@ -466,6 +475,7 @@ function addparticles!(
         # Sanity check
         statename = stateinfo[i].name
         statedimension = stateinfo[i].dimension
+        statetype = stateinfo[i].type
         @assert !haskey(newdata, statename) ||
                 (length(newdata[statename]) == numparticles * statedimension)
 
@@ -492,14 +502,14 @@ function addparticles!(
             end
             data[(typeinfo[typeindex].numparticles*statedimension+1):((typeinfo[typeindex].numparticles+numparticles)*statedimension)] .=
                 newdata[statename]
-            newstatedata[typeindex] = adapt(PulvisVector{PulvisScalar}, data)
+            newstatedata[typeindex] = adapt(PulvisVector{statetype}, data)
             # Copy the rest of the current pointers
             newstatedata[(typeindex+1):typelength] .=
                 statedata[statename][(typeindex+1):typelength]
             # And copy to execution space
             statedata[statename] = adapt(
                 PulvisVector,
-                StateData{typelength,PulvisVector{PulvisScalar}}(newstatedata),
+                StateData{typelength,PulvisVector{statetype}}(newstatedata),
             )
         end
     end
@@ -541,8 +551,8 @@ Pulvis.addparticletype!("foo", 3, typeinfo)
 Pulvis.addparticletype!("bar", 4, typeinfo)
 
 # add particle states
-Pulvis.addparticlestate!("baz", 2, stateinfo)
-Pulvis.addparticlestate!("quux", 3, stateinfo)
+Pulvis.addparticlestate!("baz", 2, PulvisScalar, stateinfo)
+Pulvis.addparticlestate!("quux", 3, Int, stateinfo)
 
 # add particle state data
 Pulvis.addparticlestatedata!("foo", typeinfo, ["baz", "quux"], stateinfo, statedata, true)
@@ -601,6 +611,7 @@ function removeparticles!(
     for i ∈ 1:length(stateinfo)
         statename = stateinfo[i].name
         statedimension = stateinfo[i].dimension
+        statetype = stateinfo[i].type
         newstatedata = []
         resize!(newstatedata, typelength)
 
@@ -616,15 +627,13 @@ function removeparticles!(
             end
             numparticles -= 1
         end
-        newstatedata[typeindex] = adapt(PulvisVector{PulvisScalar}, data)
+        newstatedata[typeindex] = adapt(PulvisVector{statetype}, data)
         # Copy the rest of the current pointers
         newstatedata[(typeindex+1):typelength] .=
             statedata[statename][(typeindex+1):typelength]
         # And copy to execution space
-        statedata[statename] = adapt(
-            PulvisVector,
-            StateData{typelength,PulvisVector{PulvisScalar}}(newstatedata),
-        )
+        statedata[statename] =
+            adapt(PulvisVector, StateData{typelength,PulvisVector{statetype}}(newstatedata))
     end
     # Finally decrease particle count
     typeinfo[typeindex] = TypeInfo(
@@ -676,8 +685,8 @@ Pulvis.addparticletype!("foo", 3, typeinfo)
 Pulvis.addparticletype!("bar", 4, typeinfo)
 
 # add particle states
-Pulvis.addparticlestate!("baz", 2, stateinfo)
-Pulvis.addparticlestate!("quux", 3, stateinfo)
+Pulvis.addparticlestate!("baz", 2, PulvisScalar, stateinfo)
+Pulvis.addparticlestate!("quux", 3, Int, stateinfo)
 
 # add particle state data
 Pulvis.addparticlestatedata!("foo", typeinfo, ["baz", "quux"], stateinfo, statedata, true)
@@ -766,6 +775,7 @@ function copyparticles!(
     for i ∈ 1:length(stateinfo)
         statename = stateinfo[i].name
         statedimension = stateinfo[i].dimension
+        statetype = stateinfo[i].type
         newstatedata = []
         resize!(newstatedata, typelength)
 
@@ -790,16 +800,13 @@ function copyparticles!(
                 datasource[((id-1)*statedimension+1):(id*statedimension)]
             numparticlesdestination += 1
         end
-        newstatedata[typeindexdestination] =
-            adapt(PulvisVector{PulvisScalar}, datadestination)
+        newstatedata[typeindexdestination] = adapt(PulvisVector{statetype}, datadestination)
         # Copy the rest of the current pointers
         newstatedata[(typeindexdestination+1):typelength] .=
             statedata[statename][(typeindexdestination+1):typelength]
         # And copy to execution space
-        statedata[statename] = adapt(
-            PulvisVector,
-            StateData{typelength,PulvisVector{PulvisScalar}}(newstatedata),
-        )
+        statedata[statename] =
+            adapt(PulvisVector, StateData{typelength,PulvisVector{statetype}}(newstatedata))
     end
     # Mark particles to remove
     append!(particleidstoremove, particleidstocopy)

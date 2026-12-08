@@ -256,24 +256,24 @@ function generateinitialparticles!(
 
     # State info
     # -- default states
-    addparticlestate!("position", 3, stateinfo)
-    addparticlestate!("velocity", 3, stateinfo)
-    addparticlestate!("acceleration", 3, stateinfo)
-    addparticlestate!("mass", 1, stateinfo)
-    addparticlestate!("radius", 1, stateinfo)
-    addparticlestate!("density", 1, stateinfo)
-    addparticlestate!("pressure", 1, stateinfo)
+    addparticlestate!("position", 3, PulvisScalar, stateinfo)
+    addparticlestate!("velocity", 3, PulvisScalar, stateinfo)
+    addparticlestate!("acceleration", 3, PulvisScalar, stateinfo)
+    addparticlestate!("mass", 1, PulvisScalar, stateinfo)
+    addparticlestate!("radius", 1, PulvisScalar, stateinfo)
+    addparticlestate!("density", 1, PulvisScalar, stateinfo)
+    addparticlestate!("pressure", 1, PulvisScalar, stateinfo)
     # -- rigid, boundary, and peridyanmics phases
     if "rigid phase" ∈ typenames ||
        "boundary phase" ∈ typenames ||
        "peridynamics phase" ∈ typenames
-        addparticlestate!("boundary pressure", 1, stateinfo)
-        addparticlestate!("boundary velocity", 3, stateinfo)
+        addparticlestate!("boundary pressure", 1, PulvisScalar, stateinfo)
+        addparticlestate!("boundary velocity", 3, PulvisScalar, stateinfo)
     end
     # -- open boundary phases
     if "open boundary, Neumann phase" ∈ typenames ||
        "open boundary, Dirichlet phase" ∈ typenames
-        addparticlestate!("open boundary id", 1, stateinfo)
+        addparticlestate!("boundary id", 1, Int, stateinfo)
     end
     # -- Transport velocity - TODO
     #if timeintegrator == TimeIntegrator.VelocityVerlet
@@ -351,7 +351,7 @@ function generateinitialparticles!(
                 addparticlestatedata!(
                     typename,
                     typeinfo,
-                    ["open boundary id"],
+                    ["boundary id"],
                     stateinfo,
                     statedata,
                 )
@@ -392,7 +392,7 @@ function generateinitialparticles!(
         # -- open boundary id
         boundaryindex = findfirst(d -> d == "BOUNDARYID", line)
         if boundaryindex != nothing
-            statedata["open boundary id"][typeid][particleid] =
+            statedata["boundary id"][typeid][particleid] =
                 parse(Int, line[boundaryindex+1]) +
                 (typenamefourc == "neumannphase" ? 0 : neumanncount)
         end

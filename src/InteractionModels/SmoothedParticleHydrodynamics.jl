@@ -57,7 +57,7 @@ function preevaluatetimestep_SPH!(
     prescribeopenboundarystates!(time, boundarydata, typeinfo, boundaryid, r, v, p)
 
     # Build pair list
-    buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, nighborindexes)
+    buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighborindexes)
     return nothing
 end
 

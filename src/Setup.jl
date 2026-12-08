@@ -390,11 +390,16 @@ function generateinitialparticles!(
             statedata["radius"][typeid][particleid] = parse(PulvisScalar, line[radindex+1])
         end
         # -- open boundary id
-        boundaryindex = findfirst(d -> d == "BOUNDARYID", line)
-        if boundaryindex != nothing
-            statedata["boundary id"][typeid][particleid] =
-                parse(Int, line[boundaryindex+1]) +
-                (typenamefourc == "neumannphase" ? 0 : neumanncount)
+        if typenamefourc == "neumannphase" || typenamefourc == "dirichletphase"
+            boundaryindex = findfirst(d -> d == "BOUNDARYID", line)
+            if boundaryindex != nothing
+                statedata["boundary id"][typeid][particleid] =
+                    parse(Int, line[boundaryindex+1]) +
+                    (typenamefourc == "neumannphase" ? 0 : neumanncount)
+            else
+                statedata["boundary id"][typeid][particleid] =
+                    1 + (typenamefourc == "neumannphase" ? 0 : neumanncount)
+            end
         end
     end
     # Cleanup

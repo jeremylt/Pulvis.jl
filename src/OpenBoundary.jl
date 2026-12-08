@@ -55,7 +55,7 @@ function prescribeopenboundarystates_neumann!(
         boundaryid_i = boundaryid[particleid_i]
         r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
 
-        p[particleid_i] .= functions[boundaryid_i](r_i, time, 0)
+        p[particleid_i] = functions[boundaryid_i](r_i, time, 0)
     end
     return nothing
 end
@@ -69,12 +69,12 @@ Set values of boundary particles based upon prescribed boundary functions
 
 # Arguments:
 
-  - `time::PulvisScalar`:                  current solver time
-  - `functions::Array`:                    input array of boundary functions
-  - `normals::Array{Array{PulvisScalar}}`: input array of boundary normals
-  - `boundaryid::Array{Int}`:              input array of particle boundary ids
-  - `r::Array{PulvisScalar}`:              input array of particle positions
-  - `v::Array{PulvisScalar}`:              output array of particle velocities
+  - `time::PulvisScalar`:     current solver time
+  - `functions::Array`:       input array of boundary functions
+  - `normals::Array`:         input array of boundary normals
+  - `boundaryid::Array{Int}`: input array of particle boundary ids
+  - `r::Array{PulvisScalar}`: input array of particle positions
+  - `v::Array{PulvisScalar}`: output array of particle velocities
 
 # Returns:
 
@@ -83,7 +83,7 @@ Set values of boundary particles based upon prescribed boundary functions
 function prescribeopenboundarystates_dirichlet!(
     time::PulvisScalar,
     functions::Array,
-    normals::Array{Array{PulvisScalar}},
+    normals::Array,
     boundaryid::Array{Int},
     r::Array{PulvisScalar},
     v::Array{PulvisScalar},

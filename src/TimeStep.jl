@@ -117,6 +117,7 @@ end
 """
 ```julia
 integratetimestep!(
+    timeinfo,
     particleids,
     typeids,
     neighborindexes,
@@ -132,6 +133,7 @@ Integrate the time step, using the selected interaction model and performing any
 
 # Arguments:
 
+  - `timeinfo::Array{TimeInfo}`:   input/output array with time object
   - `particleids::Array{Int}`:     input array of local particle ids by type
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
@@ -146,6 +148,7 @@ Integrate the time step, using the selected interaction model and performing any
   - nothing
 """
 function integratetimestep!(
+    timeinfo::TimeInfo,
     particleids::Array{Int},
     typeids::Array{Int},
     neighborindexes::Array{Int},

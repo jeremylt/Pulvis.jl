@@ -33,7 +33,7 @@ function preinteractionroutine_semiimpliciteuler!(timeinfo, typeinfo, stateinfo,
         # Update velocity and position, then clear acceleration
         statedata["velocity"][i] .+= timeinfo.dt * statedata["acceleration"][i]
         statedata["position"][i] .+= timeinfo.dt * statedata["velocity"][i]
-        statedata["acceleration"[i]] .= 0.0
+        statedata["acceleration"][i] .= 0.0
 
         # Update angular velocity and acceleration
         if hasangularvelocity && hasangularacceleration

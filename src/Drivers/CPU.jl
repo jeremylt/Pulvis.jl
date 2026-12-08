@@ -29,7 +29,7 @@ function computedensity_cpu!(
     typeinfo::Array{TypeInfo},
     particleids::Array{Int},
     typeids::Array{Int},
-    neighboridexes::Array{Int},
+    neighborindexes::Array{Int},
     dimension::Int,
     r::StateData,
     radius::StateData,
@@ -48,7 +48,7 @@ function computedensity_cpu!(
         particleid = particleids[i]
         typeid = typeids[i]
 
-        sumweightedmassself!(particleid, radius[typeid], m[typeid], ρ[typeid])
+        sumweightedmassself!(particleid, dimension, radius[typeid], m[typeid], ρ[typeid])
         sumweightedmassneighbors!(
             i,
             particleids,
@@ -75,7 +75,7 @@ computepressure_cpu!(
     particleids,
     typeids,
     ρ,
-    ρ0,
+    ρ_0,
     c,
     refdensityfactor,
     exponent,
@@ -91,8 +91,8 @@ Compute the pressure for all particles on the CPU
   - `particleids::Array{Int}`:               input array of local particle ids by type
   - `typeids::Array{Int}`:                   input array of particle type ids
   - `ρ::StateData`:                          input arrays of particle densities by particle type and id
-  - `ρ0::Array{PulvisScalar}`:               input array of initial densities by particle type
-  - `c::PulvisScalar`:                       speed of sound
+  - `ρ_0::Array{PulvisScalar}`:              input array of initial densities by particle type
+  - `c::Array{PulvisScalar}`:                speed of sound
   - `refdensityfactor::Array{PulvisScalar}`: input array of reference density factors by particle type
   - `exponent::Array{Int}`:                  input array of exponent by particle type
   - `p::StateData`:                          output arrays of particle pressures by particle type and id
@@ -106,8 +106,8 @@ function computepressure_cpu!(
     particleids::Array{Int},
     typeids::Array{Int},
     ρ::StateData,
-    ρ0::Array{PulvisScalar},
-    c::PulvisScalar,
+    ρ_0::Array{PulvisScalar},
+    c::Array{PulvisScalar},
     refdensityfactor::Array{PulvisScalar},
     exponent::Array{Int},
     p::StateData,
@@ -124,10 +124,10 @@ function computepressure_cpu!(
         particleid = particleids[i]
         typeid = typeids[i]
 
-        p[typeid][particleid] = densitytopressure!(
+        p[typeid][particleid] = densitytopressure(
             ρ[typeid][particleid],
-            ρ0[typeid],
-            c,
+            ρ_0[typeid],
+            c[typeid],
             refdensityfactor[typeid],
             exponent[typeid],
         )
@@ -224,6 +224,7 @@ function computeforces_cpu!(
             neighborindexes,
             μ_dynamic,
             μ_bulk,
+            dimension,
             r,
             radius,
             m,

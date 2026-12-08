@@ -27,7 +27,7 @@ Compute the density of a single particle on a single GPU thread
 function computedensity_particle!(
     particleids::Array,
     typeids::Array,
-    neighboridexes::Array,
+    neighborindexes::Array,
     dimension::Int,
     r::StateData,
     radius::StateData,
@@ -40,7 +40,7 @@ function computedensity_particle!(
         particleid = particleids[i]
         typeid = typeids[i]
 
-        sumweightedmassself!(particleid, radius[typeid], m[typeid], ρ[typeid])
+        sumweightedmassself!(particleid, dimension, radius[typeid], m[typeid], ρ[typeid])
         sumweightedmassneighbors!(
             i,
             particleids,
@@ -83,7 +83,7 @@ function computedensity_cuda!(
     typeinfo::Array{TypeInfo},
     particleids::Array{Int},
     typeids::Array{Int},
-    neighboridexes::Array{Int},
+    neighborindexes::Array{Int},
     dimension::Int,
     r::StateData,
     radius::StateData,
@@ -116,7 +116,7 @@ end
 
 """
 ```julia
-computepressure_particle!(particleids, typeids, ρ, ρ0, c, refdensityfactor, exponent, p)
+computepressure_particle!(particleids, typeids, ρ, ρ_0, c, refdensityfactor, exponent, p)
 ```
 
 Compute the pressure for single particle on a single GPU thread
@@ -126,8 +126,8 @@ Compute the pressure for single particle on a single GPU thread
   - `particleids::Array`:      input array of local particle ids by type
   - `typeids::Array`:          input array of particle type ids
   - `ρ::StateData`:            input arrays of particle densities by particle type and id
-  - `ρ0::Array`:               input array of initial densities by particle type
-  - `c::Float`:                speed of sound
+  - `ρ_0::Array`:              input array of initial densities by particle type
+  - `c::Array{PulvisScalar}`:  speed of sound
   - `refdensityfactor::Array`: input array of reference density factors by particle type
   - `exponent::Array`:         input array of exponent by particle type
   - `p::StateData`:            output arrays of particle pressures by particle type and id
@@ -140,8 +140,8 @@ function computepressure_particle!(
     particleids::Array{Int},
     typeids::Array{Int},
     ρ::StateData,
-    ρ0::Array{PulvisScalar},
-    c::PulvisScalar,
+    ρ_0::Array{PulvisScalar},
+    c::Array{PulvisScalar},
     refdensityfactor::Array{PulvisScalar},
     exponent::Array{Int},
     p::StateData,
@@ -152,10 +152,10 @@ function computepressure_particle!(
         particleid = particleids[i]
         typeid = typeids[i]
 
-        p[typeid][particleid] = densitytopressure!(
+        p[typeid][particleid] = densitytopressure(
             ρ[typeid][particleid],
-            ρ0[typeid],
-            c,
+            ρ_0[typeid],
+            c[typeid],
             refdensityfactor[typeid],
             exponent[typeid],
         )
@@ -170,7 +170,7 @@ computepressure_cuda!(
     particleids,
     typeids,
     ρ,
-    ρ0,
+    ρ_0,
     c,
     refdensityfactor,
     exponent,
@@ -186,8 +186,8 @@ Compute the pressure for all particles on the GPU
   - `particleids::Array{Int}`:               input array of local particle ids by type
   - `typeids::Array{Int}`:                   input array of particle type ids
   - `ρ::StateData`:                          input arrays of particle densities by particle type and id
-  - `ρ0::Array{PulvisScalar}`:               input array of initial densities by particle type
-  - `c::PulvisScalar`:                       speed of sound
+  - `ρ_0::Array{PulvisScalar}`:              input array of initial densities by particle type
+  - `c::Array{PulvisScalar}`:                speed of sound
   - `refdensityfactor::Array{PulvisScalar}`: input array of reference density factors by particle type
   - `exponent::Array{Int}`:                  input array of exponent by particle type
   - `p::StateData`:                          output arrays of particle pressures by particle type and id
@@ -201,8 +201,8 @@ function computepressure_cuda!(
     particleids::Array{Int},
     typeids::Array{Int},
     ρ::StateData,
-    ρ0::Array{PulvisScalar},
-    c::PulvisScalar,
+    ρ_0::Array{PulvisScalar},
+    c::Array{PulvisScalar},
     refdensityfactor::Array{PulvisScalar},
     exponent::Array{Int},
     p::StateData,
@@ -219,7 +219,7 @@ function computepressure_cuda!(
         particleids,
         typeids,
         ρ,
-        ρ0,
+        ρ_0,
         c,
         refdensityfactor,
         exponent,
@@ -304,6 +304,7 @@ function computeforces_particle!(
             neighborindexes,
             μ_dynamic,
             μ_bulk,
+            dimension,
             r,
             radius,
             m,

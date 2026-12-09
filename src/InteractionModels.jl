@@ -33,16 +33,23 @@ setinteractionmodel(InteractionModel.SPH)
 
 ```
 """
-function setinteractionmodel(interactiontype::InteractionModel.Type)
-    if interactiontype == InteractionModel.SPH
+function setinteractionmodel(interactionmodel::InteractionModel.Type)
+    if interactionmodel == InteractionModel.SPH
         global preevaluatetimestep! = preevaluatetimestep_SPH!
         global evaluatetimestep! = evaluatetimestep_SPH!
         global postevaluatetimestep! = postevaluatetimestep_SPH!
-    elseif interactiontype == InteractionModel.DEM
+    elseif interactionmodel == InteractionModel.DEM
         error("Discrete element method not yet implemented")
     end
+    (; kernelshape, equationofstate, momentumformulation, timeintegrator, usedevice) =
+        settings
+    global settings = PulvisSettings(
+        kernelshape,
+        equationofstate,
+        momentumformulation,
+        interactionmodel,
+        timeintegrator,
+        usedevice,
+    )
     return nothing
 end
-
-# Default interaction model - SPH
-setinteractionmodel(InteractionModel.SPH)

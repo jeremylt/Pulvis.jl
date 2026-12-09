@@ -40,8 +40,8 @@ setdevicecomputation(false)
 
 ```
 """
-function setdevicecomputation(flag::Bool)
-    if flag
+function setdevicecomputation(usedevice::Bool)
+    if usedevice
         @assert CUDA.functional(true)
         global computedensity! = computedensity_cuda!
         global computepressure! = computepressure_cuda!
@@ -53,8 +53,20 @@ function setdevicecomputation(flag::Bool)
         global computeforces! = computeforces_cpu!
         global PulvisVector = Vector
     end
+    (;
+        kernelshape,
+        equationofstate,
+        momentumformulation,
+        interactionmodel,
+        timeintegrator,
+    ) = settings
+    global settings = PulvisSettings(
+        kernelshape,
+        equationofstate,
+        momentumformulation,
+        interactionmodel,
+        timeintegrator,
+        usedevice,
+    )
     return nothing
 end
-
-# Default driver - cuda
-setdevicecomputation(false)

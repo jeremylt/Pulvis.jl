@@ -20,12 +20,12 @@ using YAML
 # ------------------------------------------------------------------------------
 
 # Types
+include("Enums.jl")
 include("Types.jl")
 
 # Utilities
 include("Binning.jl")
 include("Data.jl")
-include("Enums.jl")
 include("Kernels.jl")
 include("OpenBoundary.jl")
 include("Setup.jl")
@@ -44,6 +44,9 @@ include("TimeStep.jl")
 # Drivers
 include("Drivers.jl")
 
+# Settings
+include("Settings.jl")
+
 # ------------------------------------------------------------------------------
 # User available types and methods
 # ------------------------------------------------------------------------------
@@ -52,7 +55,10 @@ export PulvisScalar, StateData, PulvisVector
 export TimeInfo, TypeInfo, StateInfo, BinInfo
 export Kernel, MomentumFormulation, EquationOfState, InteractionModel, TimeIntegrator
 export setkernelshape,
-    setmomentumformulation, setequationsofstate, setinteractionmodel, settimeintegrator
-export setdevicecomputation
+    setmomentumformulation,
+    setequationofstate,
+    setinteractionmodel,
+    settimeintegrator,
+    setdevicecomputation
 
 end # module Pulvis

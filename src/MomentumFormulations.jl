@@ -40,15 +40,15 @@ setmomentumformulation(MomentumFormulation.Monagahn)
 
 ```
 """
-function setmomentumformulation(formulationtype::MomentumFormulation.Type)
-    if formulationtype == MomentumFormulation.Adami
+function setmomentumformulation(momentumformulation::MomentumFormulation.Type)
+    if momentumformulation == MomentumFormulation.Adami
         global specificcoefficient = specificcoefficient_Adami
         global pressuregradient! = pressuregradient_Adami!
         global shearforces! = shearforces_Adami!
         global standardbackgroundpressure! = standardbackgroundpressure_Adami!
         global generalizedbackgroundpressure! = generalizedbackgroundpressure_Adami!
         global modifiedvelocitycontribution! = modifiedvelocitycontribution_Adami!
-    elseif formulationtype == MomentumFormulation.Monagahn
+    elseif momentumformulation == MomentumFormulation.Monagahn
         global specificcoefficient = specificcoefficient_Monagahn
         global pressuregradient! = pressuregradient_Monagahn!
         global shearforces! = shearforces_Monagahn!
@@ -56,8 +56,14 @@ function setmomentumformulation(formulationtype::MomentumFormulation.Type)
         global generalizedbackgroundpressure! = generalizedbackgroundpressure_Monagahn!
         global modifiedvelocitycontribution! = modifiedvelocitycontribution_Monagahn!
     end
+    (; kernelshape, equationofstate, interactionmodel, timeintegrator, usedevice) = settings
+    global settings = PulvisSettings(
+        kernelshape,
+        equationofstate,
+        momentumformulation,
+        interactionmodel,
+        timeintegrator,
+        usedevice,
+    )
     return nothing
 end
-
-# Default momentum formulation - Adami
-setmomentumformulation(MomentumFormulation.Adami)

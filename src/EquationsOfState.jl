@@ -8,7 +8,7 @@ include("EquationsOfState/IdealGas.jl")
 
 """
 ```julia
-setequationsofstate(equationstype)
+setequationofstate(equationstype)
 ```
 
 Set the equations of state
@@ -25,13 +25,13 @@ Set the equations of state
 
 ```jldoctest
 # set equations of state
-Pulvis.setequationsofstate(EquationOfState.GenTait)
+Pulvis.setequationofstate(EquationOfState.GenTait)
 
 # verify
 @assert Pulvis.densitytopressure == Pulvis.densitytopressure_GenTait
 
 # set equations of state
-Pulvis.setequationsofstate(Pulvis.EquationOfState.IdealGas)
+Pulvis.setequationofstate(Pulvis.EquationOfState.IdealGas)
 
 # verify
 @assert Pulvis.densitytopressure == Pulvis.densitytopressure_IdealGas
@@ -40,18 +40,25 @@ Pulvis.setequationsofstate(Pulvis.EquationOfState.IdealGas)
 
 ```
 """
-function setequationsofstate(equationstype::EquationOfState.Type)
-    if equationstype == EquationOfState.GenTait
+function setequationofstate(equationofstate::EquationOfState.Type)
+    if equationofstate == EquationOfState.GenTait
         global densitytopressure = densitytopressure_GenTait
         global pressuretodensity = pressuretodensity_GenTait
         global densitytoenergy = densitytoenergy_GenTait
-    elseif equationstype == EquationOfState.IdealGas
+    elseif equationofstate == EquationOfState.IdealGas
         global densitytopressure = densitytopressure_IdealGas
         global pressuretodensity = pressuretodensity_IdealGas
         global densitytoenergy = densitytoenergy_IdealGas
     end
+    (; kernelshape, momentumformulation, interactionmodel, timeintegrator, usedevice) =
+        settings
+    global settings = PulvisSettings(
+        kernelshape,
+        equationofstate,
+        momentumformulation,
+        interactionmodel,
+        timeintegrator,
+        usedevice,
+    )
     return nothing
 end
-
-# Default kernel - GenTait
-setequationsofstate(EquationOfState.GenTait)

@@ -31,7 +31,7 @@ end # submodule
 module EquationOfState
 
 """
-Equations of state
+Equation of state
 
 # Type:
 

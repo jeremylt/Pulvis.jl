@@ -41,15 +41,15 @@ setkernelshape(Kernel.QuinticSpline)
 
 ```
 """
-function setkernelshape(shape::Kernel.Shape)
-    if shape == Kernel.CubicSpline
+function setkernelshape(kernelshape::Kernel.Shape)
+    if kernelshape == Kernel.CubicSpline
         global smoothinglength = smoothinglength_CubicSpline
         global normalizationconstant = normalizationconstant_CubicSpline
         global w0 = w0_CubicSpline
         global w = w_CubicSpline
         global dwdrij = dwdrij_CubicSpline
         global d2wdrij2 = d2wdrij2_CubicSpline
-    elseif shape == Kernel.QuinticSpline
+    elseif kernelshape == Kernel.QuinticSpline
         global smoothinglength = smoothinglength_QuinticSpline
         global normalizationconstant = normalizationconstant_QuinticSpline
         global w0 = w0_QuinticSpline
@@ -57,8 +57,15 @@ function setkernelshape(shape::Kernel.Shape)
         global dwdrij = dwdrij_QuinticSpline
         global d2wdrij2 = d2wdrij2_QuinticSpline
     end
+    (; equationofstate, momentumformulation, interactionmodel, timeintegrator, usedevice) =
+        settings
+    global settings = PulvisSettings(
+        kernelshape,
+        equationofstate,
+        momentumformulation,
+        interactionmodel,
+        timeintegrator,
+        usedevice,
+    )
     return nothing
 end
-
-# default kernel - cubic spline
-setkernelshape(Kernel.CubicSpline)

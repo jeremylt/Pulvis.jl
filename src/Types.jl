@@ -30,3 +30,12 @@ struct TimeInfo
     dt::PulvisScalar
     final::PulvisScalar
 end
+
+struct PulvisSettings
+    kernelshape::Kernel.Shape
+    equationofstate::EquationOfState.Type
+    momentumformulation::MomentumFormulation.Type
+    interactionmodel::InteractionModel.Type
+    timeintegrator::TimeIntegrator.Type
+    usedevice::Bool
+end

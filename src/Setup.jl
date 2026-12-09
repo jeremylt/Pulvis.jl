@@ -256,7 +256,7 @@ function generateinitialparticles!(
     timeintegrator = timeintegratorfourctopulvis[get(
         data["PARTICLE DYNAMIC"],
         "DYNAMICTYPE",
-        "SemiImplicitEuler",
+        "VelocityVerlet",
     )]
     settimeintegrator(timeintegrator)
 
@@ -275,13 +275,13 @@ function generateinitialparticles!(
         "Kernel1D",
     )]
 
-    # Equations of state
-    equationsofstate = equationofstatefourctopulvis[get(
+    # Equation of state
+    equationofstate = equationofstatefourctopulvis[get(
         data["PARTICLE DYNAMIC/SPH"],
         "EQUATIONOFSTATE",
         "GenTait",
     )]
-    setequationsofstate(equationsofstate)
+    setequationofstate(equationofstate)
 
     # Momentum formulation
     momentumformulation = momentumformulationfourctopulvis[get(

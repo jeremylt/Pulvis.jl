@@ -23,8 +23,8 @@ setmomentumformulation(MomentumFormulation.Adami)
 # Default interaction model - SPH
 setinteractionmodel(InteractionModel.SPH)
 
-# Default time integrator - semi-implicit Euler
-settimeintegrator(TimeIntegrator.SemiImplicitEuler)
+# Default time integrator - Velocity Verlet
+settimeintegrator(TimeIntegrator.VelocityVerlet)
 
 # Default computation space - CPU
 setdevicecomputation(false)

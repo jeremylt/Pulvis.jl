@@ -126,7 +126,6 @@ function evaluatetimestep_SPH!(
         particleids,
         typeids,
         neighborindexes,
-        dimension,
         r,
         radius,
         m,

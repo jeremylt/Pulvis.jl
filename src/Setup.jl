@@ -259,11 +259,6 @@ function generateinitialparticles!(
     )]
     settimeintegrator(timeintegrator)
 
-    # Interaction model
-    interactionmodel =
-        interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
-    setinteractionmodel(interactionmodel)
-
     # Kernel parameters
     kernelshape =
         kernelshapefourctopulvis[get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", "CubicSpline")]
@@ -273,6 +268,11 @@ function generateinitialparticles!(
         "Kernel1D",
     )]
     setkernel(kernelshape, dimension)
+
+    # Interaction model
+    interactionmodel =
+        interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
+    setinteractionmodel(interactionmodel)
 
     # Equation of state
     equationofstate = equationofstatefourctopulvis[get(
@@ -385,7 +385,7 @@ function generateinitialparticles!(
 
     # Particle data
     # -- allocate memory
-    for typename ∈ typenames
+    for typename ∈ reverse(typenames)
         addparticlestatedata!(
             typename,
             typeinfo,
@@ -420,7 +420,7 @@ function generateinitialparticles!(
             end
         end
     end
-    particlesadded = fill!(Vector{Int}(undef, length(typeinfo)), 0)
+    particlescounts = fill!(Vector{Int}(undef, length(typeinfo)), 0)
     typeids = Dict()
     for typenamefourc ∈ typenamesfourc
         typenamepulvis = typenamefourctopulvis[typenamefourc]
@@ -434,8 +434,8 @@ function generateinitialparticles!(
     for line ∈ dataparticles
         typenamefourc = line[2]
         typeid = typeids[typenamefourc]
-        particlesadded[typeid] += 1
-        particleid = particlesadded[typeid]
+        particlescounts[typeid] += 1
+        particleid = particlescounts[typeid]
         # -- material id
         typeindexfourc = findfirst(t -> t == typenamefourc, typenamesfourc)
         # -- position
@@ -471,14 +471,14 @@ function generateinitialparticles!(
 
     # Boundaries
     functionlist = []
-    functioncount = 0
+    functionindex = 1
     havemorefunctions = true
     while havemorefunctions == true
-        functionkey = "FUNCT$(functioncount + 1)"
+        functionkey = "FUNCT$(functionindex)"
         if haskey(data, functionkey)
             functiondata = data[functionkey]
             functionsource =
-                "function boundary$(functioncount + 1)(r, t, comp)\n" *
+                "function boundary$(functionindex)(r, t, comp)\n" *
                 "    x = r[1]\n    y = r[2]\n    z = r[3]\n    " *
                 functiondata[2]["NAME"] *
                 " = " *
@@ -486,15 +486,18 @@ function generateinitialparticles!(
                 "\n    return " *
                 functiondata[1]["SYMBOLIC_FUNCTION_OF_SPACE_TIME"] *
                 "\nend"
-            functioncount += 1
+            functionindex += 1
             push!(functionlist, eval(Meta.parse(functionsource)))
         else
             havemorefunctions = false
         end
     end
     functions = []
+    sizehint!(functions, neumanncount + dirichletcount)
     normals = []
+    sizehint!(normals, neumanncount + dirichletcount)
     planepoints = []
+    sizehint!(planepoints, neumanncount + dirichletcount)
     for i ∈ 1:neumanncount
         boundarydict =
             data["PARTICLE DYNAMIC/OPEN BOUNDARIES"]["NEUMANN_BOUNDARIES"][i]["NeumannNormalToPlane"]

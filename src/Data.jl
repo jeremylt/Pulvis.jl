@@ -44,7 +44,9 @@ Pulvis.addparticletype!("bar", 4, typeinfo)
 ```
 """
 function addparticletype!(name::String, numparticles::Int, typeinfo::Array{TypeInfo})
-    @assert findfirst(t -> t.name == name, typeinfo) == nothing "Types must have unique names"
+    if findfirst(t -> t.name == name, typeinfo) != nothing
+        error("Types must have unique names")
+    end
     push!(typeinfo, TypeInfo(name, numparticles))
     return nothing
 end
@@ -98,7 +100,9 @@ function addparticlestate!(
     type::Type,
     stateinfo::Array{StateInfo},
 )
-    @assert findfirst(s -> s.name == name, stateinfo) == nothing "States must have unique names"
+    if findfirst(s -> s.name == name, stateinfo) != nothing
+        error("States must have unique names")
+    end
     push!(stateinfo, StateInfo(name, dimension, type))
     return nothing
 end
@@ -173,14 +177,18 @@ function addparticlestatedata!(
 )
     typelength = length(typeinfo)
     typeindex = findfirst(t -> t.name == typename, typeinfo)
-    @assert typeindex != nothing "Type not known"
+    if typeindex == nothing
+        error("Type not known")
+    end
 
     # Loop over state names for the type
     for statename ∈ statenames
         hasstate = haskey(statedata, statename)
         statelength = hasstate ? length(statedata[statename]) : 0
         stateindex = findfirst(s -> s.name == statename, stateinfo)
-        @assert stateindex != nothing "State not known"
+        if stateindex == nothing
+            error("State not known")
+        end
         statetype = stateinfo[stateindex].type
 
         # Expand data for specific state for current type, as needed
@@ -469,7 +477,9 @@ function addparticles!(
 )
     typelength = length(typeinfo)
     typeindex = findfirst(t -> t.name == typename, typeinfo)
-    @assert typeindex != nothing "Type not known"
+    if typeindex == nothing
+        error("Type not known")
+    end
 
     # Loop over all states
     for i ∈ 1:length(stateinfo)
@@ -477,8 +487,10 @@ function addparticles!(
         statename = stateinfo[i].name
         statedimension = stateinfo[i].dimension
         statetype = stateinfo[i].type
-        @assert !haskey(newdata, statename) ||
-                (length(newdata[statename]) == numparticles * statedimension)
+        if haskey(newdata, statename) &&
+           (length(newdata[statename]) != numparticles * statedimension)
+            error("Incorrect number of entries for state $statename")
+        end
 
         # Skip if state isn't in data to add
         if !haskey(newdata, statename)
@@ -609,7 +621,9 @@ function removeparticles!(
 
     typelength = length(typeinfo)
     typeindex = findfirst(t -> t.name == typename, typeinfo)
-    @assert typeindex != nothing "Type not known"
+    if typeindex == nothing
+        error("Type not known")
+    end
     sort(particleids, rev = true)
 
     # Loop over all states
@@ -774,9 +788,13 @@ function copyparticles!(
 
     typelength = length(typeinfo)
     typeindexsource = findfirst(t -> t.name == typenamesource, typeinfo)
-    @assert typeindexsource != nothing "Source type not known"
+    if typeindexsource == nothing
+        error("Source type not known")
+    end
     typeindexdestination = findfirst(t -> t.name == typenamedestination, typeinfo)
-    @assert typeindexdestination != nothing "Destination type not known"
+    if typeindexdestination == nothing
+        error("Destination type not known")
+    end
     sort(particleidstocopy)
 
     # Loop over all states

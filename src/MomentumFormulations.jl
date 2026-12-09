@@ -56,9 +56,17 @@ function setmomentumformulation(momentumformulation::MomentumFormulation.Type)
         global generalizedbackgroundpressure! = generalizedbackgroundpressure_Monagahn!
         global modifiedvelocitycontribution! = modifiedvelocitycontribution_Monagahn!
     end
-    (; kernelshape, equationofstate, interactionmodel, timeintegrator, usedevice) = settings
+    (;
+        kernelshape,
+        dimension,
+        equationofstate,
+        interactionmodel,
+        timeintegrator,
+        usedevice,
+    ) = settings
     global settings = PulvisSettings(
         kernelshape,
+        dimension,
         equationofstate,
         momentumformulation,
         interactionmodel,

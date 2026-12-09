@@ -50,10 +50,17 @@ function setequationofstate(equationofstate::EquationOfState.Type)
         global pressuretodensity = pressuretodensity_IdealGas
         global densitytoenergy = densitytoenergy_IdealGas
     end
-    (; kernelshape, momentumformulation, interactionmodel, timeintegrator, usedevice) =
-        settings
+    (;
+        kernelshape,
+        dimension,
+        momentumformulation,
+        interactionmodel,
+        timeintegrator,
+        usedevice,
+    ) = settings
     global settings = PulvisSettings(
         kernelshape,
+        dimension,
         equationofstate,
         momentumformulation,
         interactionmodel,

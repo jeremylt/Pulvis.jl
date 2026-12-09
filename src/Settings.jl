@@ -4,6 +4,7 @@
 
 settings = PulvisSettings(
     Kernel.CubicSpline,
+    1,
     EquationOfState.GenTait,
     MomentumFormulation.Adami,
     InteractionModel.SPH,
@@ -12,7 +13,7 @@ settings = PulvisSettings(
 )
 
 # default kernel - cubic spline
-setkernelshape(Kernel.CubicSpline)
+setkernel(Kernel.CubicSpline, 1)
 
 # Default kernel - GenTait
 setequationofstate(EquationOfState.GenTait)

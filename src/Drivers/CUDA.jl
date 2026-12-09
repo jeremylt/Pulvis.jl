@@ -4,7 +4,7 @@
 
 """
 ```julia
-computedensity_particle!(particleids, typeids, neighborindexes, dimension, p, r, m, ρ)
+computedensity_particle!(particleids, typeids, neighborindexes, r, radius, m, ρ)
 ```
 
 Compute the density of a single particle on a single GPU thread
@@ -14,7 +14,6 @@ Compute the density of a single particle on a single GPU thread
   - `particleids::Array{Int}`:     input array of local particle ids by type
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
-  - `dimension::Int`:              spatial dimension of problem
   - `r::StateData`:                input arrays of particle positions by particle type and id
   - `radius::StateData`:           input arrays of particle radi by particle type and id
   - `m::StateData`:                input arrays of particle masses by particle type and id
@@ -28,7 +27,6 @@ function computedensity_particle!(
     particleids::Array,
     typeids::Array,
     neighborindexes::Array,
-    dimension::Int,
     r::StateData,
     radius::StateData,
     m::StateData,
@@ -40,25 +38,15 @@ function computedensity_particle!(
         particleid = particleids[i]
         typeid = typeids[i]
 
-        sumweightedmassself!(particleid, dimension, radius[typeid], m[typeid], ρ[typeid])
-        sumweightedmassneighbors!(
-            i,
-            particleids,
-            typeids,
-            neighborindexes,
-            dimension,
-            r,
-            radius,
-            m,
-            ρ,
-        )
+        sumweightedmassself!(particleid, radius[typeid], m[typeid], ρ[typeid])
+        sumweightedmassneighbors!(i, particleids, typeids, neighborindexes, r, radius, m, ρ)
     end
     return nothing
 end
 
 """
 ```julia
-computedensity_cuda!(typeinfo, particleids, typeids, neighborindexes, dimension, p, r, m, ρ)
+computedensity_cuda!(typeinfo, particleids, typeids, neighborindexes, r, radius, m, ρ)
 ```
 
 Compute the density of all particles on the GPU
@@ -69,7 +57,6 @@ Compute the density of all particles on the GPU
   - `particleids::Array{Int}`:     input array of local particle ids by type
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
-  - `dimension::Int`:              spatial dimension of problem
   - `r::StateData`:                input arrays of particle positions by particle type and id
   - `radius::StateData`:           input arrays of particle radi by particle type and id
   - `m::StateData`:                input arrays of particle masses by particle type and id
@@ -84,7 +71,6 @@ function computedensity_cuda!(
     particleids::Array{Int},
     typeids::Array{Int},
     neighborindexes::Array{Int},
-    dimension::Int,
     r::StateData,
     radius::StateData,
     m::StateData,
@@ -101,7 +87,6 @@ function computedensity_cuda!(
         particleids,
         typeids,
         neighborindexes,
-        dimension,
         r,
         radius,
         m,

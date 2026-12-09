@@ -4,6 +4,25 @@
 
 """
 ```julia
+setuptimeintegrator!(statedata)
+```
+
+Time stepper setup
+
+# Arguments:
+
+  - `statedata::Dict`: input/output dictionary of particle state data arrays
+
+# Returns:
+
+  - nothing
+"""
+function setuptimeintegrator_velocityverlet!(statedata::Dict)
+    return nothing
+end
+
+"""
+```julia
 preinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
 ```
 
@@ -49,8 +68,8 @@ function preinteractionroutine_velocityverlet!(timeinfo, typeinfo, stateinfo, st
         end
 
         # Update position
-        if hasmodifendvelocity &&
-           havemodifiedacceleration &&
+        if hasmodifiedvelocity &&
+           hasmodifiedacceleration &&
            length(statedata["modified velocity"][i]) > 0 &&
            length(statedata["modifed acceleration"][i]) > 0
             statedata["modified velocity"][i] .= statedata["velocity"][i]

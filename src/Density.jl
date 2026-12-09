@@ -12,7 +12,6 @@ Compute the density of the particle from the shape function, radius, and mass
 # Arguments:
 
   - `particleid::Int`:             local id number of current particle
-  - `dimension::Int`:              spatial dimension of problem
   - `radius::Array{PulvisScalar}`: input array of particle radi
   - `m::Array{PulvisScalar}`:      input array of particle masses
   - `ρ::Array{PulvisScalar}`:      output array of particle densities
@@ -32,10 +31,10 @@ m = StateData{1}([[42.0]])
 ρ = StateData{1}([[0.0]])
 
 # set shape function
-setkernelshape(Kernel.CubicSpline)
+setkernel(Kernel.CubicSpline, dimension)
 
 # compute density
-Pulvis.sumweightedmassself!(particleid, dimension, radius[1], m[1], ρ[1])
+Pulvis.sumweightedmassself!(particleid, radius[1], m[1], ρ[1])
 
 # verify
 @assert ρ[1][particleid] ≈ 76.39437268410974
@@ -46,12 +45,11 @@ Pulvis.sumweightedmassself!(particleid, dimension, radius[1], m[1], ρ[1])
 """
 function sumweightedmassself!(
     particleid::Int,
-    dimension::Int,
     radius::Array{PulvisScalar},
     m::Array{PulvisScalar},
     ρ::Array{PulvisScalar},
 )
-    ρ[particleid] = w0(radius[particleid], dimension) * m[particleid]
+    ρ[particleid] = w0(radius[particleid]) * m[particleid]
     return nothing
 end
 
@@ -62,7 +60,6 @@ sumweightedmassneighbors!(
     particleids,
     typeids,
     neighborindexes,
-    dimension,
     r,
     radius,
     m,
@@ -78,7 +75,6 @@ Sum the density contributions to the particle from neighbor particles
   - `particleids::Array{Int}`:     input array of particle ids by type
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
-  - `dimension::Int`:              spatial dimension of problem
   - `r::StateData`:                input arrays of particle positions by particle type and id
   - `radius::StateData`:           input arrays of particle radi by particle type and id
   - `m::StateData`:                input arrays of particle masses by particle type and id
@@ -97,13 +93,13 @@ particleids = [1, 2, 1]
 typeids = [1, 1, 2]
 neighborindexes = [3, 5, 2, 3]
 dimension = 2
-r = StateData{2}([[1.0, 1.0, 1.1, 1.2], [1.3, 1.4]])
+r = StateData{2}([[1.0, 1.0, 0.0, 1.1, 1.2, 0.0], [1.3, 1.4, 0.0]])
 radius = StateData{2}([[1.0, 1.1], [1.2]])
 m = StateData{2}([[42.0, 13.0], [14.0]])
 ρ = StateData{2}([[1.0, 0.0], [0.0]])
 
 # set shape function
-setkernelshape(Kernel.CubicSpline)
+setkernel(Kernel.CubicSpline, dimension)
 
 # compute density
 Pulvis.sumweightedmassneighbors!(
@@ -111,7 +107,6 @@ Pulvis.sumweightedmassneighbors!(
     particleids,
     typeids,
     neighborindexes,
-    dimension,
     r,
     radius,
     m,
@@ -134,7 +129,6 @@ function sumweightedmassneighbors!(
     particleids::Array{Int},
     typeids::Array{Int},
     neighborindexes::Array{Int},
-    dimension::Int,
     r::StateData,
     radius::StateData,
     m::StateData,
@@ -150,13 +144,13 @@ function sumweightedmassneighbors!(
         neighbortypeid = typeids[neighborindex]
 
         absdistance = norm(
-            view(r[typeid], ((particleid-1)*dimension+1):(particleid*dimension)) -
-            view(r[neighbortypeid], ((neighborid-1)*dimension+1):(neighborid*dimension)),
+            view(r[typeid], ((particleid-1)*3+1):(particleid*3)) -
+            view(r[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3)),
         )
 
         # Add contribution to target particle from each pair
         ρ[typeid][particleid] +=
-            w(absdistance, radius[typeid][particleid], dimension) * m[typeid][particleid]
+            w(absdistance, radius[typeid][particleid]) * m[typeid][particleid]
     end
     return nothing
 end

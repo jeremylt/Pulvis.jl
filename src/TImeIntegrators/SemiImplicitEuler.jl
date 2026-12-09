@@ -4,6 +4,34 @@
 
 """
 ```julia
+setuptimeintegrator!(statedata)
+```
+
+Time stepper setup
+
+# Arguments:
+
+  - `statedata::Dict`: input/output dictionary of particle state data arrays
+
+# Returns:
+
+  - nothing
+"""
+function setuptimeintegrator_semiimpliciteuler!(statedata::Dict)
+    hasmodifiedvelocity =
+        findfirst(name -> name == "modified velocity", keys(statedata)) != nothing
+    hasmodifiedacceleration =
+        findfirst(name -> name == "modified acceleration", keys(statedata)) != nothing
+    if hasmodifiedvelocity || hasmodifiedacceleration
+        error(
+            "Semi-implicit Euler does not support modified velocity and modified acceleration; please use Velocity Verlet",
+        )
+    end
+    return nothing
+end
+
+"""
+```julia
 preinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
 ```
 

@@ -42,16 +42,25 @@ Pulvis.settimeintegrator(TimeIntegrator.VelocityVerlet)
 """
 function settimeintegrator(timeintegrator::TimeIntegrator.Type)
     if timeintegrator == TimeIntegrator.SemiImplicitEuler
+        global setuptimeintegrator! = setuptimeintegrator_semiimpliciteuler!
         global preinteractionroutine! = preinteractionroutine_semiimpliciteuler!
         global postinteractionroutine! = postinteractionroutine_semiimpliciteuler!
     elseif timeintegrator == TimeIntegrator.VelocityVerlet
+        global setuptimeintegrator! = setuptimeintegrator_velocityverlet!
         global preinteractionroutine! = preinteractionroutine_velocityverlet!
         global postinteractionroutine! = postinteractionroutine_velocityverlet!
     end
-    (; kernelshape, equationofstate, momentumformulation, interactionmodel, usedevice) =
-        settings
+    (;
+        kernelshape,
+        dimension,
+        equationofstate,
+        momentumformulation,
+        interactionmodel,
+        usedevice,
+    ) = settings
     global settings = PulvisSettings(
         kernelshape,
+        dimension,
         equationofstate,
         momentumformulation,
         interactionmodel,

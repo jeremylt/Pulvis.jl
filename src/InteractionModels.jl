@@ -41,10 +41,17 @@ function setinteractionmodel(interactionmodel::InteractionModel.Type)
     elseif interactionmodel == InteractionModel.DEM
         error("Discrete element method not yet implemented")
     end
-    (; kernelshape, equationofstate, momentumformulation, timeintegrator, usedevice) =
-        settings
+    (;
+        kernelshape,
+        dimension,
+        equationofstate,
+        momentumformulation,
+        timeintegrator,
+        usedevice,
+    ) = settings
     global settings = PulvisSettings(
         kernelshape,
+        dimension,
         equationofstate,
         momentumformulation,
         interactionmodel,

@@ -55,6 +55,7 @@ function setdevicecomputation(usedevice::Bool)
     end
     (;
         kernelshape,
+        dimension,
         equationofstate,
         momentumformulation,
         interactionmodel,
@@ -62,6 +63,7 @@ function setdevicecomputation(usedevice::Bool)
     ) = settings
     global settings = PulvisSettings(
         kernelshape,
+        dimension,
         equationofstate,
         momentumformulation,
         interactionmodel,

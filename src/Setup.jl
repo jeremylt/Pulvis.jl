@@ -88,13 +88,13 @@ function setup!(
     # Setup particles and materials
     if isrestart
         # loadfromrestart(timeinfo, typeinfo, stateinfo, statedata) # TODO
+        error("Loading from a restart file is not yet supported")
     else
         generateinitialparticles!(bininfo, timeinfo, typeinfo, stateinfo, statedata)
     end
 
     # Setup time integrator
-    setuptimeintegrator!()
-
+    setuptimeintegrator!(statedata)
     return nothing
 end
 
@@ -241,7 +241,6 @@ function generateinitialparticles!(
     lower = corners[1:3]
     width = data["BINNING STRATEGY"]["BIN_SIZE_LOWER_BOUND"] * 1.5
     counts = Array{Int}(ceil.((upper - lower) / width))
-
     empty!(bininfo)
     push!(bininfo, BinInfo(lower, upper, width, counts))
 
@@ -268,12 +267,12 @@ function generateinitialparticles!(
     # Kernel parameters
     kernelshape =
         kernelshapefourctopulvis[get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", "CubicSpline")]
-    setkernelshape(kernelshape)
-    global dimension = kerneldimensionfourctopulvis[get(
+    dimension = kerneldimensionfourctopulvis[get(
         data["PARTICLE DYNAMIC/SPH"],
         "KERNEL_SPACE_DIM",
         "Kernel1D",
     )]
+    setkernel(kernelshape, dimension)
 
     # Equation of state
     equationofstate = equationofstatefourctopulvis[get(
@@ -334,8 +333,8 @@ function generateinitialparticles!(
        "open boundary, Dirichlet phase" ∈ typenames
         addparticlestate!("boundary id", 1, Int, stateinfo)
     end
-    # -- Transport velocity - TODO
-    #if timeintegrator == TimeIntegrator.VelocityVerlet
+    # -- transport velocity - TODO
+    #if transportvelocityformulation != TransportVelocityFormulation.None
     #    addparticlestate!("modified velocity", 3, stateinfo)
     #    addparticlestate!("modified acceleration", 3, stateinfo)
     #end
@@ -356,9 +355,13 @@ function generateinitialparticles!(
         key = findfirst(item -> length(item) > 1, data["MATERIALS"][id])
         materialdict = data["MATERIALS"][id][key]
         typeids = filter(i -> materialids[i] == id, 1:length(typeinfo))
-        @assert haskey(materialdict, "INITRADIUS") "INITRADIUS is a required parameter"
+        if !haskey(materialdict, "INITRADIUS")
+            error("INITRADIUS is a required parameter")
+        end
         r_0[typeids] .= materialdict["INITRADIUS"]
-        @assert haskey(materialdict, "INITDENSITY") "INITDENSITY is a required parameter"
+        if !haskey(materialdict, "INITDENSITY")
+            error("INITDENSITY is a required parameter")
+        end
         ρ_0[typeids] .= materialdict["INITDENSITY"]
         refdensityfactor[typeids] .= get(materialdict, "REFDENSFAC", 0)
         exponent[typeids] .= get(materialdict, "EXPONENT", 0)
@@ -437,7 +440,9 @@ function generateinitialparticles!(
         typeindexfourc = findfirst(t -> t == typenamefourc, typenamesfourc)
         # -- position
         posindex = findfirst(d -> d == "POS", line)
-        @assert posindex != nothing "POS is a mandatory field"
+        if posindex == nothing
+            error("POS is a mandatory field")
+        end
         for i ∈ 1:3
             posindex = findfirst(d -> d == "POS", line)
             statedata["position"][typeid][(particleid-1)*3+i] =

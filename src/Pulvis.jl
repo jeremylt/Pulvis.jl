@@ -52,13 +52,14 @@ include("Settings.jl")
 # ------------------------------------------------------------------------------
 
 export PulvisScalar, StateData, PulvisVector
-export TimeInfo, TypeInfo, StateInfo, BinInfo
+export BinInfo, TimeInfo, TypeInfo, StateInfo
 export Kernel, MomentumFormulation, EquationOfState, InteractionModel, TimeIntegrator
-export setkernelshape,
+export setkernel,
     setmomentumformulation,
     setequationofstate,
     setinteractionmodel,
     settimeintegrator,
     setdevicecomputation
+export setup, timeloop
 
 end # module Pulvis

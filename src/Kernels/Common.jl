@@ -4,7 +4,7 @@
 
 """
 ```julia
-gradwij!(r_ij, support, dimension, e_ij, gradW_ij)
+gradwij!(r_ij, support, e_ij, gradW_ij)
 ```
 
 Compute the gradient of the kernel
@@ -13,7 +13,6 @@ Compute the gradient of the kernel
 
   - `r_ij::PulvisScalar`:            distance between particles
   - `support::PulvisScalar`:         support radius
-  - `dimension::Int`:                spatial dimension
   - `e_ij::Array{PulvisScalar}`:     input array of normalized distance between particles
   - `gradW_ij::Array{PulvisScalar}`: output array of kernel gradient
 
@@ -25,7 +24,8 @@ Compute the gradient of the kernel
 
 ```jldoctest
 # set cubic kernel
-setkernelshape(Kernel.CubicSpline)
+dimension = 3
+setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 r_ij = 0.2
@@ -40,12 +40,11 @@ q = r_ij / h
 
 # verify
 w_unnormalized = (-3.0 * q + 2.25 * q^2) * (1.0 / h)
-dimension = 3
-Pulvis.gradwij!(r_ij, support, dimension, e_ij, gradW_ij)
+Pulvis.gradwij!(r_ij, support, e_ij, gradW_ij)
 @assert gradW_ij ≈ w_unnormalized * normalization_3d * e_ij
 
 # set quintic kernel
-setkernelshape(Kernel.QuinticSpline)
+setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 r_ij = 0.2
@@ -60,8 +59,7 @@ q = r_ij / h
 
 # verify
 w_unnormalized = (-5.0 * (3.0 - q)^4 + 30.0 * (2.0 - q)^4 - 75.0 * (1.0 - q)^4) * (1.0 / h)
-dimension = 3
-Pulvis.gradwij!(r_ij, support, dimension, e_ij, gradW_ij)
+Pulvis.gradwij!(r_ij, support, e_ij, gradW_ij)
 @assert gradW_ij ≈ w_unnormalized * normalization_3d * e_ij
 
 # output
@@ -71,10 +69,9 @@ Pulvis.gradwij!(r_ij, support, dimension, e_ij, gradW_ij)
 function gradwij!(
     r_ij::PulvisScalar,
     support::PulvisScalar,
-    dimension::Int,
     e_ij::Array{PulvisScalar},
     gradW_ij::Array{PulvisScalar},
 )
-    gradW_ij .= e_ij * dwdrij(r_ij, support, dimension)
+    gradW_ij .= e_ij * dwdrij(r_ij, support)
     return nothing
 end

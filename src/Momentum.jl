@@ -71,7 +71,7 @@ v_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 a_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 
 # set shape function
-setkernelshape(Kernel.CubicSpline)
+setkernel(Kernel.CubicSpline, dimension)
 
 # set the momentum formulation
 setmomentumformulation(MomentumFormulation.Monagahn)
@@ -143,7 +143,7 @@ function momentumequationneighbors!(
 
         # Specific coefficient
         # TODO - for boundary particle need to compute density here or earlier
-        dWdr_ij = dwdrij(absdistance, radius[typeid][particleid], dimension)
+        dWdr_ij = dwdrij(absdistance, radius[typeid][particleid])
 
         speccoeff = specificcoefficient(
             ρ[typeid][particleid],

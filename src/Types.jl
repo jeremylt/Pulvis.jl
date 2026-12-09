@@ -6,17 +6,6 @@ PulvisScalar = Float64
 StateData = SVector
 PulvisVector = CuVector
 
-struct TypeInfo
-    name::String
-    numparticles::Int
-end
-
-struct StateInfo
-    name::String
-    dimension::Int
-    type::Type
-end
-
 struct BinInfo
     lower::Array{PulvisScalar}
     upper::Array{PulvisScalar}
@@ -31,8 +20,20 @@ struct TimeInfo
     final::PulvisScalar
 end
 
+struct TypeInfo
+    name::String
+    numparticles::Int
+end
+
+struct StateInfo
+    name::String
+    dimension::Int
+    type::Type
+end
+
 struct PulvisSettings
     kernelshape::Kernel.Shape
+    dimension::Int
     equationofstate::EquationOfState.Type
     momentumformulation::MomentumFormulation.Type
     interactionmodel::InteractionModel.Type

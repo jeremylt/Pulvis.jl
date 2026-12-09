@@ -37,12 +37,12 @@ include("MomentumFormulations.jl")
 include("Momentum.jl")
 include("InteractionModels.jl")
 
+# Drivers
+include("Drivers.jl")
+
 # Time stepping
 include("TimeIntegrators.jl")
 include("TimeStep.jl")
-
-# Drivers
-include("Drivers.jl")
 
 # Settings
 include("Settings.jl")

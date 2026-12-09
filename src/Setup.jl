@@ -2,14 +2,6 @@
 # Simulation setup
 # ------------------------------------------------------------------------------
 
-timeintegratorfourctopulvis = Dict(
-    "SemiImplicitEuler" => TimeIntegrator.SemiImplicitEuler,
-    "VelocityVerlet" => TimeIntegrator.VelocityVerlet,
-)
-
-interactionmodelfourctopulvis =
-    Dict("SPH" => InteractionModel.SPH, "DEM" => InteractionModel.DEM)
-
 kernelshapefourctopulvis =
     Dict("CubicSpline" => Kernel.CubicSpline, "QuinticSpline" => Kernel.QuinticSpline)
 
@@ -21,6 +13,14 @@ equationofstatefourctopulvis =
 momentumformulationfourctopulvis = Dict(
     "AdamiMomentumFormulation" => MomentumFormulation.Adami,
     "MonaghanMomentumFormulation" => MomentumFormulation.Monagahn,
+)
+
+interactionmodelfourctopulvis =
+    Dict("SPH" => InteractionModel.SPH, "DEM" => InteractionModel.DEM)
+
+timeintegratorfourctopulvis = Dict(
+    "SemiImplicitEuler" => TimeIntegrator.SemiImplicitEuler,
+    "VelocityVerlet" => TimeIntegrator.VelocityVerlet,
 )
 
 typenamesordered = [
@@ -244,21 +244,6 @@ function generateinitialparticles!(
     empty!(bininfo)
     push!(bininfo, BinInfo(lower, upper, width, counts))
 
-    # Time info
-    currenttime = 0
-    dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
-    finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
-    empty!(timeinfo)
-    push!(timeinfo, TimeInfo(0, currenttime, dt, finaltime))
-
-    # Time integrator
-    timeintegrator = timeintegratorfourctopulvis[get(
-        data["PARTICLE DYNAMIC"],
-        "DYNAMICTYPE",
-        "VelocityVerlet",
-    )]
-    settimeintegrator(timeintegrator)
-
     # Kernel parameters
     kernelshape =
         kernelshapefourctopulvis[get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", "CubicSpline")]
@@ -268,11 +253,6 @@ function generateinitialparticles!(
         "Kernel1D",
     )]
     setkernel(kernelshape, dimension)
-
-    # Interaction model
-    interactionmodel =
-        interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
-    setinteractionmodel(interactionmodel)
 
     # Equation of state
     equationofstate = equationofstatefourctopulvis[get(
@@ -289,6 +269,26 @@ function generateinitialparticles!(
         "AdamiMomentumFormulation",
     )]
     setmomentumformulation(momentumformulation)
+
+    # Interaction model
+    interactionmodel =
+        interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
+    setinteractionmodel(interactionmodel)
+
+    # Time info
+    currenttime = 0
+    dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
+    finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
+    empty!(timeinfo)
+    push!(timeinfo, TimeInfo(0, currenttime, dt, finaltime))
+
+    # Time integrator
+    timeintegrator = timeintegratorfourctopulvis[get(
+        data["PARTICLE DYNAMIC"],
+        "DYNAMICTYPE",
+        "VelocityVerlet",
+    )]
+    settimeintegrator(timeintegrator)
 
     # Type Info
     # -- particle types
@@ -314,6 +314,7 @@ function generateinitialparticles!(
 
     # State info
     # -- default states
+    empty!(stateinfo)
     addparticlestate!("position", 3, PulvisScalar, stateinfo)
     addparticlestate!("velocity", 3, PulvisScalar, stateinfo)
     addparticlestate!("acceleration", 3, PulvisScalar, stateinfo)
@@ -385,6 +386,7 @@ function generateinitialparticles!(
 
     # Particle data
     # -- allocate memory
+    empty!(statedata)
     for typename ∈ reverse(typenames)
         addparticlestatedata!(
             typename,
@@ -470,6 +472,7 @@ function generateinitialparticles!(
     squareparticlestatedata!(typeinfo, stateinfo, statedata)
 
     # Boundaries
+    empty!(boundarydata)
     functionlist = []
     functionindex = 1
     havemorefunctions = true

@@ -1,0 +1,61 @@
+# ------------------------------------------------------------------------------
+# SPH 2D Open Boundary Straight Channel
+# ------------------------------------------------------------------------------
+
+using Pulvis
+
+# setup data structs
+bininfo::Array{BinInfo} = []
+timeinfo::Array{TimeInfo} = []
+boundarydata = Dict()
+typeinfo::Array{TypeInfo} = []
+stateinfo::Array{StateInfo} = []
+statedata = Dict()
+materialdata = Dict()
+
+# setup Pulvis
+pulvissetup!(
+    joinpath(
+        dirname(dirname(pathof(Pulvis))),
+        "examples",
+        "inputs",
+        "particle_sph_2d_openboundary_straight_channel.4C.yml",
+    ),
+    bininfo,
+    timeinfo,
+    boundarydata,
+    typeinfo,
+    materialdata,
+    stateinfo,
+    statedata,
+)
+
+# override final time
+timeinfo[1] = TimeInfo(
+    timeinfo[1].step,
+    timeinfo[1].current,
+    timeinfo[1].dt,
+    0.05,
+)
+
+# more data structs
+particleids::Array{Int} = []
+typeids::Array{Int} = []
+neighborindexes::Array{Int} = []
+
+# time loop
+pulvistimeloop!(
+    particleids,
+    typeids,
+    neighborindexes,
+    2,
+    bininfo[1],
+    timeinfo,
+    boundarydata,
+    typeinfo,
+    materialdata,
+    stateinfo,
+    statedata,
+)
+
+# ------------------------------------------------------------------------------

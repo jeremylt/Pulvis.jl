@@ -25,13 +25,13 @@ Set the momentum formulation
 
 ```jldoctest
 # set momentum formulation
-setmomentumformulation(MomentumFormulation.Adami)
+Pulvis.setmomentumformulation(MomentumFormulation.Adami)
 
 # verify
 @assert Pulvis.specificcoefficient == Pulvis.specificcoefficient_Adami;
 
 # set momentum formulation
-setmomentumformulation(MomentumFormulation.Monagahn)
+Pulvis.setmomentumformulation(MomentumFormulation.Monagahn)
 
 # verify
 @assert Pulvis.specificcoefficient == Pulvis.specificcoefficient_Monagahn;

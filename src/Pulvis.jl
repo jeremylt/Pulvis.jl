@@ -13,6 +13,7 @@ using CUDA
 using Adapt
 using LinearAlgebra: norm, dot, ⋅
 using StaticArrays
+using UUIDs
 using YAML
 
 # ------------------------------------------------------------------------------
@@ -54,12 +55,9 @@ include("Settings.jl")
 export PulvisScalar, StateData, PulvisVector
 export BinInfo, TimeInfo, TypeInfo, StateInfo
 export Kernel, MomentumFormulation, EquationOfState, InteractionModel, TimeIntegrator
-export setkernel,
-    setmomentumformulation,
-    setequationofstate,
-    setinteractionmodel,
-    settimeintegrator,
-    setdevicecomputation
-export setup, timeloop
+
+pulvissetup! = setup!
+pulvistimeloop! = timeloop!
+export pulvissetup!, pulvistimeloop!
 
 end # module Pulvis

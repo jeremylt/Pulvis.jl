@@ -25,7 +25,7 @@ Convert density to pressure
 
 ```jldoctest
 # set equation of state
-setequationofstate(EquationOfState.GenTait)
+Pulvis.setequationofstate(EquationOfState.GenTait)
 
 # setup
 c = 3.5
@@ -81,7 +81,7 @@ Convert pressure to density
 
 ```jldoctest
 # set equation of state
-setequationofstate(EquationOfState.GenTait)
+Pulvis.setequationofstate(EquationOfState.GenTait)
 
 # setup
 c = 3.5
@@ -138,7 +138,7 @@ Convert density to energy
 
 ```jldoctest
 # set equation of state
-setequationofstate(EquationOfState.GenTait)
+Pulvis.setequationofstate(EquationOfState.GenTait)
 
 # setup
 c = 3.5

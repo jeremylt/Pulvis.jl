@@ -25,7 +25,7 @@ Compute the gradient of the kernel
 ```jldoctest
 # set cubic kernel
 dimension = 3
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 r_ij = 0.2
@@ -44,7 +44,7 @@ Pulvis.gradwij!(r_ij, support, e_ij, gradW_ij)
 @assert gradW_ij ≈ w_unnormalized * normalization_3d * e_ij
 
 # set quintic kernel
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 r_ij = 0.2

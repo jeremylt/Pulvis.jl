@@ -4,7 +4,7 @@
 
 """
 ```julia
-boundarydefault!(r, t, comp)
+boundaryfunction_default!(r, t, comp)
 ```
 
 Default boundary function
@@ -19,7 +19,7 @@ Default boundary function
 
   - 0
 """
-function boundaryfunction_default(r, t, comp)
+function boundaryfunction_default(r, t::PulvisScalar, comp::Int)
     return 0
 end
 

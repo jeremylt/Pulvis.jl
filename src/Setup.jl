@@ -55,42 +55,94 @@ typenamepulvistofourc = Dict(
 
 """
 ```julia
-setup!(particleids, typeids, neighborindexes, bininfo, typeinfo, stateinfo, statedata)
+pulvissetup!(
+    filepath,
+    bininfo,
+    timeinfo,
+    boundarydata,
+    typeinfo,
+    materialdata,
+    stateinfo,
+    statedata;
+    isrestart,
+)
 ```
 
 Setup simulation data structures
 
 # Arguments:
 
-  - `particleids::Array{Int}`:     input/output array of local particle ids by type
-  - `typeids::Array{Int}`:         input/output array of particle type ids
-  - `neighborindexes::Array{Int}`: input/output array of neighbor particle global indexes
+  - `filepath::String`:            input yaml filepath
   - `bininfo::Array{BinInfo}`:     info about background bin layout
   - `timeinfo::Array{TimeInfo}`:   input/output array with time object
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
   - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
+  - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
+  - `isrestart::Bool`:             boolean flag for restart
 
 # Returns:
 
   - nothing
+
+```jldoctest
+# setup
+bininfo::Array{BinInfo} = []
+timeinfo::Array{TimeInfo} = []
+boundarydata = Dict()
+typeinfo::Array{TypeInfo} = []
+stateinfo::Array{StateInfo} = []
+statedata = Dict()
+materialdata = Dict()
+
+# test
+pulvissetup!(
+    joinpath(
+        dirname(dirname(pathof(Pulvis))),
+        "examples",
+        "inputs",
+        "particle_sph_2d_openboundary_straight_channel.4C.yml",
+    ),
+    bininfo,
+    timeinfo,
+    boundarydata,
+    typeinfo,
+    materialdata,
+    stateinfo,
+    statedata,
+)
+
+# output
+
+```
 """
 function setup!(
-    particleids::Array{Int},
-    typeids::Array{Int},
-    neighborindexes::Array{Int},
+    filepath::String,
     bininfo::Array{BinInfo},
     timeinfo::Array{TimeInfo},
+    boundarydata::Dict,
     typeinfo::Array{TypeInfo},
+    materialdata::Dict,
     stateinfo::Array{StateInfo},
-    statedata::Dict,
+    statedata::Dict;
+    isrestart::Bool = false,
 )
     # Setup particles and materials
     if isrestart
         # loadfromrestart(timeinfo, typeinfo, stateinfo, statedata) # TODO
         error("Loading from a restart file is not yet supported")
     else
-        generateinitialparticles!(bininfo, timeinfo, typeinfo, stateinfo, statedata)
+        generateinitialparticles!(
+            filepath,
+            bininfo,
+            timeinfo,
+            boundarydata,
+            typeinfo,
+            materialdata,
+            stateinfo,
+            statedata,
+        )
     end
 
     # Setup time integrator
@@ -481,7 +533,8 @@ function generateinitialparticles!(
         if haskey(data, functionkey)
             functiondata = data[functionkey]
             functionsource =
-                "function boundary$(functionindex)(r, t, comp)\n" *
+                "function boundaryfunction_$(functionindex)_$(string(uuid1())[1:8])(\n" *
+                "    r,\n    t::PulvisScalar,\n    comp::Int,\n)\n" *
                 "    x = r[1]\n    y = r[2]\n    z = r[3]\n    " *
                 functiondata[2]["NAME"] *
                 " = " *
@@ -489,8 +542,8 @@ function generateinitialparticles!(
                 "\n    return " *
                 functiondata[1]["SYMBOLIC_FUNCTION_OF_SPACE_TIME"] *
                 "\nend"
-            functionindex += 1
             push!(functionlist, eval(Meta.parse(functionsource)))
+            functionindex += 1
         else
             havemorefunctions = false
         end

@@ -8,14 +8,14 @@ include("Drivers/CPU.jl")
 
 """
 ```julia
-setdevicecomputation(flag)
+setdevicecomputation(usedevice)
 ```
 
 Set use of device computation
 
 # Arguments:
 
-  - `flag::Bool`: boolean flag to use device computation
+  - `usedevice::Bool`: boolean flag to use device computation
 
 # Returns:
 
@@ -31,7 +31,7 @@ Pulvis.setdevicecomputation(true)
 @assert Pulvis.computedensity! == Pulvis.computedensity_cuda!
 
 # set host computation
-setdevicecomputation(false)
+Pulvis.setdevicecomputation(false)
 
 # verify
 @assert Pulvis.computedensity! == Pulvis.computedensity_cpu!

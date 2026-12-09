@@ -24,7 +24,7 @@ Compute the smoothing length of the kernel
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -62,7 +62,7 @@ Compute the normalization constant of the kernel
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.4
@@ -104,7 +104,7 @@ Compute the normalization constant of the kernel
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.4
@@ -146,7 +146,7 @@ Compute the normalization constant of the kernel
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.4
@@ -188,7 +188,7 @@ Compute the kernel self interaction
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -208,7 +208,7 @@ w_unnormalized = 1.0
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -228,7 +228,7 @@ w_unnormalized = 1.0
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -270,7 +270,7 @@ Compute the kernel interaction
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -307,7 +307,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -344,7 +344,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -412,7 +412,7 @@ Compute the first derivative of the kernel
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -453,7 +453,7 @@ dimension = 1
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -490,7 +490,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -558,7 +558,7 @@ Compute the second derivative of the kernel
 ```jldoctest
 # set cubic kernel
 dimension = 1
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -595,7 +595,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set cubic kernel
 dimension = 2
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8
@@ -632,7 +632,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set cubic kernel
 dimension = 3
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # setup
 support = 0.8

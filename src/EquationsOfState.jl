@@ -8,7 +8,7 @@ include("EquationsOfState/IdealGas.jl")
 
 """
 ```julia
-setequationofstate(equationstype)
+Pulvis.setequationofstate(equationstype)
 ```
 
 Set the equations of state

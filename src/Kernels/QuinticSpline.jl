@@ -22,7 +22,7 @@ Compute the smoothing length of the kernel
 ```jldoctest
 # set quintic kernel
 dimension = 3
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -60,7 +60,7 @@ Compute the normalization constant of the kernel
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -102,7 +102,7 @@ Compute the normalization constant of the kernel
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -144,7 +144,7 @@ Compute the normalization constant of the kernel
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -186,7 +186,7 @@ Compute the kernel self interaction
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -206,7 +206,7 @@ w_unnormalized = 66.0
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -226,7 +226,7 @@ w_unnormalized = 66.0
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -268,7 +268,7 @@ Compute the kernel interaction
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -310,7 +310,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -352,7 +352,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -428,7 +428,7 @@ Compute the first derivative of the kernel
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -470,7 +470,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -512,7 +512,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -591,7 +591,7 @@ Compute the second derivative of the kernel
 ```jldoctest
 # set kernel
 dimension = 1
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -634,7 +634,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 2
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9
@@ -677,7 +677,7 @@ w_unnormalized = 0.0
 ```jldoctest
 # set kernel
 dimension = 3
-setkernel(Kernel.QuinticSpline, dimension)
+Pulvis.setkernel(Kernel.QuinticSpline, dimension)
 
 # setup
 support = 0.9

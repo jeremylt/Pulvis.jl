@@ -31,7 +31,7 @@ m = StateData{1}([[42.0]])
 ρ = StateData{1}([[0.0]])
 
 # set shape function
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # compute density
 Pulvis.sumweightedmassself!(particleid, radius[1], m[1], ρ[1])
@@ -99,7 +99,7 @@ m = StateData{2}([[42.0, 13.0], [14.0]])
 ρ = StateData{2}([[1.0, 0.0], [0.0]])
 
 # set shape function
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # compute density
 Pulvis.sumweightedmassneighbors!(

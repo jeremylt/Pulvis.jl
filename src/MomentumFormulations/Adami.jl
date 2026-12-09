@@ -25,7 +25,7 @@ Compute the specific coefficient
 
 ```jldoctest
 # set the momentum formulation
-setmomentumformulation(MomentumFormulation.Adami)
+Pulvis.setmomentumformulation(MomentumFormulation.Adami)
 
 # setup
 ρ_i = 1.02
@@ -79,7 +79,7 @@ Compute the pressure gradient
 
 ```jldoctest
 # set the momentum formulation
-setmomentumformulation(MomentumFormulation.Adami)
+Pulvis.setmomentumformulation(MomentumFormulation.Adami)
 
 # setup
 ρ_i = 1.02
@@ -158,7 +158,7 @@ Compute the shear forces
 
 ```jldoctest
 # set the momentum formulation
-setmomentumformulation(MomentumFormulation.Adami)
+Pulvis.setmomentumformulation(MomentumFormulation.Adami)
 
 # setup
 ρ_i = 1.02
@@ -248,7 +248,7 @@ Compute the background pressure forces
 
 ```jldoctest
 # set the momentum formulation
-setmomentumformulation(MomentumFormulation.Adami)
+Pulvis.setmomentumformulation(MomentumFormulation.Adami)
 
 # setup
 ρ_i = 1.02
@@ -315,7 +315,7 @@ Compute the generalized background pressure forces
 
 ```jldoctest
 # set the momentum formulation
-setmomentumformulation(MomentumFormulation.Adami)
+Pulvis.setmomentumformulation(MomentumFormulation.Adami)
 
 # setup
 ρ_i = 1.02
@@ -397,7 +397,7 @@ Compute the modified velocity force contribution
 
 ```jldoctest
 # set the momentum formulation
-setmomentumformulation(MomentumFormulation.Adami)
+Pulvis.setmomentumformulation(MomentumFormulation.Adami)
 
 # setup
 ρ_i = 1.02

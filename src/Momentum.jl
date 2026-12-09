@@ -71,10 +71,10 @@ v_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 a_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 
 # set shape function
-setkernel(Kernel.CubicSpline, dimension)
+Pulvis.setkernel(Kernel.CubicSpline, dimension)
 
 # set the momentum formulation
-setmomentumformulation(MomentumFormulation.Monagahn)
+Pulvis.Pulvis.setmomentumformulation(MomentumFormulation.Monagahn)
 
 # compute density
 Pulvis.momentumequationneighbors!(

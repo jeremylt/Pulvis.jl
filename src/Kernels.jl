@@ -27,13 +27,13 @@ Set the kernel shape function
 
 ```jldoctest
 # set shape function
-setkernel(Kernel.CubicSpline, 1)
+Pulvis.setkernel(Kernel.CubicSpline, 1)
 
 # verify
 @assert Pulvis.w == Pulvis.w_CubicSpline
 
 # set shape function
-setkernel(Kernel.QuinticSpline, 2)
+Pulvis.setkernel(Kernel.QuinticSpline, 2)
 
 # verify
 @assert Pulvis.w0 == Pulvis.w0_QuinticSpline

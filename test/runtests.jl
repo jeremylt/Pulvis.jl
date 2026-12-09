@@ -9,8 +9,18 @@ DocMeta.setdocmeta!(Pulvis, :DocTestSetup, :(using Pulvis, LinearAlgebra); recur
 # Documentation tests
 # ------------------------------------------------------------------------------
 
-@testset "  documentation tests                        " begin
+@testset "  documentation tests                          " begin
     doctest(Pulvis; manual = false)
+end
+
+# ------------------------------------------------------------------------------
+# SPH 2D Open Boundary Straight Channel example
+# ------------------------------------------------------------------------------
+
+@testset "  ex001: SPH 2D Open Boundary Straight Channel " begin
+    include("../examples/ex001_sph_2d_openboundary_straight_channel.jl")
+    
+    @test length(statedata) == 10 
 end
 
 # ------------------------------------------------------------------------------

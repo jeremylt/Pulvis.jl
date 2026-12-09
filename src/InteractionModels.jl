@@ -24,7 +24,7 @@ Set the interaction model
 
 ```jldoctest
 # set interaction model
-setinteractionmodel(InteractionModel.SPH)
+Pulvis.setinteractionmodel(InteractionModel.SPH)
 
 # verify
 @assert Pulvis.evaluatetimestep! == Pulvis.evaluatetimestep_SPH!;

@@ -183,7 +183,7 @@ Compute the kernel self interaction
 
   - kernel self interaction
 
-# Example:
+# Examples:
 
 ```jldoctest
 # set kernel
@@ -204,27 +204,6 @@ w_unnormalized = 1.0
 # output
 
 ```
-"""
-function w0_CubicSpline_1D(support::PulvisScalar)
-    return normalizationconstant_CubicSpline_1D(2.0 / support)
-end
-
-"""
-```julia
-w0(support)
-```
-
-Compute the kernel self interaction
-
-# Arguments:
-
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - kernel self interaction
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -245,27 +224,6 @@ w_unnormalized = 1.0
 # output
 
 ```
-"""
-function w0_CubicSpline_2D(support::PulvisScalar)
-    return normalizationconstant_CubicSpline_2D(2.0 / support)
-end
-
-"""
-```julia
-w0(support)
-```
-
-Compute the kernel self interaction
-
-# Arguments:
-
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - kernel self interaction
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -287,8 +245,8 @@ w_unnormalized = 1.0
 
 ```
 """
-function w0_CubicSpline_3D(support::PulvisScalar)
-    return normalizationconstant_CubicSpline_3D(2.0 / support)
+function w0_CubicSpline(support::PulvisScalar)
+    return normalizationconstant(2.0 / support)
 end
 
 """
@@ -307,7 +265,7 @@ Compute the kernel interaction
 
   - kernel interaction
 
-# Example:
+# Examples:
 
 ```jldoctest
 # set kernel
@@ -345,38 +303,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function w_CubicSpline_1D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 2.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (1.0 - 1.5 * q ^ 2 + 0.75 * q ^ 3) *
-               normalizationconstant_CubicSpline_1D(h_inv)
-    elseif q < 2.0
-        return (0.25 * (2.0 - q) ^ 3) * normalizationconstant_CubicSpline_1D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-w(r_ij, support)
-```
-
-Compute the kernel interaction
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - kernel interaction
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -414,38 +340,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function w_CubicSpline_2D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 2.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (1.0 - 1.5 * q ^ 2 + 0.75 * q ^ 3) *
-               normalizationconstant_CubicSpline_2D(h_inv)
-    elseif q < 2.0
-        return (0.25 * (2.0 - q) ^ 3) * normalizationconstant_CubicSpline_2D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-w(r_ij, support)
-```
-
-Compute the kernel interaction
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - kernel interaction
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -484,15 +378,14 @@ w_unnormalized = 0.0
 
 ```
 """
-function w_CubicSpline_3D(r_ij::PulvisScalar, support::PulvisScalar)
+function w_CubicSpline(r_ij::PulvisScalar, support::PulvisScalar)
     h_inv = 2.0 / support
     q = r_ij * h_inv
 
     if q < 1.0
-        return (1.0 - 1.5 * q ^ 2 + 0.75 * q ^ 3) *
-               normalizationconstant_CubicSpline_3D(h_inv)
+        return (1.0 - 1.5 * q ^ 2 + 0.75 * q ^ 3) * normalizationconstant(h_inv)
     elseif q < 2.0
-        return (0.25 * (2.0 - q) ^ 3) * normalizationconstant_CubicSpline_3D(h_inv)
+        return (0.25 * (2.0 - q) ^ 3) * normalizationconstant(h_inv)
     else
         return 0.0
     end
@@ -514,7 +407,7 @@ Compute the first derivative of the kernel
 
   - first derivative of the kernel
 
-# Example:
+# Examples:
 
 ```jldoctest
 # set kernel
@@ -556,39 +449,6 @@ dimension = 1
 # output
 
 ```
-"""
-function dwdrij_CubicSpline_1D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 2.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (-3.0 * q + 2.25 * q ^ 2) *
-               h_inv *
-               normalizationconstant_CubicSpline_1D(h_inv)
-    elseif q < 2.0
-        return (-0.75 * (2.0 - q) ^ 2) * h_inv * normalizationconstant_CubicSpline_1D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-dwdrij(r_ij, support)
-```
-
-Compute the first derivative of the kernel
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - first derivative of the kernel
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -626,39 +486,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function dwdrij_CubicSpline_2D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 2.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (-3.0 * q + 2.25 * q ^ 2) *
-               h_inv *
-               normalizationconstant_CubicSpline_2D(h_inv)
-    elseif q < 2.0
-        return (-0.75 * (2.0 - q) ^ 2) * h_inv * normalizationconstant_CubicSpline_2D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-dwdrij(r_ij, support)
-```
-
-Compute the first derivative of the kernel
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - first derivative of the kernel
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -697,16 +524,14 @@ w_unnormalized = 0.0
 
 ```
 """
-function dwdrij_CubicSpline_3D(r_ij::PulvisScalar, support::PulvisScalar)
+function dwdrij_CubicSpline(r_ij::PulvisScalar, support::PulvisScalar)
     h_inv = 2.0 / support
     q = r_ij * h_inv
 
     if q < 1.0
-        return (-3.0 * q + 2.25 * q ^ 2) *
-               h_inv *
-               normalizationconstant_CubicSpline_3D(h_inv)
+        return (-3.0 * q + 2.25 * q ^ 2) * h_inv * normalizationconstant(h_inv)
     elseif q < 2.0
-        return (-0.75 * (2.0 - q) ^ 2) * h_inv * normalizationconstant_CubicSpline_3D(h_inv)
+        return (-0.75 * (2.0 - q) ^ 2) * h_inv * normalizationconstant(h_inv)
     else
         return 0.0
     end
@@ -728,7 +553,7 @@ Compute the second derivative of the kernel
 
   - second derivative of the kernel
 
-# Example:
+# Examples:
 
 ```jldoctest
 # set cubic kernel
@@ -766,37 +591,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function d2wdrij2_CubicSpline_1D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 2.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (-3.0 + 4.5 * q) * (h_inv ^ 2) * normalizationconstant_CubicSpline_1D(h_inv)
-    elseif q < 2.0
-        return 1.5 * (2.0 - q) * (h_inv ^ 2) * normalizationconstant_CubicSpline_1D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-d2wdrij2(r_ij, support)
-```
-
-Compute the second derivative of the kernel
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - second derivative of the kernel
-
-# Example:
 
 ```jldoctest
 # set cubic kernel
@@ -834,37 +628,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function d2wdrij2_CubicSpline_2D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 2.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (-3.0 + 4.5 * q) * (h_inv ^ 2) * normalizationconstant_CubicSpline_2D(h_inv)
-    elseif q < 2.0
-        return 1.5 * (2.0 - q) * (h_inv ^ 2) * normalizationconstant_CubicSpline_2D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-d2wdrij2(r_ij, support)
-```
-
-Compute the second derivative of the kernel
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - second derivative of the kernel
-
-# Example:
 
 ```jldoctest
 # set cubic kernel
@@ -903,14 +666,14 @@ w_unnormalized = 0.0
 
 ```
 """
-function d2wdrij2_CubicSpline_3D(r_ij::PulvisScalar, support::PulvisScalar)
+function d2wdrij2_CubicSpline(r_ij::PulvisScalar, support::PulvisScalar)
     h_inv = 2.0 / support
     q = r_ij * h_inv
 
     if q < 1.0
-        return (-3.0 + 4.5 * q) * (h_inv ^ 2) * normalizationconstant_CubicSpline_3D(h_inv)
+        return (-3.0 + 4.5 * q) * (h_inv ^ 2) * normalizationconstant(h_inv)
     elseif q < 2.0
-        return 1.5 * (2.0 - q) * (h_inv ^ 2) * normalizationconstant_CubicSpline_3D(h_inv)
+        return 1.5 * (2.0 - q) * (h_inv ^ 2) * normalizationconstant(h_inv)
     else
         return 0.0
     end

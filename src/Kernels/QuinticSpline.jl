@@ -181,7 +181,7 @@ Compute the kernel self interaction
 
   - kernel self interaction
 
-# Example:
+# Examples:
 
 ```jldoctest
 # set kernel
@@ -202,27 +202,6 @@ w_unnormalized = 66.0
 # output
 
 ```
-"""
-function w0_QuinticSpline_1D(support::PulvisScalar)
-    return 66.0 * normalizationconstant_QuinticSpline_1D(3.0 / support)
-end
-
-"""
-```julia
-w0(support)
-```
-
-Compute the kernel self interaction
-
-# Arguments:
-
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - kernel self interaction
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -243,27 +222,6 @@ w_unnormalized = 66.0
 # output
 
 ```
-"""
-function w0_QuinticSpline_2D(support::PulvisScalar)
-    return 66.0 * normalizationconstant_QuinticSpline_2D(3.0 / support)
-end
-
-"""
-```julia
-w0(support)
-```
-
-Compute the kernel self interaction
-
-# Arguments:
-
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - kernel self interaction
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -285,8 +243,8 @@ w_unnormalized = 66.0
 
 ```
 """
-function w0_QuinticSpline_3D(support::PulvisScalar)
-    return 66.0 * normalizationconstant_QuinticSpline_3D(3.0 / support)
+function w0_QuinticSpline(support::PulvisScalar)
+    return 66.0 * normalizationconstant(3.0 / support)
 end
 
 """
@@ -305,7 +263,7 @@ Compute the kernel interaction
 
   - kernel interaction
 
-# Example:
+# Examples:
 
 ```jldoctest
 # set kernel
@@ -348,41 +306,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function w_QuinticSpline_1D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 3.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return ((3.0 - q)^5 - 6.0 * (2.0 - q)^5 + 15.0 * (1.0 - q)^5) *
-               normalizationconstant_QuinticSpline_1D(h_inv)
-    elseif q < 2.0
-        return ((3.0 - q)^5 - 6.0 * (2.0 - q)^5) *
-               normalizationconstant_QuinticSpline_1D(h_inv)
-    elseif q < 3.0
-        return (3.0 - q)^5 * normalizationconstant_QuinticSpline_1D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-w(rij, support)
-```
-
-Compute the kernel interaction
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - kernel interaction
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -425,41 +348,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function w_QuinticSpline_2D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 3.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return ((3.0 - q)^5 - 6.0 * (2.0 - q)^5 + 15.0 * (1.0 - q)^5) *
-               normalizationconstant_QuinticSpline_2D(h_inv)
-    elseif q < 2.0
-        return ((3.0 - q)^5 - 6.0 * (2.0 - q)^5) *
-               normalizationconstant_QuinticSpline_2D(h_inv)
-    elseif q < 3.0
-        return (3.0 - q)^5 * normalizationconstant_QuinticSpline_2D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-w(rij, support)
-```
-
-Compute the kernel interaction
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - kernel interaction
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -503,18 +391,17 @@ w_unnormalized = 0.0
 
 ```
 """
-function w_QuinticSpline_3D(r_ij::PulvisScalar, support::PulvisScalar)
+function w_QuinticSpline(r_ij::PulvisScalar, support::PulvisScalar)
     h_inv = 3.0 / support
     q = r_ij * h_inv
 
     if q < 1.0
         return ((3.0 - q)^5 - 6.0 * (2.0 - q)^5 + 15.0 * (1.0 - q)^5) *
-               normalizationconstant_QuinticSpline_3D(h_inv)
+               normalizationconstant(h_inv)
     elseif q < 2.0
-        return ((3.0 - q)^5 - 6.0 * (2.0 - q)^5) *
-               normalizationconstant_QuinticSpline_3D(h_inv)
+        return ((3.0 - q)^5 - 6.0 * (2.0 - q)^5) * normalizationconstant(h_inv)
     elseif q < 3.0
-        return (3.0 - q)^5 * normalizationconstant_QuinticSpline_3D(h_inv)
+        return (3.0 - q)^5 * normalizationconstant(h_inv)
     else
         return 0.0
     end
@@ -536,7 +423,7 @@ Compute the first derivative of the kernel
 
   - first derivative of the kernel
 
-# Example:
+# Examples:
 
 ```jldoctest
 # set kernel
@@ -579,43 +466,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function dwdrij_QuinticSpline_1D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 3.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (-5.0 * (3.0 - q)^4 + 30.0 * (2.0 - q)^4 - 75.0 * (1.0 - q)^4) *
-               h_inv *
-               normalizationconstant_QuinticSpline_1D(h_inv)
-    elseif q < 2.0
-        return (-5.0 * (3.0 - q)^4 + 30.0 * (2.0 - q)^4) *
-               h_inv *
-               normalizationconstant_QuinticSpline_1D(h_inv)
-    elseif q < 3.0
-        return -5.0 * (3.0 - q)^4 * h_inv * normalizationconstant_QuinticSpline_1D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-dwdrij(r_ij, support)
-```
-
-Compute the first derivative of the kernel
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - first derivative of the kernel
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -658,43 +508,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function dwdrij_QuinticSpline_2D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 3.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (-5.0 * (3.0 - q)^4 + 30.0 * (2.0 - q)^4 - 75.0 * (1.0 - q)^4) *
-               h_inv *
-               normalizationconstant_QuinticSpline_2D(h_inv)
-    elseif q < 2.0
-        return (-5.0 * (3.0 - q)^4 + 30.0 * (2.0 - q)^4) *
-               h_inv *
-               normalizationconstant_QuinticSpline_2D(h_inv)
-    elseif q < 3.0
-        return -5.0 * (3.0 - q)^4 * h_inv * normalizationconstant_QuinticSpline_2D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-dwdrij(r_ij, support)
-```
-
-Compute the first derivative of the kernel
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - first derivative of the kernel
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -738,20 +551,20 @@ w_unnormalized = 0.0
 
 ```
 """
-function dwdrij_QuinticSpline_3D(r_ij::PulvisScalar, support::PulvisScalar)
+function dwdrij_QuinticSpline(r_ij::PulvisScalar, support::PulvisScalar)
     h_inv = 3.0 / support
     q = r_ij * h_inv
 
     if q < 1.0
         return (-5.0 * (3.0 - q)^4 + 30.0 * (2.0 - q)^4 - 75.0 * (1.0 - q)^4) *
                h_inv *
-               normalizationconstant_QuinticSpline_3D(h_inv)
+               normalizationconstant(h_inv)
     elseif q < 2.0
         return (-5.0 * (3.0 - q)^4 + 30.0 * (2.0 - q)^4) *
                h_inv *
-               normalizationconstant_QuinticSpline_3D(h_inv)
+               normalizationconstant(h_inv)
     elseif q < 3.0
-        return -5.0 * (3.0 - q)^4 * h_inv * normalizationconstant_QuinticSpline_3D(h_inv)
+        return -5.0 * (3.0 - q)^4 * h_inv * normalizationconstant(h_inv)
     else
         return 0.0
     end
@@ -773,7 +586,7 @@ Compute the second derivative of the kernel
 
   - second derivative of the kernel
 
-# Example:
+# Examples:
 
 ```jldoctest
 # set kernel
@@ -817,46 +630,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function d2wdrij2_QuinticSpline_1D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 3.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (20.0 * (3.0 - q)^3 - 120.0 * (2.0 - q)^3 + 300.0 * (1.0 - q)^3) *
-               (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_1D(h_inv)
-    elseif q < 2.0
-        return (20.0 * (3.0 - q)^3 - 120.0 * (2.0 - q)^3) *
-               (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_1D(h_inv)
-    elseif q < 3.0
-        return 20.0 *
-               (3.0 - q)^3 *
-               (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_1D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-d2wdrij2(r_ij, support)
-```
-
-Compute the second derivative of the kernel
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - second derivative of the kernel
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -900,46 +673,6 @@ w_unnormalized = 0.0
 # output
 
 ```
-"""
-function d2wdrij2_QuinticSpline_2D(r_ij::PulvisScalar, support::PulvisScalar)
-    h_inv = 3.0 / support
-    q = r_ij * h_inv
-
-    if q < 1.0
-        return (20.0 * (3.0 - q)^3 - 120.0 * (2.0 - q)^3 + 300.0 * (1.0 - q)^3) *
-               (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_2D(h_inv)
-    elseif q < 2.0
-        return (20.0 * (3.0 - q)^3 - 120.0 * (2.0 - q)^3) *
-               (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_2D(h_inv)
-    elseif q < 3.0
-        return 20.0 *
-               (3.0 - q)^3 *
-               (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_2D(h_inv)
-    else
-        return 0.0
-    end
-end
-
-"""
-```julia
-d2wdrij2(r_ij, support)
-```
-
-Compute the second derivative of the kernel
-
-# Arguments:
-
-  - `r_ij::PulvisScalar`:    distance between the points
-  - `support::PulvisScalar`: support radius
-
-# Returns:
-
-  - second derivative of the kernel
-
-# Example:
 
 ```jldoctest
 # set kernel
@@ -984,23 +717,20 @@ w_unnormalized = 0.0
 
 ```
 """
-function d2wdrij2_QuinticSpline_3D(r_ij::PulvisScalar, support::PulvisScalar)
+function d2wdrij2_QuinticSpline(r_ij::PulvisScalar, support::PulvisScalar)
     h_inv = 3.0 / support
     q = r_ij * h_inv
 
     if q < 1.0
         return (20.0 * (3.0 - q)^3 - 120.0 * (2.0 - q)^3 + 300.0 * (1.0 - q)^3) *
                (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_3D(h_inv)
+               normalizationconstant(h_inv)
     elseif q < 2.0
         return (20.0 * (3.0 - q)^3 - 120.0 * (2.0 - q)^3) *
                (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_3D(h_inv)
+               normalizationconstant(h_inv)
     elseif q < 3.0
-        return 20.0 *
-               (3.0 - q)^3 *
-               (h_inv ^ 2) *
-               normalizationconstant_QuinticSpline_3D(h_inv)
+        return 20.0 * (3.0 - q)^3 * (h_inv ^ 2) * normalizationconstant(h_inv)
     else
         return 0.0
     end

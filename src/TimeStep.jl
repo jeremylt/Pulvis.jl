@@ -84,7 +84,7 @@ function timeloop!(
         postevaluatetimestep!(boundarydata, typeinfo, stateinfo, statedata)
 
         # Write output and restart
-        writeoutput!(typeinfo, stateinfo, statedata)
+        # writeoutput!(typeinfo, stateinfo, statedata) # TODO
         # writerestart() # TODO
     end
     return nothing

@@ -145,7 +145,7 @@ materialdata = Dict()
 Pulvis.generateinitialparticles!(
     joinpath(
         dirname(dirname(pathof(Pulvis))),
-        "test",
+        "examples",
         "inputs",
         "particle_sph_2d_openboundary_straight_channel.4C.yml",
     ),
@@ -157,6 +157,65 @@ Pulvis.generateinitialparticles!(
     stateinfo,
     statedata,
 )
+
+# verify
+# -- bins
+(; lower, upper, width, counts) = bininfo[1]
+@assert upper == [0.15, 0.1, 0.025]
+@assert lower == [-0.15, -0.1, -0.025]
+@assert width ≈ 0.0525
+@assert counts == [6, 4, 1]
+
+# -- time
+(; step, current, dt, final) = timeinfo[1]
+@assert step == 0
+@assert current == 0.0
+@assert dt ≈ 0.01
+@assert final ≈ 50.0
+
+# -- boundary data
+@assert length(boundarydata) == 6
+@assert boundarydata["number of Neumann boundaries"] == 1
+@assert boundarydata["normals"] == [[1.0, 0.0, 0.0], [-1.0, 0.0, 0.0]]
+@assert boundarydata["plane points"] == [[0.1, 0.0, 0.0], [-0.1, 0.0, 0.0]]
+
+# -- type info
+numtypes = length(typeinfo)
+@assert numtypes == 4
+@assert typeinfo[1].name == "fluid, phase 1" &&
+        typeinfo[1].numparticles == 200
+@assert typeinfo[2].name == "open boundary, Neumann phase" &&
+        typeinfo[2].numparticles == 30
+@assert typeinfo[3].name == "open boundary, Dirichlet phase" &&
+        typeinfo[3].numparticles == 30
+@assert typeinfo[4].name == "boundary phase" &&
+        typeinfo[4].numparticles == 260
+
+# -- material data
+@assert length(materialdata) == 10
+@assert materialdata["bulk modulus"] == [1.0, 0.0, 1.0, 1.0]
+@assert materialdata["speed of sound"] == [1.0, 0.0, 1.0, 1.0]
+
+# -- state info
+numstates = length(stateinfo)
+@assert numstates == 10
+@assert stateinfo[1].name == "position" &&
+        stateinfo[1].dimension == 3 &&
+        stateinfo[1].type == PulvisScalar
+@assert stateinfo[10].name == "boundary id" &&
+        stateinfo[10].dimension == 1 &&
+        stateinfo[10].type == Int
+
+# -- state data
+@assert length(statedata) == numstates
+for key ∈ keys(statedata)
+    @assert length(statedata[key]) == numtypes
+end
+@assert length(statedata["position"][1]) ==
+        typeinfo[1].numparticles * stateinfo[1].dimension
+@assert length(statedata["boundary id"][1]) == 0
+@assert length(statedata["boundary id"][2]) ==
+        typeinfo[2].numparticles * stateinfo[10].dimension
 
 # output
 

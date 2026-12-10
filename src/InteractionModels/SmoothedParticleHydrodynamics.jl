@@ -121,16 +121,7 @@ function evaluatetimestep_SPH!(
     μ_bulk = materialdata["bulk viscosity"]
 
     # Compute density field
-    computedensity!(
-        typeinfo,
-        particleids,
-        typeids,
-        neighborindexes,
-        r,
-        radius,
-        m,
-        ρ,
-    )
+    computedensity!(typeinfo, particleids, typeids, neighborindexes, r, radius, m, ρ)
 
     # Convert from density to pressure
     computepressure!(

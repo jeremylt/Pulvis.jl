@@ -245,8 +245,8 @@ numtypes = length(typeinfo)
 
 # -- material data
 @assert length(materialdata) == 10
-@assert materialdata["bulk modulus"] == [1.0, 0.0, 1.0, 1.0]
-@assert materialdata["speed of sound"] == [1.0, 0.0, 1.0, 1.0]
+@assert materialdata["bulk modulus"] == [1.0, 1.0, 1.0, 0.0]
+@assert materialdata["speed of sound"] == [1.0, 1.0, 1.0, 0.0]
 
 # -- state info
 numstates = length(stateinfo)
@@ -346,10 +346,11 @@ function generateinitialparticles!(
     # -- particle types
     typenamesfourc =
         [name for name ∈ split(data["PARTICLE DYNAMIC"]["PHASE_TO_MATERIAL_ID"])[1:2:end]]
-    materialids = [
+    materialidsfourc = [
         parse(Int, id) for
         id ∈ split(data["PARTICLE DYNAMIC"]["PHASE_TO_MATERIAL_ID"])[2:2:end]
     ]
+    materialids = []
     # -- particle counts
     dataparticles = [split(line) for line ∈ data["PARTICLES"]]
     particlecounts = [count(p -> p[2] == name, dataparticles) for name ∈ typenamesfourc]
@@ -360,6 +361,7 @@ function generateinitialparticles!(
         index = findfirst(t -> t == typenamefourc, typenamesfourc)
         if index != nothing
             addparticletype!(typenamepulvis, particlecounts[index], typeinfo)
+            push!(materialids, materialidsfourc[index])
         end
     end
     typenames = [entry.name for entry ∈ typeinfo]
@@ -393,7 +395,7 @@ function generateinitialparticles!(
     #end
 
     # Material data
-    r_0 = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    radius_0 = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
     ρ_0 = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
     refdensityfactor = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
     exponent = fill!(Vector{Int}(undef, length(typeinfo)), 0)
@@ -411,7 +413,7 @@ function generateinitialparticles!(
         if !haskey(materialdict, "INITRADIUS")
             error("INITRADIUS is a required parameter")
         end
-        r_0[typeids] .= materialdict["INITRADIUS"]
+        radius_0[typeids] .= materialdict["INITRADIUS"]
         if !haskey(materialdict, "INITDENSITY")
             error("INITDENSITY is a required parameter")
         end
@@ -424,7 +426,7 @@ function generateinitialparticles!(
         μ_bulk[typeids] .= get(materialdict, "BULK_VISCOSITY", 0)
         μ_artificial[typeids] .= get(materialdict, "ARTIFICIAL_VISCOSITY", 0)
     end
-    materialdata["initial radius"] = r_0
+    materialdata["initial radius"] = radius_0
     materialdata["initial density"] = ρ_0
     materialdata["reference density factor"] = refdensityfactor
     materialdata["exponent"] = exponent
@@ -532,8 +534,9 @@ function generateinitialparticles!(
         functionkey = "FUNCT$(functionindex)"
         if haskey(data, functionkey)
             functiondata = data[functionkey]
+            # Note: Update if more than 999 boundaries become supported
             functionsource =
-                "function boundaryfunction_$(functionindex)_$(string(uuid1())[1:8])(\n" *
+                "function boundaryfunction_$(@sprintf("%03d", functionindex))_$(string(uuid1())[1:8])(\n" *
                 "    r,\n    t::PulvisScalar,\n    comp::Int,\n)\n" *
                 "    x = r[1]\n    y = r[2]\n    z = r[3]\n    " *
                 functiondata[2]["NAME"] *
@@ -582,6 +585,106 @@ function generateinitialparticles!(
     boundarydata["plane points"] = planepoints
     boundarydata["initial particle spacing"] =
         get(data["PARTICLE DYNAMIC/SPH"], "INITIALPARTICLESPACING", 0.01)
-    boundarydata["max interaction distance"] = maximum(r_0)
+    boundarydata["max interaction distance"] = maximum(radius_0)
     return nothing
+end
+
+"""
+```julia
+setinitialstates!(
+    boundarydata,
+    typeinfo,
+    materialdata,
+    statedata,
+)
+```
+
+Set initial particle values
+
+# Arguments:
+
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
+  - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
+  - `materialdata::Dict`:          input/output dictionary of material parameter arrays
+  - `statedata::Dict`:             input/output dictionary of particle state data arrays
+
+# Returns:
+
+  - nothing
+
+# Example:
+
+```jldoctest
+# setup
+bininfo::Array{BinInfo} = []
+timeinfo::Array{TimeInfo} = []
+boundarydata = Dict()
+typeinfo::Array{TypeInfo} = []
+stateinfo::Array{StateInfo} = []
+statedata = Dict()
+materialdata = Dict()
+
+# setup
+pulvissetup!(
+    joinpath(
+        dirname(dirname(pathof(Pulvis))),
+        "examples",
+        "inputs",
+        "particle_sph_2d_openboundary_straight_channel.4C.yml",
+    ),
+    bininfo,
+    timeinfo,
+    boundarydata,
+    typeinfo,
+    materialdata,
+    stateinfo,
+    statedata,
+)
+
+# test
+pulvissetinitialstates!(boundarydata, typeinfo, materialdata, statedata)
+
+# verify
+for i ∈ 1:length(typeinfo)
+    if length(statedata["density"][i]) > 0
+        @assert statedata["density"][i][1] ≈ materialdata["initial density"][i]
+    end
+    @assert statedata["radius"][i][1] ≈ materialdata["initial radius"][i]
+    @assert  statedata["mass"][i][1] ≈ materialdata["initial density"][i] * 0.01^3
+end
+
+# output
+
+```
+"""
+function setinitialstates!(
+    boundarydata::Dict,
+    typeinfo::Array{TypeInfo},
+    materialdata::Dict,
+    statedata::Dict,
+)
+    # initial volume
+    volume_0 = boundarydata["initial particle spacing"]^settings.dimension
+
+    for i ∈ 1:length(typeinfo)
+        # initial density
+        ρ_0 = materialdata["initial density"][1]
+        if length(statedata["density"][i]) > 0
+            statedata["density"][i] .= ρ_0
+        end
+
+        # initial radius
+        radius_0 = materialdata["initial radius"][1]
+        statedata["radius"][i] .= radius_0
+
+        # initial mass
+        m_0 = ρ_0 * volume_0
+        statedata["mass"][i] .= m_0
+
+        # TODO - initial inertia
+
+        # TODO - initial temperature
+
+        # TODO - initial peridynamics
+    end
 end

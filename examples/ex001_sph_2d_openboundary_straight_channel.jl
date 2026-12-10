@@ -30,6 +30,9 @@ pulvissetup!(
     statedata,
 )
 
+# setup initial states
+pulvissetinitialstates!(boundarydata, typeinfo, materialdata, statedata)
+
 # override final time
 timeinfo[1] = TimeInfo(
     timeinfo[1].step,

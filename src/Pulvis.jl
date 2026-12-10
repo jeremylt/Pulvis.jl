@@ -12,6 +12,7 @@ using Base.Threads
 using CUDA
 using Adapt
 using LinearAlgebra: norm, dot, ⋅
+using Printf
 using StaticArrays
 using UUIDs
 using YAML
@@ -57,7 +58,8 @@ export BinInfo, TimeInfo, TypeInfo, StateInfo
 export Kernel, MomentumFormulation, EquationOfState, InteractionModel, TimeIntegrator
 
 pulvissetup! = setup!
+pulvissetinitialstates! = setinitialstates!
 pulvistimeloop! = timeloop!
-export pulvissetup!, pulvistimeloop!
+export pulvissetup!, pulvissetinitialstates!, pulvistimeloop!
 
 end # module Pulvis

@@ -9,6 +9,7 @@ momentumequationneighbors!(
     particleids,
     typeids,
     neighborindexes,
+    ρ_0,
     μ_dynamic,
     μ_bulk,
     dimension,
@@ -17,6 +18,7 @@ momentumequationneighbors!(
     m,
     ρ,
     p,
+    p_boundary,
     v,
     a,
     v_modified,
@@ -32,6 +34,7 @@ Sum the momentum contributions to the particle from neighbor particles
   - `particleids::Array{Int}`:        input array of particle ids by type
   - `neighborindexes::Array{Int}`:    input array of neighbor particle global indexes
   - `typeids::Array{Int}`:            input array of particle type ids
+  - `ρ_0::Array{PulvisScalar}`:       input array of initial densities for each particle type
   - `μ_dynamic::Array{PulvisScalar}`: input array of dynamic viscosity for each particle type
   - `μ_bulk::Array{PulvisScalar}`:    input array of bulk viscosity for each particle type
   - `dimension::Int`:                 spatial dimension of problem
@@ -40,6 +43,7 @@ Sum the momentum contributions to the particle from neighbor particles
   - `m::StateData`:                   input arrays of particle masses by particle type and id
   - `ρ::StateData`:                   input arrays of particle densities by particle type and id
   - `p::StateData`:                   input arrays of particle pressures by particle type and id
+  - `p_boundary::StateData`:          input arrays of particle boundary pressures by particle type and id
   - `v::StateData`:                   input arrays of particle velocities by particle type and id
   - `a::StateData`:                   output arrays of particle acceleration by particle type and id
   - `v_modified::StateData`:          output arrays of modified particle velocities by particle type and id
@@ -57,6 +61,7 @@ particleindex = 1
 particleids = [1, 2, 1]
 typeids = [1, 1, 2]
 neighborindexes = [3, 5, 2, 3]
+ρ_0 = [1.0, 3.0]
 μ_dynamic = [1.1, 1.2]
 μ_bulk = [2.1, 2.2]
 dimension = 2
@@ -65,6 +70,7 @@ radius = StateData{2}([[1.0, 1.1], [1.2]])
 m = StateData{2}([[42.0, 13.0], [14.0]])
 ρ = StateData{2}([[1.0, 2.0], [3.0]])
 p = StateData{2}([[1.0, 2.0], [3.0]])
+p_boundary = StateData{2}([[0.0, 0.0], [0.0]])
 v = StateData{2}([[1.0, 2.0, 0.0, 1.1, 2.1, 0.0], [3.0, 3.1, 0.0]])
 a = StateData{2}([[1.0, 2.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 v_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
@@ -82,6 +88,7 @@ Pulvis.momentumequationneighbors!(
     particleids,
     typeids,
     neighborindexes,
+    ρ_0,
     μ_dynamic,
     μ_bulk,
     dimension,
@@ -90,6 +97,7 @@ Pulvis.momentumequationneighbors!(
     m,
     ρ,
     p,
+    p_boundary,
     v,
     a,
     v_modified,
@@ -98,7 +106,7 @@ Pulvis.momentumequationneighbors!(
 
 # verify
 @assert a[typeids[particleindex]][((particleids[particleindex]-1)*3+1):(particleids[particleindex]*3)] ≈
-        [2778.2561852752383, 3851.6790419419376, 0.0]
+        [919.5214345609768, 1316.9243232702154, 0.0]
 neighborindex = neighborindexes[3]
 @assert a[typeids[neighborindex]][((particleids[neighborindex]-1)*3+1):(particleids[neighborindex]*3)] ≈
         [0.0, 0.0, 0.0]
@@ -115,6 +123,7 @@ function momentumequationneighbors!(
     particleids::Array{Int},
     typeids::Array{Int},
     neighborindexes::Array{Int},
+    ρ_0::Array{PulvisScalar},
     μ_dynamic::Array{PulvisScalar},
     μ_bulk::Array{PulvisScalar},
     dimension::Int,
@@ -123,6 +132,7 @@ function momentumequationneighbors!(
     m::StateData,
     ρ::StateData,
     p::StateData,
+    p_boundary::StateData,
     v::StateData,
     a::StateData,
     v_modified::StateData,
@@ -144,10 +154,13 @@ function momentumequationneighbors!(
         # Specific coefficient
         # TODO - for boundary particle need to compute density here or earlier
         dWdr_ij = dwdrij(absdistance, radius[typeid][particleid])
+        ρ_neighbor =
+            length(ρ[neighbortypeid]) > 0 ? ρ[neighbortypeid][neighborid] :
+            ρ_0[neighbortypeid]
 
         speccoeff = specificcoefficient(
             ρ[typeid][particleid],
-            ρ[neighbortypeid][neighborid],
+            ρ_neighbor,
             m[typeid][particleid],
             m[neighbortypeid][neighborid],
             dWdr_ij,
@@ -155,12 +168,15 @@ function momentumequationneighbors!(
 
         # Pressure gradient
         e_ij = (-1.0 / absdistance) * r_ij
+        p_neighbor =
+            length(p[neighbortypeid]) > 0 ? p[neighbortypeid][neighborid] :
+            p_boundary[neighbortypeid][neighborid]
 
         pressuregradient!(
             ρ[typeid][particleid],
-            ρ[neighbortypeid][neighborid],
+            ρ_neighbor,
             p[typeid][particleid],
-            p[neighbortypeid][neighborid],
+            p_neighbor,
             speccoeff,
             e_ij,
             view(a[typeid], ((particleid-1)*3+1):(particleid*3)),
@@ -170,7 +186,7 @@ function momentumequationneighbors!(
         # TODO - for BCs only with NoSlipBoundaryParticle
         shearforces!(
             ρ[typeid][particleid],
-            ρ[typeid][neighborid],
+            ρ_neighbor,
             view(v[typeid], ((particleid-1)*3+1):(particleid*3)),
             view(v[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3)),
             dimension + 2,

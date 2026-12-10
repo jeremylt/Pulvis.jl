@@ -234,14 +234,11 @@ Pulvis.generateinitialparticles!(
 # -- type info
 numtypes = length(typeinfo)
 @assert numtypes == 4
-@assert typeinfo[1].name == "fluid, phase 1" &&
-        typeinfo[1].numparticles == 200
-@assert typeinfo[2].name == "open boundary, Neumann phase" &&
-        typeinfo[2].numparticles == 30
+@assert typeinfo[1].name == "fluid, phase 1" && typeinfo[1].numparticles == 200
+@assert typeinfo[2].name == "open boundary, Neumann phase" && typeinfo[2].numparticles == 30
 @assert typeinfo[3].name == "open boundary, Dirichlet phase" &&
         typeinfo[3].numparticles == 30
-@assert typeinfo[4].name == "boundary phase" &&
-        typeinfo[4].numparticles == 260
+@assert typeinfo[4].name == "boundary phase" && typeinfo[4].numparticles == 260
 
 # -- material data
 @assert length(materialdata) == 10
@@ -591,12 +588,7 @@ end
 
 """
 ```julia
-setinitialstates!(
-    boundarydata,
-    typeinfo,
-    materialdata,
-    statedata,
-)
+setinitialstates!(boundarydata, typeinfo, materialdata, statedata)
 ```
 
 Set initial particle values
@@ -650,7 +642,7 @@ for i ∈ 1:length(typeinfo)
         @assert statedata["density"][i][1] ≈ materialdata["initial density"][i]
     end
     @assert statedata["radius"][i][1] ≈ materialdata["initial radius"][i]
-    @assert  statedata["mass"][i][1] ≈ materialdata["initial density"][i] * 0.01^3
+    @assert statedata["mass"][i][1] ≈ materialdata["initial density"][i] * 0.01^2
 end
 
 # output
@@ -668,13 +660,13 @@ function setinitialstates!(
 
     for i ∈ 1:length(typeinfo)
         # initial density
-        ρ_0 = materialdata["initial density"][1]
+        ρ_0 = materialdata["initial density"][i]
         if length(statedata["density"][i]) > 0
             statedata["density"][i] .= ρ_0
         end
 
         # initial radius
-        radius_0 = materialdata["initial radius"][1]
+        radius_0 = materialdata["initial radius"][i]
         statedata["radius"][i] .= radius_0
 
         # initial mass

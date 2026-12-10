@@ -107,6 +107,7 @@ function evaluatetimestep_SPH!(
     m = getparticlestatedata(statedata, "mass")
     ρ = getparticlestatedata(statedata, "density")
     p = getparticlestatedata(statedata, "pressure")
+    p_boundary = getparticlestatedata(statedata, "boundary pressure")
     v = getparticlestatedata(statedata, "velocity")
     a = getparticlestatedata(statedata, "acceleration")
     v_modified = getparticlestatedata(statedata, "modified velocity")
@@ -142,6 +143,7 @@ function evaluatetimestep_SPH!(
         particleids,
         typeids,
         neighborindexes,
+        ρ_0,
         μ_dynamic,
         μ_bulk,
         dimension,
@@ -150,6 +152,7 @@ function evaluatetimestep_SPH!(
         m,
         ρ,
         p,
+        p_boundary,
         v,
         a,
         v_modified,

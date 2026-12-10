@@ -134,6 +134,7 @@ computeforces_cpu!(
     particleids,
     typeids,
     neighborids,
+    ρ_0,
     μ_dynamic,
     μ_bulk,
     dimension,
@@ -142,6 +143,7 @@ computeforces_cpu!(
     m,
     ρ,
     p,
+    p_boundary,
     v,
     a,
     v_modified,
@@ -157,6 +159,7 @@ Compute the forces for all particles on the CPU
   - `particleids::Array{Int}`:        input array of local particle ids by type
   - `typeids::Array{Int}`:            input array of particle type ids
   - `neighborindexes::Array{Int}`:    input array of neighbor particle global indexes
+  - `ρ_0::Array{PulvisScalar}`:       input array of initial densities by particle type
   - `μ_dynamic::Array{PulvisScalar}`: input array of dynamic viscosity by particle type
   - `μ_bulk::Array{PulvisScalar}`:    input array of bulk viscosity by particle type
   - `dimension::Int`:                 spatial dimension of problem
@@ -165,6 +168,7 @@ Compute the forces for all particles on the CPU
   - `m::StateData`:                   input arrays of particle masses by particle type and id
   - `ρ::StateData`:                   input arrays of particle densities by particle type and id
   - `p::StateData`:                   input arrays of particle pressures by particle type and id
+  - `p_boundary::StateData`:          input arrays of particle boundary pressures by particle type and id
   - `v::StateData`:                   input arrays of particle velocities by particle type and id
   - `a::StateData`:                   input arrays of particle acceleration by particle type and id
   - `v_modified::StateData`:          output arrays of modified particle velocities by particle type and id
@@ -179,6 +183,7 @@ function computeforces_cpu!(
     particleids::Array{Int},
     typeids::Array{Int},
     neighborindexes::Array{Int},
+    ρ_0::Array{PulvisScalar},
     μ_dynamic::Array{PulvisScalar},
     μ_bulk::Array{PulvisScalar},
     dimension::Int,
@@ -187,6 +192,7 @@ function computeforces_cpu!(
     m::StateData,
     ρ::StateData,
     p::StateData,
+    p_boundary::StateData,
     v::StateData,
     a::StateData,
     v_modified::StateData,
@@ -210,6 +216,7 @@ function computeforces_cpu!(
             particleids,
             typeids,
             neighborindexes,
+            ρ_0,
             μ_dynamic,
             μ_bulk,
             dimension,
@@ -218,6 +225,7 @@ function computeforces_cpu!(
             m,
             ρ,
             p,
+            p_boundary,
             v,
             a,
             v_modified,

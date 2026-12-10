@@ -173,7 +173,7 @@ end
 
 """
 ```julia
-particlestobins(bininfo, r)
+particlestobins(bininfo, typeinfo, r, bins, binids)
 ```
 
 Assign particles to bins
@@ -181,9 +181,10 @@ Assign particles to bins
 # Arguments:
 
   - `bininfo::BinInfo`:          info about background bin layout
+  - `typeinfo::Array{TypeInfo}`: input array of particle type information
   - `r::StateData`:              input arrays of particle positions by particle type and id
   - `bins::Vector{Vector{Int}}`: input/output arrays of global particle indexes included in each bin
-  - `particleids::Array{Int}`:   input/output array of bin ids for each particle
+  - `binids::Array{Int}`:        input/output array of bin ids for each particle
 
 # Returns:
 
@@ -200,22 +201,28 @@ counts = Array{Int}(ceil.((upper - lower) / width))
 bininfo = BinInfo(lower, upper, width, counts)
 bins::Vector{Vector{Int}} = [[]]
 binids::Array{Int} = []
+typeinfo::Array{TypeInfo} = []
+Pulvis.addparticletype!("foo", 2, typeinfo)
+Pulvis.addparticletype!("bar", 1, typeinfo)
 
 # particle locations
 r = StateData{2}([[0.0, 1.5, 2.5, 0.0, 1.0, 2.0], [1.0, 3.0, 5.0]])
 
 # assign particles to bins
-Pulvis.particlestobins!(bininfo, r, bins, binids)
+Pulvis.particlestobins!(bininfo, typeinfo, r, bins, binids)
 
 # verify
 @assert bins == [[1, 2], [], [], [], [], [3]]
 @assert binids == [1, 1, 6]
 
 # new particle locations
+typeinfo = []
+Pulvis.addparticletype!("foo", 3, typeinfo)
+Pulvis.addparticletype!("bar", 1, typeinfo)
 r = StateData{2}([[0.0, 2.5, 2.5, 0.0, 1.0, 2.0, 0.5, 2.0, 3.5], [1.0, 3.0, 5.0]])
 
 # assign particles to new bins
-Pulvis.particlestobins!(bininfo, r, bins, binids)
+Pulvis.particlestobins!(bininfo, typeinfo, r, bins, binids)
 
 # verify
 @assert bins == [[2], [1], [3], [], [], [4]]
@@ -227,6 +234,7 @@ Pulvis.particlestobins!(bininfo, r, bins, binids)
 """
 function particlestobins!(
     bininfo::BinInfo,
+    typeinfo::Array{TypeInfo},
     r::StateData,
     bins::Vector{Vector{Int}},
     binids::Array{Int},
@@ -249,7 +257,7 @@ function particlestobins!(
     # Populate bins
     count = 0
     for t ∈ 1:length(r)
-        numparticles = Int(length(r[t]) / 3)
+        numparticles = typeinfo[t].numparticles
         if length(binids) < length(r[t]) / 3 + count
             resize!(binids, numparticles + count)
         end
@@ -265,13 +273,14 @@ end
 
 """
 ```julia
-typeinfotoids!(typeinfo, typeids, particleids)
+typeinfotoids!(numparticles, typeinfo, typeids, particleids)
 ```
 
 Convert `TypeInfo` array into global arrays of local particle ids by type and particle type ids
 
 # Arguments:
 
+  - `numparticles::Int`:         current total number of particles
   - `typeinfo::Array{TypeInfo}`: input array of particle type information
   - `particleids::Array{Int}`:   output array of local particle ids by type
   - `typeids::Array{Int}`:       output array of particle type ids
@@ -293,7 +302,7 @@ Pulvis.addparticletype!("foo", 3, typeinfo)
 Pulvis.addparticletype!("bar", 4, typeinfo)
 
 # convert to id arrays
-Pulvis.typeinfotoids!(typeinfo, particleids, typeids)
+Pulvis.typeinfotoids!(7, typeinfo, particleids, typeids)
 
 # verify
 @assert particleids == [1, 2, 3, 1, 2, 3, 4]
@@ -304,16 +313,11 @@ Pulvis.typeinfotoids!(typeinfo, particleids, typeids)
 ```
 """
 function typeinfotoids!(
+    numparticles::Int,
     typeinfo::Array{TypeInfo},
     particleids::Array{Int},
     typeids::Array{Int},
 )
-    # Count total particles
-    numparticles = 0
-    for info ∈ typeinfo
-        numparticles += info.numparticles
-    end
-
     # Resize if needed
     if length(particleids) < numparticles
         resize!(particleids, numparticles)
@@ -399,11 +403,14 @@ function buildpairlist!(
     neighborindexes::Array{Int},
 )
     # Update particle and type ids
-    typeinfotoids!(typeinfo, particleids, typeids)
-    numparticles = length(particleids)
+    numparticles = 0
+    for info ∈ typeinfo
+        numparticles += info.numparticles
+    end
+    typeinfotoids!(numparticles, typeinfo, particleids, typeids)
 
     # Map particles to bins
-    particlestobins!(bininfo, r, bins, binids)
+    particlestobins!(bininfo, typeinfo, r, bins, binids)
 
     # Compute neighbors
     empty!(neighborindexes)

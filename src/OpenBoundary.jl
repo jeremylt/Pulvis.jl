@@ -201,6 +201,10 @@ function checkopenboundaryphasechange!(
     numparticlesperdirection = Int(round(maxinteractiondistance / initialparticlespacing))
     toleranceopenboundarytofluid = 0.1 * initialparticlespacing
 
+    # State data
+    r = getparticlestatedata(statedata, "position")
+    boundaryid = getparticlestatedata(statedata, "boundary id")
+
     # Particles to move and remove
     particlestomovetodirichletboundary::Vector{Int} = []
     particlestomovetoneumannboundary::Vector{Int} = []
@@ -208,12 +212,11 @@ function checkopenboundaryphasechange!(
     # Fluid particles to move
     fluidtypeindex = findfirst(t -> t.name == "fluid, phase 1", typeinfo)
     if fluidtypeindex != nothing
-        r = getparticlestatedata(statedata, "position")[fluidtypeindex]
         numparticles = typeinfo[fluidtypeindex].numparticles
         numboundaries = length(normals)
 
         for particleid_i ∈ 1:numparticles
-            r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
+            r_i = view(r[fluidtypeindex], ((particleid_i-1)*3+1):(particleid_i*3))
 
             for boundaryid_j ∈ 1:numboundaries
                 distancefromplane =
@@ -230,19 +233,17 @@ function checkopenboundaryphasechange!(
     end
 
     # Boundary particles to move
-    for boundaryname ∈ ["open boundary, Neumann phase", "Open boundary, Dirichlet phase"]
+    for boundaryname ∈ ["open boundary, Neumann phase", "open boundary, Dirichlet phase"]
         particlestomovetofluid::Vector{Int} = []
         particlestoremoveboundary::Vector{Int} = []
 
         boundarytypeindex = findfirst(t -> t.name == boundaryname, typeinfo)
         if boundarytypeindex != nothing
-            boundaryid = getparticlestatedata(statedata, "boundary id")[boundarytypeindex]
-            r = getparticlestatedata(statedata, "position")[boundarytypeindex]
-
             numparticles = typeinfo[boundarytypeindex].numparticles
+
             for particleid_i ∈ 1:numparticles
-                boundaryid_i = boundaryid[particleid_i]
-                r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
+                boundaryid_i = boundaryid[boundarytypeindex][particleid_i]
+                r_i = view(r[boundarytypeindex], ((particleid_i-1)*3+1):(particleid_i*3))
 
                 distancefromplane =
                     normals[boundaryid_i] ⋅ (r_i .- planepoints[boundaryid_i])

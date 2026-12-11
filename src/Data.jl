@@ -659,6 +659,7 @@ function removeparticles!(
         typeinfo[typeindex].name,
         typeinfo[typeindex].numparticles - length(particleids),
     )
+    empty!(particleids)
     return nothing
 end
 
@@ -741,6 +742,10 @@ Pulvis.copyparticles!(
 )
 
 # verify
+@assert particlestomove == []
+@assert particlestoremove == [1, 3]
+
+# verify
 @assert typeinfo[1].numparticles == 3
 # note that allocated lengths should not decrease
 @assert length(statedata["baz"][1]) == 6
@@ -756,6 +761,9 @@ Pulvis.copyparticles!(
 
 # remove particles
 Pulvis.removeparticles!("foo", particlestoremove, typeinfo, stateinfo, statedata)
+
+# verify
+@assert particlestoremove == []
 
 # verify
 @assert typeinfo[1].numparticles == 1
@@ -800,7 +808,14 @@ function copyparticles!(
     # Loop over all states
     numparticlestomove = length(particleidstocopy)
     for i ∈ 1:length(stateinfo)
+        # Check size
         statename = stateinfo[i].name
+        if length(statedata[statename][typeindexsource]) == 0 ||
+           length(statedata[statename][typeindexdestination]) == 0
+            continue
+        end
+
+        # Setup
         statedimension = stateinfo[i].dimension
         statetype = stateinfo[i].type
         newstatedata = []
@@ -842,5 +857,6 @@ function copyparticles!(
         typeinfo[typeindexdestination].name,
         typeinfo[typeindexdestination].numparticles + length(particleidstocopy),
     )
+    empty!(particleidstocopy)
     return nothing
 end

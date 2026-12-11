@@ -562,7 +562,12 @@ function generateinitialparticles!(
         else
             push!(functions, boundaryfunction_default)
         end
-        push!(normals, Array{PulvisScalar}(boundarydict["OUTWARD_NORMAL"]))
+        normal = Array{PulvisScalar}(boundarydict["OUTWARD_NORMAL"])
+        normalnorm = norm(normal)
+        if !(normalnorm > 0.0)
+            error("boundary outward normal must be non-zero vector")
+        end
+        push!(normals, normal ./ normalnorm)
         push!(planepoints, Array{PulvisScalar}(boundarydict["PLANE_POINT"]))
     end
     for i ∈ 1:dirichletcount

@@ -27,5 +27,5 @@ setinteractionmodel(InteractionModel.SPH)
 # Default time integrator - Velocity Verlet
 settimeintegrator(TimeIntegrator.VelocityVerlet)
 
-# Default computation space - CPU
-setdevicecomputation(false)
+# Default computation space - CUDA
+setdevicecomputation(true)

@@ -4,13 +4,15 @@
 
 PulvisScalar = Float64
 StateData = SVector
-PulvisVector = CuVector
+PulvisHostVector{T} = Vector{T}
+PulvisCuVector{T} = CuVector{T,CUDA.UnifiedMemory}
+PulvisVector = PulvisCuVector
 
 struct BinInfo
-    lower::Array{PulvisScalar}
-    upper::Array{PulvisScalar}
+    lower::AbstractArray{PulvisScalar}
+    upper::AbstractArray{PulvisScalar}
     width::PulvisScalar
-    counts::Array{Int}
+    counts::AbstractArray{Int}
 end
 
 struct TimeInfo

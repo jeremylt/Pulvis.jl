@@ -120,12 +120,12 @@ neighborindex = neighborindexes[4]
 """
 function momentumequationneighbors!(
     particleindex::Int,
-    particleids::Array{Int},
-    typeids::Array{Int},
-    neighborindexes::Array{Int},
-    ρ_0::Array{PulvisScalar},
-    μ_dynamic::Array{PulvisScalar},
-    μ_bulk::Array{PulvisScalar},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
+    ρ_0::AbstractArray{PulvisScalar},
+    μ_dynamic::AbstractArray{PulvisScalar},
+    μ_bulk::AbstractArray{PulvisScalar},
     dimension::Int,
     r::StateData,
     radius::StateData,

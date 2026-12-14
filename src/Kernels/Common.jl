@@ -69,8 +69,8 @@ Pulvis.gradwij!(r_ij, support, e_ij, gradW_ij)
 function gradwij!(
     r_ij::PulvisScalar,
     support::PulvisScalar,
-    e_ij::Array{PulvisScalar},
-    gradW_ij::Array{PulvisScalar},
+    e_ij::AbstractArray{PulvisScalar},
+    gradW_ij::AbstractArray{PulvisScalar},
 )
     gradW_ij .= e_ij * dwdrij(r_ij, support)
     return nothing

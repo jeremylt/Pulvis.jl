@@ -234,10 +234,10 @@ Pulvis.particlestobins!(bininfo, typeinfo, r, bins, binids)
 """
 function particlestobins!(
     bininfo::BinInfo,
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     r::StateData,
     bins::Vector{Vector{Int}},
-    binids::Array{Int},
+    binids::AbstractArray{Int},
 )
     # Allocate bin vectors, if needed
     totalbins = bininfo.counts[1]
@@ -314,9 +314,9 @@ Pulvis.typeinfotoids!(7, typeinfo, particleids, typeids)
 """
 function typeinfotoids!(
     numparticles::Int,
-    typeinfo::Array{TypeInfo},
-    particleids::Array{Int},
-    typeids::Array{Int},
+    typeinfo::AbstractArray{TypeInfo},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
 )
     # Resize if needed
     if length(particleids) < numparticles
@@ -394,13 +394,13 @@ Pulvis.buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighb
 ```
 """
 function buildpairlist!(
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     bininfo::BinInfo,
     r::StateData,
     radius::StateData,
-    particleids::Array{Int},
-    typeids::Array{Int},
-    neighborindexes::Array{Int},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
 )
     # Update particle and type ids
     numparticles = 0

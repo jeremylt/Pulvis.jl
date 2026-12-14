@@ -45,9 +45,9 @@ Set values of boundary particles based upon prescribed boundary functions
 function prescribeopenboundarystates_neumann!(
     time::PulvisScalar,
     functions::Array,
-    boundaryid::Array{Int},
-    r::Array{PulvisScalar},
-    p::Array{PulvisScalar},
+    boundaryid::AbstractArray{Int},
+    r::AbstractArray{PulvisScalar},
+    p::AbstractArray{PulvisScalar},
 )
     numparticles = length(boundaryid)
 
@@ -84,9 +84,9 @@ function prescribeopenboundarystates_dirichlet!(
     time::PulvisScalar,
     functions::Array,
     normals::Array,
-    boundaryid::Array{Int},
-    r::Array{PulvisScalar},
-    v::Array{PulvisScalar},
+    boundaryid::AbstractArray{Int},
+    r::AbstractArray{PulvisScalar},
+    v::AbstractArray{PulvisScalar},
 )
     numparticles = length(boundaryid)
 
@@ -125,7 +125,7 @@ Set values of boundary particles based upon prescribed boundary functions
 function prescribeopenboundarystates!(
     time::PulvisScalar,
     boundarydata::Dict,
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     boundaryid::StateData,
     r::StateData,
     v::StateData,
@@ -188,8 +188,8 @@ Check for open boundary phase changes
 """
 function checkopenboundaryphasechange!(
     boundarydata::Dict,
-    typeinfo::Array{TypeInfo},
-    stateinfo::Array{StateInfo},
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     # Parameters

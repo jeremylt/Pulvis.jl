@@ -46,12 +46,12 @@ function setdevicecomputation(usedevice::Bool)
         global computedensity! = computedensity_cuda!
         global computepressure! = computepressure_cuda!
         global computeforces! = computeforces_cuda!
-        global PulvisVector = CuVector
+        global PulvisVector = PulvisCuVector
     else
         global computedensity! = computedensity_cpu!
         global computepressure! = computepressure_cpu!
         global computeforces! = computeforces_cpu!
-        global PulvisVector = Vector
+        global PulvisVector = PulvisHostVector
     end
     (;
         kernelshape,

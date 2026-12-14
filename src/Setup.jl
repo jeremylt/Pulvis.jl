@@ -119,12 +119,12 @@ pulvissetup!(
 """
 function setup!(
     filepath::String,
-    bininfo::Array{BinInfo},
-    timeinfo::Array{TimeInfo},
+    bininfo::AbstractArray{BinInfo},
+    timeinfo::AbstractArray{TimeInfo},
     boundarydata::Dict,
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
-    stateinfo::Array{StateInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict;
     isrestart::Bool = false,
 )
@@ -272,12 +272,12 @@ end
 """
 function generateinitialparticles!(
     filepath::String,
-    bininfo::Array{BinInfo},
-    timeinfo::Array{TimeInfo},
+    bininfo::AbstractArray{BinInfo},
+    timeinfo::AbstractArray{TimeInfo},
     boundarydata::Dict,
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
-    stateinfo::Array{StateInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     # Read yaml
@@ -661,7 +661,7 @@ end
 """
 function setinitialstates!(
     boundarydata::Dict,
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
     statedata::Dict,
 )

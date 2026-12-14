@@ -39,7 +39,7 @@ Time stepper pre particle interaction activities, including advancing the positi
 
 # Arguments:
 
-  - `timeinfo::Array{TimeInfo}`:   input/output array with time object
+  - `timeinfo::TimeInfo`:          time object
   - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
@@ -48,7 +48,12 @@ Time stepper pre particle interaction activities, including advancing the positi
 
   - nothing
 """
-function preinteractionroutine_semiimpliciteuler!(timeinfo, typeinfo, stateinfo, statedata)
+function preinteractionroutine_semiimpliciteuler!(
+    timeinfo::TimeInfo,
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
+    statedata::Dict,
+)
     hasangularvelocity = findfirst(s -> s.name == "angular velocity", stateinfo) != nothing
     hasangularacceleration =
         findfirst(s -> s.name == "angular acceleration", stateinfo) != nothing
@@ -85,7 +90,7 @@ Time stepper post particle interaction activities
 
 # Arguments:
 
-  - `timeinfo::Array{TimeInfo}`:   input/output array with time object
+  - `timeinfo::TimeInfo`:          time object
   - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
@@ -94,6 +99,11 @@ Time stepper post particle interaction activities
 
   - nothing
 """
-function postinteractionroutine_semiimpliciteuler!(timeinfo, typeinfo, stateinfo, statedata)
+function postinteractionroutine_semiimpliciteuler!(
+    timeinfo::TimeInfo,
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
+    statedata::Dict,
+)
     return nothing
 end

@@ -38,16 +38,16 @@ Evaluate time step; compute density, convert density to pressure, then various f
   - nothing
 """
 function timeloop!(
-    particleids::Array{Int},
-    typeids::Array{Int},
-    neighborindexes::Array{Int},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
     dimension::Int,
     bininfo::BinInfo,
-    timeinfo::Array{TimeInfo},
+    timeinfo::AbstractArray{TimeInfo},
     boundarydata::Dict,
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
-    stateinfo::Array{StateInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     while timeinfo[1].current < timeinfo[1].final
@@ -105,7 +105,7 @@ Update current time and step number for current time step
 
   - nothing
 """
-function preparetimestep!(timeinfo::Array{TimeInfo})
+function preparetimestep!(timeinfo::AbstractArray{TimeInfo})
     timeinfo[1] = TimeInfo(
         timeinfo[1].step + 1,
         timeinfo[1].current + timeinfo[1].dt,
@@ -150,13 +150,13 @@ Integrate the time step, using the selected interaction model and performing any
 """
 function integratetimestep!(
     timeinfo::TimeInfo,
-    particleids::Array{Int},
-    typeids::Array{Int},
-    neighborindexes::Array{Int},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
     dimension::Int,
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
-    stateinfo::Array{StateInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     # Timestepper pre step routine

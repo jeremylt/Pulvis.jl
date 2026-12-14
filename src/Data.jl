@@ -43,7 +43,11 @@ Pulvis.addparticletype!("bar", 4, typeinfo)
 
 ```
 """
-function addparticletype!(name::String, numparticles::Int, typeinfo::Array{TypeInfo})
+function addparticletype!(
+    name::String,
+    numparticles::Int,
+    typeinfo::AbstractArray{TypeInfo},
+)
     if findfirst(t -> t.name == name, typeinfo) != nothing
         error("Types must have unique names")
     end
@@ -98,7 +102,7 @@ function addparticlestate!(
     name::String,
     dimension::Int,
     type::Type,
-    stateinfo::Array{StateInfo},
+    stateinfo::AbstractArray{StateInfo},
 )
     if findfirst(s -> s.name == name, stateinfo) != nothing
         error("States must have unique names")
@@ -169,9 +173,9 @@ Pulvis.addparticlestatedata!("foo", typeinfo, ["baz", "quux"], stateinfo, stated
 """
 function addparticlestatedata!(
     typename::String,
-    typeinfo::Array{TypeInfo},
-    statenames::Array{String},
-    stateinfo::Array{StateInfo},
+    typeinfo::AbstractArray{TypeInfo},
+    statenames::AbstractArray{String},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
     initialize::Bool = true,
 )
@@ -352,8 +356,8 @@ Pulvis.squareparticlestatedata!(typeinfo, stateinfo, statedata)
 ```
 """
 function squareparticlestatedata!(
-    typeinfo::Array{TypeInfo},
-    stateinfo::Array{StateInfo},
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     typelength = length(typeinfo)
@@ -471,8 +475,8 @@ function addparticles!(
     typename::String,
     numparticles::Int,
     newdata::Dict,
-    typeinfo::Array{TypeInfo},
-    stateinfo::Array{StateInfo},
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     typelength = length(typeinfo)
@@ -610,9 +614,9 @@ Pulvis.removeparticles!("bar", [2, 3], typeinfo, stateinfo, statedata)
 """
 function removeparticles!(
     typename::String,
-    particleids::Array{Int},
-    typeinfo::Array{TypeInfo},
-    stateinfo::Array{StateInfo},
+    particleids::AbstractArray{Int},
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     if length(particleids) == 0
@@ -784,10 +788,10 @@ Pulvis.removeparticles!("foo", particlestoremove, typeinfo, stateinfo, statedata
 function copyparticles!(
     typenamesource::String,
     typenamedestination::String,
-    particleidstocopy::Array{Int},
-    particleidstoremove::Array{Int},
-    typeinfo::Array{TypeInfo},
-    stateinfo::Array{StateInfo},
+    particleidstocopy::AbstractArray{Int},
+    particleidstoremove::AbstractArray{Int},
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     if length(particleidstocopy) == 0

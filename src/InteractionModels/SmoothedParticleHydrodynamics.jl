@@ -39,12 +39,12 @@ function preevaluatetimestep_SPH!(
     bininfo::BinInfo,
     time::PulvisScalar,
     boundarydata::Dict,
-    typeinfo::Array{TypeInfo},
-    stateinfo::Array{StateInfo},
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
-    particleids::Array{Int},
-    typeids::Array{Int},
-    neighborindexes::Array{Int},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
 )
     # Get state data
     boundaryid = getparticlestatedata(statedata, "boundary id")
@@ -92,13 +92,13 @@ Evaluate time step; compute density, convert density to pressure, then various f
   - nothing
 """
 function evaluatetimestep_SPH!(
-    particleids::Array{Int},
-    typeids::Array{Int},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
     neighborindexes::Array{Int},
     dimension::Int,
-    typeinfo::Array{TypeInfo},
+    typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
-    stateinfo::Array{StateInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     # Get state data
@@ -181,8 +181,8 @@ Conclude time step; check boundary phase changes, evaluate peridynamic damage, e
 """
 function postevaluatetimestep_SPH!(
     boundarydata::Dict,
-    typeinfo::Array{TypeInfo},
-    stateinfo::Array{StateInfo},
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     # Boundaries

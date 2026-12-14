@@ -45,9 +45,9 @@ Pulvis.sumweightedmassself!(particleid, radius[1], m[1], ρ[1])
 """
 function sumweightedmassself!(
     particleid::Int,
-    radius::Array{PulvisScalar},
-    m::Array{PulvisScalar},
-    ρ::Array{PulvisScalar},
+    radius::AbstractArray{PulvisScalar},
+    m::AbstractArray{PulvisScalar},
+    ρ::AbstractArray{PulvisScalar},
 )
     ρ[particleid] = w0(radius[particleid]) * m[particleid]
     return nothing
@@ -126,9 +126,9 @@ neighborindex = neighborindexes[4]
 """
 function sumweightedmassneighbors!(
     particleindex::Int,
-    particleids::Array{Int},
-    typeids::Array{Int},
-    neighborindexes::Array{Int},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
     r::StateData,
     radius::StateData,
     m::StateData,

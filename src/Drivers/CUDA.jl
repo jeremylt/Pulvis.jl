@@ -24,9 +24,9 @@ Compute the density of a single particle on a single GPU thread
   - nothing
 """
 function computedensity_particle!(
-    particleids::Array,
-    typeids::Array,
-    neighborindexes::Array,
+    particleids::AbstractArray,
+    typeids::AbstractArray,
+    neighborindexes::AbstractArray,
     r::StateData,
     radius::StateData,
     m::StateData,
@@ -67,10 +67,10 @@ Compute the density of all particles on the GPU
   - nothing
 """
 function computedensity_cuda!(
-    typeinfo::Array{TypeInfo},
-    particleids::Array{Int},
-    typeids::Array{Int},
-    neighborindexes::Array{Int},
+    typeinfo::AbstractArray{TypeInfo},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
     r::StateData,
     radius::StateData,
     m::StateData,
@@ -122,13 +122,13 @@ Compute the pressure for single particle on a single GPU thread
   - nothing
 """
 function computepressure_particle!(
-    particleids::Array{Int},
-    typeids::Array{Int},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
     ρ::StateData,
-    ρ_0::Array{PulvisScalar},
-    c::Array{PulvisScalar},
-    refdensityfactor::Array{PulvisScalar},
-    exponent::Array{Int},
+    ρ_0::AbstractArray{PulvisScalar},
+    c::AbstractArray{PulvisScalar},
+    refdensityfactor::AbstractArray{PulvisScalar},
+    exponent::AbstractArray{Int},
     p::StateData,
 )
     i = threadIdx().x
@@ -182,14 +182,14 @@ Compute the pressure for all particles on the GPU
   - nothing
 """
 function computepressure_cuda!(
-    typeinfo::Array{TypeInfo},
-    particleids::Array{Int},
-    typeids::Array{Int},
+    typeinfo::AbstractArray{TypeInfo},
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
     ρ::StateData,
-    ρ_0::Array{PulvisScalar},
-    c::Array{PulvisScalar},
-    refdensityfactor::Array{PulvisScalar},
-    exponent::Array{Int},
+    ρ_0::AbstractArray{PulvisScalar},
+    c::AbstractArray{PulvisScalar},
+    refdensityfactor::AbstractArray{PulvisScalar},
+    exponent::AbstractArray{Int},
     p::StateData,
 )
     numfluidparticles = 0

@@ -42,9 +42,9 @@ timeinfo[1] = TimeInfo(
 )
 
 # more data structs
-particleids::Array{Int} = []
-typeids::Array{Int} = []
-neighborindexes::Array{Int} = []
+particleids::PulvisVector{Int} = []
+typeids::PulvisVector{Int} = []
+neighborindexes::PulvisVector{Int} = []
 
 # time loop
 pulvistimeloop!(

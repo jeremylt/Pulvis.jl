@@ -94,7 +94,7 @@ Evaluate time step; compute density, convert density to pressure, then various f
 function evaluatetimestep_SPH!(
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
-    neighborindexes::Array{Int},
+    neighborindexes::AbstractArray{Int},
     dimension::Int,
     typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,

@@ -413,7 +413,6 @@ function buildpairlist!(
     particlestobins!(bininfo, typeinfo, r, bins, binids)
 
     # Compute neighbors
-    empty!(neighborindexes)
     resize!(neighborindexes, numparticles + 1)
     neighborbinids::Array{Int} = []
     resize!(neighborbinids, 3^3 + 1)

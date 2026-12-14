@@ -567,8 +567,8 @@ function generateinitialparticles!(
         if !(normalnorm > 0.0)
             error("boundary outward normal must be non-zero vector")
         end
-        push!(normals, normal ./ normalnorm)
-        push!(planepoints, Array{PulvisScalar}(boundarydict["PLANE_POINT"]))
+        push!(normals, adapt(PulvisVector{PulvisScalar}, normal ./ normalnorm))
+        push!(planepoints, adapt(PulvisVector{PulvisScalar}, boundarydict["PLANE_POINT"]))
     end
     for i ∈ 1:dirichletcount
         boundarydict =
@@ -583,8 +583,8 @@ function generateinitialparticles!(
         if !(normalnorm > 0.0)
             error("boundary outward normal must be non-zero vector")
         end
-        push!(normals, normal ./ normalnorm)
-        push!(planepoints, Array{PulvisScalar}(boundarydict["PLANE_POINT"]))
+        push!(normals, adapt(PulvisVector{PulvisScalar}, normal ./ normalnorm))
+        push!(planepoints, adapt(PulvisVector{PulvisScalar}, boundarydict["PLANE_POINT"]))
     end
     boundarydata["number of Neumann boundaries"] = neumanncount
     boundarydata["functions"] = functions

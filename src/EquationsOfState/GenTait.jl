@@ -4,18 +4,19 @@
 
 """
 ```julia
-densitytopressure_GenTait(ρ, ρ0, c, refdensityfactor, exponent)
+densitytopressure(equationofstate, ρ, ρ0, c, refdensityfactor, exponent)
 ```
 
 Convert density to pressure
 
 # Arguments:
 
-  - `ρ::PulvisScalar`:                particle density
-  - `ρ0::PulvisScalar`:               initial density
-  - `c::PulvisScalar`:                speed of sound
-  - `refdensityfactor::PulvisScalar`: reference density factor
-  - `exponent::Int`:                  exponent
+  - `equationofstate::EquationOfState.Type`: equation of state type
+  - `ρ::PulvisScalar`:                       particle density
+  - `ρ0::PulvisScalar`:                      initial density
+  - `c::PulvisScalar`:                       speed of sound
+  - `refdensityfactor::PulvisScalar`:        reference density factor
+  - `exponent::Int`:                         exponent
 
 # Returns:
 
@@ -24,8 +25,8 @@ Convert density to pressure
 # Example:
 
 ```jldoctest
-# set equation of state
-Pulvis.setequationofstate(EquationOfState.GenTait)
+# equation of state
+equationofstate = EquationOfState.GenTait
 
 # setup
 c = 3.5
@@ -35,9 +36,11 @@ refdensityfactor = 0.9
 
 # verify
 exponent = 7
-@assert Pulvis.densitytopressure(ρ, ρ0, c, refdensityfactor, exponent) ≈ 0.5640046918e2
+@assert Pulvis.densitytopressure(equationofstate, ρ, ρ0, c, refdensityfactor, exponent) ≈
+        0.5640046918e2
 exponent = 1
-@assert Pulvis.densitytopressure(ρ, ρ0, c, refdensityfactor, exponent) ≈ 0.47775e1
+@assert Pulvis.densitytopressure(equationofstate, ρ, ρ0, c, refdensityfactor, exponent) ≈
+        0.47775e1
 
 # output
 
@@ -60,18 +63,19 @@ end
 
 """
 ```julia
-pressuretodensity_GenTait(p, ρ0, c, refdensityfactor, exponent)
+pressuretodensity(equationofstate, p, ρ0, c, refdensityfactor, exponent)
 ```
 
 Convert pressure to density
 
 # Arguments:
 
-  - `p::PulvisScalar`:                particle pressure
-  - `ρ0::PulvisScalar`:               initial density
-  - `c::PulvisScalar`:                speed of sound
-  - `refdensityfactor::PulvisScalar`: reference density factor
-  - `exponent::Int`:                  exponent
+  - `equationofstate::EquationOfState.Type`: equation of state type
+  - `p::PulvisScalar`:                       particle pressure
+  - `ρ0::PulvisScalar`:                      initial density
+  - `c::PulvisScalar`:                       speed of sound
+  - `refdensityfactor::PulvisScalar`:        reference density factor
+  - `exponent::Int`:                         exponent
 
 # Returns:
 
@@ -80,8 +84,8 @@ Convert pressure to density
 # Example:
 
 ```jldoctest
-# set equation of state
-Pulvis.setequationofstate(EquationOfState.GenTait)
+# equation of state
+equationofstate = EquationOfState.GenTait
 
 # setup
 c = 3.5
@@ -91,9 +95,11 @@ p = 1.8
 
 # verify
 exponent = 7
-@assert Pulvis.pressuretodensity(p, ρ0, c, refdensityfactor, exponent) ≈ 0.477832244
+@assert Pulvis.pressuretodensity(equationofstate, p, ρ0, c, refdensityfactor, exponent) ≈
+        0.477832244
 exponent = 1
-@assert Pulvis.pressuretodensity(p, ρ0, c, refdensityfactor, exponent) ≈ 0.506938775
+@assert Pulvis.pressuretodensity(equationofstate, p, ρ0, c, refdensityfactor, exponent) ≈
+        0.506938775
 
 # output
 
@@ -116,19 +122,20 @@ end
 
 """
 ```julia
-densitytoenergy_GenTait(ρ, m, ρ0, c, refdensityfactor, exponent)
+densitytoenergy(equationofstate, ρ, m, ρ0, c, refdensityfactor, exponent)
 ```
 
 Convert density to energy
 
 # Arguments:
 
-  - `ρ::PulvisScalar`:                particle density
-  - `m::PulvisScalar`:                particle mass
-  - `ρ0::PulvisScalar`:               initial density
-  - `c::PulvisScalar`:                speed of sound
-  - `refdensityfactor::PulvisScalar`: reference density factor
-  - `exponent::Int`:                  exponent
+  - `equationofstate::EquationOfState.Type`: equation of state type
+  - `ρ::PulvisScalar`:                       particle density
+  - `m::PulvisScalar`:                       particle mass
+  - `ρ0::PulvisScalar`:                      initial density
+  - `c::PulvisScalar`:                       speed of sound
+  - `refdensityfactor::PulvisScalar`:        reference density factor
+  - `exponent::Int`:                         exponent
 
 # Returns:
 
@@ -138,7 +145,7 @@ Convert density to energy
 
 ```jldoctest
 # set equation of state
-Pulvis.setequationofstate(EquationOfState.GenTait)
+equationofstate = EquationOfState.GenTait
 
 # setup
 c = 3.5
@@ -149,9 +156,11 @@ m = 1.3
 
 # verify
 exponent = 7
-@assert Pulvis.densitytoenergy(ρ, m, ρ0, c, refdensityfactor, exponent) ≈ 0.1999413554e2
+@assert Pulvis.densitytoenergy(equationofstate, ρ, m, ρ0, c, refdensityfactor, exponent) ≈
+        0.1999413554e2
 exponent = 1
-@assert Pulvis.densitytoenergy(ρ, m, ρ0, c, refdensityfactor, exponent) ≈ -0.5553068732e1
+@assert Pulvis.densitytoenergy(equationofstate, ρ, m, ρ0, c, refdensityfactor, exponent) ≈
+        -0.5553068732e1
 
 # output
 

@@ -4,18 +4,19 @@
 
 """
 ```julia
-specificcoefficient_Adami(ρ_i, ρ_j, m_i, m_j, dWdr_ij)
+specificcoefficient(momentumformulation, ρ_i, ρ_j, m_i, m_j, dWdr_ij)
 ```
 
 Compute the specific coefficient
 
 # Arguments:
 
-  - `ρ_i::PulvisScalar`:     density of first particle
-  - `ρ_j::PulvisScalar`:     density of second particle
-  - `m_i::PulvisScalar`:     mass of first particle
-  - `m_j::PulvisScalar`:     mass of second particle
-  - `dWdr_ij::PulvisScalar`: first derivative of the kernel
+  - `momentumformulation::MomentumFormulation.Type`: momentum formulation type
+  - `ρ_i::PulvisScalar`:                             density of first particle
+  - `ρ_j::PulvisScalar`:                             density of second particle
+  - `m_i::PulvisScalar`:                             mass of first particle
+  - `m_j::PulvisScalar`:                             mass of second particle
+  - `dWdr_ij::PulvisScalar`:                         first derivative of the kernel
 
 # Returns:
 
@@ -24,8 +25,8 @@ Compute the specific coefficient
 # Example:
 
 ```jldoctest
-# set the momentum formulation
-Pulvis.setmomentumformulation(MomentumFormulation.Adami)
+# momentum formulation
+momentumformulation = MomentumFormulation.Adami
 
 # setup
 ρ_i = 1.02
@@ -35,7 +36,7 @@ m_j = 0.23
 dWdr_ij = 0.3
 
 # compute specific coefficient
-speccoeff = Pulvis.specificcoefficient(ρ_i, ρ_j, m_i, m_j, dWdr_ij)
+speccoeff = Pulvis.specificcoefficient(momentumformulation, ρ_i, ρ_j, m_i, m_j, dWdr_ij)
 
 # verify
 @assert speccoeff ≈ ((m_i / ρ_i)^2 + (m_j / ρ_j)^2) * dWdr_ij / m_i
@@ -56,20 +57,21 @@ end
 
 """
 ```julia
-pressuregradient_Adami!(ρ_i, ρ_j, p_i, p_j, speccoeff, e_ij, a)
+pressuregradient!(momentumformulation, ρ_i, ρ_j, p_i, p_j, speccoeff, e_ij, a)
 ```
 
 Compute the pressure gradient
 
 # Arguments:
 
-  - `ρ_i::PulvisScalar`:         density of first particle
-  - `ρ_j::PulvisScalar`:         density of second particle
-  - `p_i::PulvisScalar`:         pressure of first particle
-  - `p_j::PulvisScalar`:         pressure of second particle
-  - `speccoeff::PulvisScalar}`:  specific coefficient
-  - `e_ij::Array{PulvisScalar}`: normalized vector between particles
-  - `a::Array{PulvisScalar}`:    output acceleration array to sum in the pressure gradient
+  - `momentumformulation::MomentumFormulation.Type`: momentum formulation type
+  - `ρ_i::PulvisScalar`:                             density of first particle
+  - `ρ_j::PulvisScalar`:                             density of second particle
+  - `p_i::PulvisScalar`:                             pressure of first particle
+  - `p_j::PulvisScalar`:                             pressure of second particle
+  - `speccoeff::PulvisScalar`:                       specific coefficient
+  - `e_ij::Array{PulvisScalar}`:                     normalized vector between particles
+  - `a::Array{PulvisScalar}`:                        output acceleration array to sum in the pressure gradient
 
 # Returns:
 
@@ -78,8 +80,8 @@ Compute the pressure gradient
 # Example:
 
 ```jldoctest
-# set the momentum formulation
-Pulvis.setmomentumformulation(MomentumFormulation.Adami)
+# momentum formulation
+momentumformulation = MomentumFormulation.Adami
 
 # setup
 ρ_i = 1.02
@@ -91,7 +93,7 @@ e_ij = [1.0 / √21.0, 2.0 / √21.0, 4.0 / √21.0]
 a = [1.0, 2.0, 3.0]
 
 # compute pressure gradient
-Pulvis.pressuregradient!(ρ_i, ρ_j, p_i, p_j, speccoeff, e_ij, a)
+Pulvis.pressuregradient!(momentumformulation, ρ_i, ρ_j, p_i, p_j, speccoeff, e_ij, a)
 
 # verify
 @assert a ≈ [1.0, 2.0, 3.0] - (ρ_i * p_j + ρ_j * p_i) / (ρ_i + ρ_j) * speccoeff * e_ij
@@ -115,7 +117,8 @@ end
 
 """
 ```julia
-shearforces_Adami!(
+shearforces!(
+    momentumformulation,
     ρ_i,
     ρ_j,
     v_i,
@@ -136,19 +139,20 @@ Compute the shear forces
 
 # Arguments:
 
-  - `ρ_i::PulvisScalar`:         density of first particle
-  - `ρ_j::PulvisScalar`:         density of second particle
-  - `v_i::Array{PulvisScalar}`:  velocity of first particle
-  - `v_j::Array{PulvisScalar}`:  velocity of second particle
-  - `kernelfac::Int`:            kernel factor
-  - `μ_i::PulvisScalar`:         dynamic viscosity of first particle
-  - `μ_j::PulvisScalar`:         dynamic viscosity of second particle
-  - `μ_bulk_i::PulvisScalar`:    bulk viscosity of first particle
-  - `μ_bulk_j::PulvisScalar`:    bulk viscosity of second particle
-  - `absdist::PulvisScalar`:     absolute distance between particles
-  - `speccoeff::PulvisScalar`:   specific coefficient
-  - `e_ij::Array{PulvisScalar}`: normalized vector between particles
-  - `a::Array{PulvisScalar}`:    output acceleration array to sum in the shear forces
+  - `momentumformulation::MomentumFormulation.Type`:  momentum formulation type
+  - `ρ_i::PulvisScalar`:                              density of first particle
+  - `ρ_j::PulvisScalar`:                              density of second particle
+  - `v_i::Array{PulvisScalar}`:                       velocity of first particle
+  - `v_j::Array{PulvisScalar}`:                       velocity of second particle
+  - `kernelfac::Int`:                                 kernel factor
+  - `μ_i::PulvisScalar`:                              dynamic viscosity of first particle
+  - `μ_j::PulvisScalar`:                              dynamic viscosity of second particle
+  - `μ_bulk_i::PulvisScalar`:                         bulk viscosity of first particle
+  - `μ_bulk_j::PulvisScalar`:                         bulk viscosity of second particle
+  - `absdist::PulvisScalar`:                          absolute distance between particles
+  - `speccoeff::PulvisScalar`:                        specific coefficient
+  - `e_ij::Array{PulvisScalar}`:                      normalized vector between particles
+  - `a::Array{PulvisScalar}`:                         output acceleration array to sum in the shear forces
 
 # Returns:
 
@@ -157,8 +161,8 @@ Compute the shear forces
 # Example:
 
 ```jldoctest
-# set the momentum formulation
-Pulvis.setmomentumformulation(MomentumFormulation.Adami)
+# momentum formulation
+momentumformulation = MomentumFormulation.Adami
 
 # setup
 ρ_i = 1.02
@@ -177,6 +181,7 @@ a = [1.0, 2.0, 3.0]
 
 # compute shear forces
 Pulvis.shearforces!(
+    momentumformulation,
     ρ_i,
     ρ_j,
     v_i,
@@ -220,25 +225,36 @@ function shearforces_Adami!(
         return
     end
 
-    a .+= speccoeff * (2.0 * μ_i * μ_j / (μ_i + μ_j)) / absdist * (v_i - v_j)
+    a .+=
+        speccoeff * (2.0 * μ_i * μ_j / (μ_i + μ_j)) / absdist *
+        SVector(v_i[1] - v_j[1], v_i[2] - v_j[2], v_i[3] - v_j[3])
     return nothing
 end
 
 """
 ```julia
-standardbackgroundpressure_Adami!(ρ_i, ρ_j, p_background, speccoeff, e_ij, a_modified)
+standardbackgroundpressure!(
+    momentumformulation,
+    ρ_i,
+    ρ_j,
+    p_background,
+    speccoeff,
+    e_ij,
+    a_modified,
+)
 ```
 
 Compute the background pressure forces
 
 # Arguments:
 
-  - `ρ_i::PulvisScalar`:               density of first particle
-  - `ρ_j::PulvisScalar`:               density of second particle
-  - `p_background::PulvisScalar`:      background pressure
-  - `speccoeff::PulvisScalar`:         specific coefficient
-  - `e_ij::Array{PulvisScalar}`:       normalized vector between particles
-  - `a_modified::Array{PulvisScalar}`: output modified acceleration array to sum in the background pressure forces
+  - `momentumformulation::MomentumFormulation.Type`: momentum formulation type
+  - `ρ_i::PulvisScalar`:                             density of first particle
+  - `ρ_j::PulvisScalar`:                             density of second particle
+  - `p_background::PulvisScalar`:                    background pressure
+  - `speccoeff::PulvisScalar`:                       specific coefficient
+  - `e_ij::Array{PulvisScalar}`:                     normalized vector between particles
+  - `a_modified::Array{PulvisScalar}`:               output modified acceleration array to sum in the background pressure forces
 
 # Returns:
 
@@ -247,8 +263,8 @@ Compute the background pressure forces
 # Example:
 
 ```jldoctest
-# set the momentum formulation
-Pulvis.setmomentumformulation(MomentumFormulation.Adami)
+# momentum formulation
+momentumformulation = MomentumFormulation.Adami
 
 # setup
 ρ_i = 1.02
@@ -259,7 +275,15 @@ p_background = 10.0
 a_modified = [1.0, 2.0, 3.0]
 
 # compute standard background pressure forces
-Pulvis.standardbackgroundpressure!(ρ_i, ρ_j, p_background, speccoeff, e_ij, a_modified)
+Pulvis.standardbackgroundpressure!(
+    momentumformulation,
+    ρ_i,
+    ρ_j,
+    p_background,
+    speccoeff,
+    e_ij,
+    a_modified,
+)
 
 # verify
 @assert a_modified ≈ [1.0, 2.0, 3.0] - speccoeff * p_background * e_ij
@@ -282,7 +306,8 @@ end
 
 """
 ```julia
-generalizedbackgroundpressure_Adami!(
+generalizedbackgroundpressure!(
+    momentumformulation,
     ρ_i,
     ρ_j,
     m_i,
@@ -298,14 +323,15 @@ Compute the generalized background pressure forces
 
 # Arguments:
 
-  - `ρ_i::PulvisScalar`:               density of first particle
-  - `ρ_j::PulvisScalar`:               density of second particle
-  - `m_i::PulvisScalar`:               mass of first particle
-  - `m_j::PulvisScalar`:               mass of second particle
-  - `p_background_mod::PulvisScalar`:  modified background pressure
-  - `dWdr_ij_mod::PulvisScalar`:       modified derivative of kernel factor
-  - `e_ij::Array{PulvisScalar}`:       normalized vector between particles
-  - `a_modified::Array{PulvisScalar}`: output modified acceleration array to sum in the background pressure forces
+  - `momentumformulation::MomentumFormulation.Type`: momentum formulation type
+  - `ρ_i::PulvisScalar`:                             density of first particle
+  - `ρ_j::PulvisScalar`:                             density of second particle
+  - `m_i::PulvisScalar`:                             mass of first particle
+  - `m_j::PulvisScalar`:                             mass of second particle
+  - `p_background_mod::PulvisScalar`:                modified background pressure
+  - `dWdr_ij_mod::PulvisScalar`:                     modified derivative of kernel factor
+  - `e_ij::Array{PulvisScalar}`:                     normalized vector between particles
+  - `a_modified::Array{PulvisScalar}`:               output modified acceleration array to sum in the background pressure forces
 
 # Returns:
 
@@ -314,8 +340,8 @@ Compute the generalized background pressure forces
 # Example:
 
 ```jldoctest
-# set the momentum formulation
-Pulvis.setmomentumformulation(MomentumFormulation.Adami)
+# momentum formulation
+momentumformulation = MomentumFormulation.Adami
 
 # setup
 ρ_i = 1.02
@@ -329,6 +355,7 @@ a_modified = [1.0, 2.0, 3.0]
 
 # compute generalized background pressure forces
 Pulvis.generalizedbackgroundpressure!(
+    momentumformulation,
     ρ_i,
     ρ_j,
     m_i,
@@ -362,7 +389,8 @@ end
 
 """
 ```julia
-modifiedvelocitycontribution_Adami!(
+modifiedvelocitycontribution!(
+    momentumformulation,
     ρ_i,
     ρ_j,
     v_i,
@@ -379,15 +407,16 @@ Compute the modified velocity force contribution
 
 # Arguments:
 
-  - `ρ_i::PulvisScalar`:                 density of first particle
-  - `ρ_j::PulvisScalar`:                 density of second particle
-  - `v_i::PulvisScalar`:                 velocity of first particle
-  - `v_j::PulvisScalar`:                 velocity of second particle
-  - `speccoeff::PulvisScalar`:           specific coefficient
-  - `e_ij::Array{PulvisScalar}`:         normalized vector between particles
-  - `a_modified::Array{PulvisScalar}`:   output modified acceleration array to sum in the background pressure forces
-  - `v_modified_i::Array{PulvisScalar}`: modified velocity of first particle, optional
-  - `v_modified_j::Array{PulvisScalar}`: modified velocity of second particle, optional
+  - `momentumformulation::MomentumFormulation.Type`: momentum formulation type
+  - `ρ_i::PulvisScalar`:                             density of first particle
+  - `ρ_j::PulvisScalar`:                             density of second particle
+  - `v_i::PulvisScalar`:                             velocity of first particle
+  - `v_j::PulvisScalar`:                             velocity of second particle
+  - `speccoeff::PulvisScalar`:                       specific coefficient
+  - `e_ij::Array{PulvisScalar}`:                     normalized vector between particles
+  - `a_modified::Array{PulvisScalar}`:               output modified acceleration array to sum in the background pressure forces
+  - `v_modified_i::Array{PulvisScalar}`:             modified velocity of first particle, optional
+  - `v_modified_j::Array{PulvisScalar}`:             modified velocity of second particle, optional
 
 # Returns:
 
@@ -396,8 +425,8 @@ Compute the modified velocity force contribution
 # Example:
 
 ```jldoctest
-# set the momentum formulation
-Pulvis.setmomentumformulation(MomentumFormulation.Adami)
+# momentum formulation
+momentumformulation = MomentumFormulation.Adami
 
 # setup
 ρ_i = 1.02
@@ -412,6 +441,7 @@ a_modified = [1.0, 2.0, 3.0]
 
 # compute modified velocity force contribution
 Pulvis.modifiedvelocitycontribution!(
+    momentumformulation,
     ρ_i,
     ρ_j,
     v_i,
@@ -438,7 +468,16 @@ A_ij_e_ij = 0.5 * A_i * e_ij + 0.5 * A_j * e_ij
 
 # try with no v_modified_*
 a_modified = [1.0, 2.0, 3.0]
-Pulvis.modifiedvelocitycontribution!(ρ_i, ρ_j, v_i, v_j, speccoeff, e_ij, a_modified)
+Pulvis.modifiedvelocitycontribution!(
+    momentumformulation,
+    ρ_i,
+    ρ_j,
+    v_i,
+    v_j,
+    speccoeff,
+    e_ij,
+    a_modified,
+)
 
 # verify
 @assert a_modified ≈ [1.0, 2.0, 3.0]
@@ -461,10 +500,26 @@ function modifiedvelocitycontribution_Adami!(
     A_ij_e_ij = [0.0, 0.0, 0.0]
 
     if v_modified_i != nothing
-        A_ij_e_ij .+= 0.5 * ρ_i * ((v_modified_i - v_i) ⋅ e_ij) * v_i
+        A_ij_e_ij .+=
+            0.5 *
+            ρ_i *
+            (
+                (v_modified_i[1] - v_i[1]) * e_ij[1] +
+                (v_modified_i[2] - v_i[2]) * e_ij[2] +
+                (v_modified_i[3] - v_i[3]) * e_ij[3]
+            ) *
+            v_i
     end
     if v_modified_j != nothing
-        A_ij_e_ij .+= 0.5 * ρ_j * ((v_modified_j - v_j) ⋅ e_ij) * v_j
+        A_ij_e_ij .+=
+            0.5 *
+            ρ_j *
+            (
+                (v_modified_j[1] - v_j[1]) * e_ij[1] +
+                (v_modified_j[2] - v_j[2]) * e_ij[2] +
+                (v_modified_j[3] - v_j[3]) * e_ij[3]
+            ) *
+            v_j
     end
 
     a_modified .+= speccoeff * A_ij_e_ij

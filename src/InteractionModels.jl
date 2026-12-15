@@ -5,58 +5,79 @@
 # source files
 include("InteractionModels/SmoothedParticleHydrodynamics.jl")
 
-"""
-```julia
-setinteractionmodel(interactiontype)
-```
-
-Set the interaction model
-
-# Arguments:
-
-  - `interactiontype::InteractionModel.Type`: interaction model to use
-
-# Returns:
-
-  - nothing
-
-# Example:
-
-```jldoctest
-# set interaction model
-Pulvis.setinteractionmodel(InteractionModel.SPH)
-
-# verify
-@assert Pulvis.evaluatetimestep! == Pulvis.evaluatetimestep_SPH!;
-
-# output
-
-```
-"""
-function setinteractionmodel(interactionmodel::InteractionModel.Type)
+# dispatch based upon interaction model
+@inline function preevaluatetimestep!(
+    interactionmodel::InteractionModel.Type,
+    bininfo::BinInfo,
+    time::PulvisScalar,
+    boundarydata::Dict,
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
+    statedata::Dict,
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
+)
     if interactionmodel == InteractionModel.SPH
-        global preevaluatetimestep! = preevaluatetimestep_SPH!
-        global evaluatetimestep! = evaluatetimestep_SPH!
-        global postevaluatetimestep! = postevaluatetimestep_SPH!
-    elseif interactionmodel == InteractionModel.DEM
+        return preevaluatetimestep_SPH!(
+            bininfo,
+            time,
+            boundarydata,
+            typeinfo,
+            stateinfo,
+            statedata,
+            particleids,
+            typeids,
+            neighborindexes,
+        )
+    else
         error("Discrete element method not yet implemented")
     end
-    (;
-        kernelshape,
-        dimension,
-        equationofstate,
-        momentumformulation,
-        timeintegrator,
-        usedevice,
-    ) = settings
-    global settings = PulvisSettings(
-        kernelshape,
-        dimension,
-        equationofstate,
-        momentumformulation,
-        interactionmodel,
-        timeintegrator,
-        usedevice,
-    )
-    return nothing
+end
+
+@inline function evaluatetimestep!(
+    interactionmodel::InteractionModel.Type,
+    shape::Kernel.Shape,
+    dimension::Int,
+    equationofstate::EquationOfState.Type,
+    momentumformulation::MomentumFormulation.Type,
+    particleids::AbstractArray{Int},
+    typeids::AbstractArray{Int},
+    neighborindexes::AbstractArray{Int},
+    typeinfo::AbstractArray{TypeInfo},
+    materialdata::Dict,
+    stateinfo::AbstractArray{StateInfo},
+    statedata::Dict,
+)
+    if interactionmodel == InteractionModel.SPH
+        return evaluatetimestep_SPH!(
+            shape,
+            dimension,
+            equationofstate,
+            momentumformulation,
+            particleids,
+            typeids,
+            neighborindexes,
+            typeinfo,
+            materialdata,
+            stateinfo,
+            statedata,
+        )
+    else
+        error("Discrete element method not yet implemented")
+    end
+end
+
+@inline function postevaluatetimestep!(
+    interactionmodel::InteractionModel.Type,
+    boundarydata::Dict,
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
+    statedata::Dict,
+)
+    if interactionmodel == InteractionModel.SPH
+        return postevaluatetimestep_SPH!(boundarydata, typeinfo, stateinfo, statedata)
+    else
+        error("Discrete element method not yet implemented")
+    end
 end

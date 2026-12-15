@@ -5,6 +5,9 @@
 """
 ```julia
 momentumequationneighbors!(
+    shape,
+    dimension,
+    momentumformulation,
     particleindex,
     particleids,
     typeids,
@@ -12,7 +15,6 @@ momentumequationneighbors!(
     ρ_0,
     μ_dynamic,
     μ_bulk,
-    dimension,
     r,
     radius,
     m,
@@ -30,24 +32,26 @@ Sum the momentum contributions to the particle from neighbor particles
 
 # Arguments:
 
-  - `particleindex::Int`:             global index number of current particle
-  - `particleids::Array{Int}`:        input array of particle ids by type
-  - `neighborindexes::Array{Int}`:    input array of neighbor particle global indexes
-  - `typeids::Array{Int}`:            input array of particle type ids
-  - `ρ_0::Array{PulvisScalar}`:       input array of initial densities for each particle type
-  - `μ_dynamic::Array{PulvisScalar}`: input array of dynamic viscosity for each particle type
-  - `μ_bulk::Array{PulvisScalar}`:    input array of bulk viscosity for each particle type
-  - `dimension::Int`:                 spatial dimension of problem
-  - `r::StateData`:                   input arrays of particle positions by particle type and id
-  - `radius::StateData`:              input arrays of particle radi by particle type and id
-  - `m::StateData`:                   input arrays of particle masses by particle type and id
-  - `ρ::StateData`:                   input arrays of particle densities by particle type and id
-  - `p::StateData`:                   input arrays of particle pressures by particle type and id
-  - `p_boundary::StateData`:          input arrays of particle boundary pressures by particle type and id
-  - `v::StateData`:                   input arrays of particle velocities by particle type and id
-  - `a::StateData`:                   output arrays of particle acceleration by particle type and id
-  - `v_modified::StateData`:          output arrays of modified particle velocities by particle type and id
-  - `a_modified::StateData`:          output arrays of modified particle acceleration by particle type and id
+  - `shape::Kernel.Shape`:                           kernel shape
+  - `dimension::Int`:                                spatial dimension of the problem
+  - `momentumformulation::MomentumFormulation.Type`: momentum formulation object
+  - `particleindex::Int`:                            global index number of current particle
+  - `particleids::Array{Int}`:                       input array of particle ids by type
+  - `neighborindexes::Array{Int}`:                   input array of neighbor particle global indexes
+  - `typeids::Array{Int}`:                           input array of particle type ids
+  - `ρ_0::Array{PulvisScalar}`:                      input array of initial densities for each particle type
+  - `μ_dynamic::Array{PulvisScalar}`:                input array of dynamic viscosity for each particle type
+  - `μ_bulk::Array{PulvisScalar}`:                   input array of bulk viscosity for each particle type
+  - `r::StateData`:                                  input arrays of particle positions by particle type and id
+  - `radius::StateData`:                             input arrays of particle radi by particle type and id
+  - `m::StateData`:                                  input arrays of particle masses by particle type and id
+  - `ρ::StateData`:                                  input arrays of particle densities by particle type and id
+  - `p::StateData`:                                  input arrays of particle pressures by particle type and id
+  - `p_boundary::StateData`:                         input arrays of particle boundary pressures by particle type and id
+  - `v::StateData`:                                  input arrays of particle velocities by particle type and id
+  - `a::StateData`:                                  output arrays of particle acceleration by particle type and id
+  - `v_modified::StateData`:                         output arrays of modified particle velocities by particle type and id
+  - `a_modified::StateData`:                         output arrays of modified particle acceleration by particle type and id
 
 # Returns:
 
@@ -64,7 +68,6 @@ neighborindexes = [3, 5, 2, 3]
 ρ_0 = [1.0, 3.0]
 μ_dynamic = [1.1, 1.2]
 μ_bulk = [2.1, 2.2]
-dimension = 2
 r = StateData{2}([[1.0, 1.0, 0.0, 1.1, 1.2, 0.0], [1.3, 1.4, 0.0]])
 radius = StateData{2}([[1.0, 1.1], [1.2]])
 m = StateData{2}([[42.0, 13.0], [14.0]])
@@ -76,14 +79,18 @@ a = StateData{2}([[1.0, 2.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 v_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 a_modified = StateData{2}([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
 
-# set shape function
-Pulvis.setkernel(Kernel.CubicSpline, dimension)
+# kernel parameters
+dimension = 2
+shape = Kernel.CubicSpline
 
-# set the momentum formulation
-Pulvis.Pulvis.setmomentumformulation(MomentumFormulation.Monagahn)
+# momentum formulation
+momentumformulation = MomentumFormulation.Monagahn
 
 # compute density
 Pulvis.momentumequationneighbors!(
+    shape,
+    dimension,
+    momentumformulation,
     particleindex,
     particleids,
     typeids,
@@ -91,7 +98,6 @@ Pulvis.momentumequationneighbors!(
     ρ_0,
     μ_dynamic,
     μ_bulk,
-    dimension,
     r,
     radius,
     m,
@@ -119,6 +125,9 @@ neighborindex = neighborindexes[4]
 ```
 """
 function momentumequationneighbors!(
+    shape::Kernel.Shape,
+    dimension::Int,
+    momentumformulation::MomentumFormulation.Type,
     particleindex::Int,
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
@@ -126,7 +135,6 @@ function momentumequationneighbors!(
     ρ_0::AbstractArray{PulvisScalar},
     μ_dynamic::AbstractArray{PulvisScalar},
     μ_bulk::AbstractArray{PulvisScalar},
-    dimension::Int,
     r::StateData,
     radius::StateData,
     m::StateData,
@@ -146,19 +154,22 @@ function momentumequationneighbors!(
         neighborid = particleids[neighborindex]
         neighbortypeid = typeids[neighborindex]
 
-        r_ij =
-            view(r[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3)) -
-            view(r[typeid], ((particleid-1)*3+1):(particleid*3))
-        absdistance = norm(r_ij)
+        r_ij = SVector(
+            r[neighbortypeid][(neighborid-1)*3+1] - r[typeid][(particleid-1)*3+1],
+            r[neighbortypeid][(neighborid-1)*3+2] - r[typeid][(particleid-1)*3+2],
+            r[neighbortypeid][(neighborid-1)*3+3] - r[typeid][(particleid-1)*3+3],
+        )
+        absdistance = √(r_ij[1]^2 + r_ij[2]^2 + r_ij[3]^2)
 
         # Specific coefficient
         # TODO - for boundary particle need to compute density here or earlier
-        dWdr_ij = dwdrij(absdistance, radius[typeid][particleid])
+        dWdr_ij = dwdrij(shape, dimension, absdistance, radius[typeid][particleid])
         ρ_neighbor =
             length(ρ[neighbortypeid]) > 0 ? ρ[neighbortypeid][neighborid] :
             ρ_0[neighbortypeid]
 
         speccoeff = specificcoefficient(
+            momentumformulation,
             ρ[typeid][particleid],
             ρ_neighbor,
             m[typeid][particleid],
@@ -173,6 +184,7 @@ function momentumequationneighbors!(
             p_boundary[neighbortypeid][neighborid]
 
         pressuregradient!(
+            momentumformulation,
             ρ[typeid][particleid],
             ρ_neighbor,
             p[typeid][particleid],
@@ -185,6 +197,7 @@ function momentumequationneighbors!(
         # Shear forces
         # TODO - for BCs only with NoSlipBoundaryParticle
         shearforces!(
+            momentumformulation,
             ρ[typeid][particleid],
             ρ_neighbor,
             view(v[typeid], ((particleid-1)*3+1):(particleid*3)),

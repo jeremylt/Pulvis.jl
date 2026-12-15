@@ -4,18 +4,19 @@
 
 """
 ```julia
-densitytopressure_IdealGas(ρ, ρ0, c, refdensityfactor, exponent)
+densitytopressure(, equationofstate, ρ, ρ0, c, refdensityfactor, exponent)
 ```
 
 Convert density to pressure
 
 # Arguments:
 
-  - `ρ::PulvisScalar`:                particle density
-  - `ρ0::PulvisScalar`:               initial density
-  - `c::PulvisScalar`:                speed of sound
-  - `refdensityfactor::PulvisScalar`: reference density factor
-  - `exponent::Int`:                  exponent
+  - `equationofstate::EquationOfState.Type`: equation of state type
+  - `ρ::PulvisScalar`:                       particle density
+  - `ρ0::PulvisScalar`:                      initial density
+  - `c::PulvisScalar`:                       speed of sound
+  - `refdensityfactor::PulvisScalar`:        reference density factor
+  - `exponent::Int`:                         exponent
 
 # Returns:
 
@@ -24,15 +25,15 @@ Convert density to pressure
 # Example:
 
 ```jldoctest
-# set equation of state
-Pulvis.setequationofstate(EquationOfState.IdealGas)
+# equation of state
+equationofstate = EquationOfState.IdealGas
 
 # setup
 c = 3.5
 ρ = 0.75
 
 # verify
-@assert Pulvis.densitytopressure(ρ, 0.0, c, 0.0, 0) ≈ 9.1875
+@assert Pulvis.densitytopressure(equationofstate, ρ, 0.0, c, 0.0, 0) ≈ 9.1875
 
 # output
 
@@ -50,18 +51,19 @@ end
 
 """
 ```julia
-pressuretodensity_IdealGas(p, ρ0, c, refdensityfactor, exponent)
+pressuretodensity(equationofstate, p, ρ0, c, refdensityfactor, exponent)
 ```
 
 Convert pressure to density
 
 # Arguments:
 
-  - `p::PulvisScalar`:                particle pressure
-  - `ρ0::PulvisScalar`:               initial density
-  - `c::PulvisScalar`:                speed of sound
-  - `refdensityfactor::PulvisScalar`: reference density factor
-  - `exponent::Int`:                  exponent
+  - `equationofstate::EquationOfState.Type`: equation of state type
+  - `p::PulvisScalar`:                       particle pressure
+  - `ρ0::PulvisScalar`:                      initial density
+  - `c::PulvisScalar`:                       speed of sound
+  - `refdensityfactor::PulvisScalar`:        reference density factor
+  - `exponent::Int`:                         exponent
 
 # Returns:
 
@@ -70,8 +72,8 @@ Convert pressure to density
 # Example:
 
 ```jldoctest
-# set equation of state
-Pulvis.setequationofstate(EquationOfState.IdealGas)
+# equation of state
+equationofstate = EquationOfState.IdealGas
 
 # setup
 c = 3.5
@@ -79,7 +81,7 @@ p = 1.8
 ρ0 = 0.4
 
 # verify
-@assert Pulvis.pressuretodensity(p, ρ0, c, 0.0, 0) ≈ 0.146938775
+@assert Pulvis.pressuretodensity(equationofstate, p, ρ0, c, 0.0, 0) ≈ 0.146938775
 
 # output
 
@@ -97,19 +99,20 @@ end
 
 """
 ```julia
-densitytoenergy_IdealGas(ρ, m, ρ0, c, refdensityfactor, exponent)
+densitytoenergy(equationofstate, ρ, m, ρ0, c, refdensityfactor, exponent)
 ```
 
 Convert density to energy
 
 # Arguments:
 
-  - `ρ::PulvisScalar`:                particle density
-  - `m::PulvisScalar`:                particle mass
-  - `ρ0::PulvisScalar`:               initial density
-  - `c::PulvisScalar`:                speed of sound
-  - `refdensityfactor::PulvisScalar`: reference density factor
-  - `exponent::Int`:                  exponent
+  - `equationofstate::EquationOfState.Type`: equation of state type
+  - `ρ::PulvisScalar`:                       particle density
+  - `m::PulvisScalar`:                       particle mass
+  - `ρ0::PulvisScalar`:                      initial density
+  - `c::PulvisScalar`:                       speed of sound
+  - `refdensityfactor::PulvisScalar`:        reference density factor
+  - `exponent::Int`:                         exponent
 
 # Returns:
 
@@ -119,7 +122,7 @@ Convert density to energy
 
 ```jldoctest
 # set equation of state
-Pulvis.setequationofstate(EquationOfState.IdealGas)
+equationofstate = EquationOfState.IdealGas
 
 # setup
 c = 3.5
@@ -128,7 +131,7 @@ m = 1.3
 ρ0 = 0.4
 
 # verify
-@assert Pulvis.densitytoenergy(ρ, m, ρ0, c, 0.0, 0) ≈ -0.2752956873e2
+@assert Pulvis.densitytoenergy(equationofstate, ρ, m, ρ0, c, 0.0, 0) ≈ -0.2752956873e2
 
 # output
 

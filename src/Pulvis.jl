@@ -30,24 +30,22 @@ include("Binning.jl")
 include("Data.jl")
 include("Kernels.jl")
 include("OpenBoundary.jl")
-include("Setup.jl")
 
 # Physics
 include("EquationsOfState.jl")
-include("Density.jl")
 include("MomentumFormulations.jl")
-include("Momentum.jl")
 include("InteractionModels.jl")
-
-# Drivers
-include("Drivers.jl")
+include("Density.jl")
+include("Momentum.jl")
 
 # Time stepping
 include("TimeIntegrators.jl")
-include("TimeStep.jl")
 
-# Settings
+# Drivers
+include("Drivers.jl")
 include("Settings.jl")
+include("TimeStep.jl")
+include("Setup.jl")
 
 # ------------------------------------------------------------------------------
 # User available types and methods

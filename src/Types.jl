@@ -2,11 +2,15 @@
 # Pulvis types
 # ------------------------------------------------------------------------------
 
+# Basic types
+
 PulvisScalar = Float64
 StateData = SVector
 PulvisHostVector{T} = Vector{T}
 PulvisCuVector{T} = CuVector{T,CUDA.UnifiedMemory}
 PulvisVector = PulvisCuVector
+
+# Simulation data structs
 
 struct BinInfo
     lower::AbstractArray{PulvisScalar}
@@ -31,14 +35,4 @@ struct StateInfo
     name::String
     dimension::Int
     type::Type
-end
-
-struct PulvisSettings
-    kernelshape::Kernel.Shape
-    dimension::Int
-    equationofstate::EquationOfState.Type
-    momentumformulation::MomentumFormulation.Type
-    interactionmodel::InteractionModel.Type
-    timeintegrator::TimeIntegrator.Type
-    usedevice::Bool
 end

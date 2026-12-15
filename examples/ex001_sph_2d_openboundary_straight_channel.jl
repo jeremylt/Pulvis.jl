@@ -14,7 +14,7 @@ statedata = Dict()
 materialdata = Dict()
 
 # setup Pulvis
-pulvissetup!(
+pulvissettings = pulvissetup!(
     joinpath(
         dirname(dirname(pathof(Pulvis))),
         "examples",
@@ -48,10 +48,10 @@ neighborindexes::PulvisVector{Int} = []
 
 # time loop
 pulvistimeloop!(
+    pulvissettings,
     particleids,
     typeids,
     neighborindexes,
-    2,
     bininfo[1],
     timeinfo,
     boundarydata,

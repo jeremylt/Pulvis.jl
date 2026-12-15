@@ -5,6 +5,7 @@
 """
 ```julia
 preevaluatetimestep!(
+    interactionmodel,
     bininfo,
     time,
     boundarydata,
@@ -21,15 +22,16 @@ Prepare for timestep; apply the open boundary conditions, update local particle 
 
 # Arguments:
 
-  - `bininfo::BinInfo`:            info about background bin layout
-  - `time::PulvisScalar`:          current solver time
-  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
-  - `typeinfo::Array{TypeInfo}`:   input array of particle type information
-  - `stateinfo::Array{StateInfo}`: input array of particle state information
-  - `statedata::Dict`:             input/output dictionary of particle state data arrays
-  - `particleids::Array{Int}`:     input/output array of local particle ids by type
-  - `typeids::Array{Int}`:         input/output array of particle type ids
-  - `neighborindexes::Array{Int}`: input/output array of neighbor particle global indexes
+  - `interactionmodel::InteractionModel.Type`: interaction model type
+  - `bininfo::BinInfo`:                        info about background bin layout
+  - `time::PulvisScalar`:                      current solver time
+  - `boundarydata::Dict`:                      input/output dictionary of open boundary parameters and functions
+  - `typeinfo::Array{TypeInfo}`:               input array of particle type information
+  - `stateinfo::Array{StateInfo}`:             input array of particle state information
+  - `statedata::Dict`:                         input/output dictionary of particle state data arrays
+  - `particleids::Array{Int}`:                 input/output array of local particle ids by type
+  - `typeids::Array{Int}`:                     input/output array of particle type ids
+  - `neighborindexes::Array{Int}`:             input/output array of neighbor particle global indexes
 
 # Returns:
 
@@ -64,11 +66,16 @@ end
 """
 ```julia
 evaluatetimestep!(
+    interactionmodel,
+    shape,
+    dimension,
+    equationofstate,
+    momentumformulation,
     particleids,
     typeids,
     neighborindexes,
-    dimension,
     typeinfo,
+    materialdata,
     stateinfo,
     statedata,
 )
@@ -78,24 +85,31 @@ Evaluate time step; compute density, convert density to pressure, then various f
 
 # Arguments:
 
-  - `particleids::Array{Int}`:     input array of local particle ids by type
-  - `typeids::Array{Int}`:         input array of particle type ids
-  - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
-  - `dimension::Int`:              spatial dimension of problem
-  - `typeinfo::Array{TypeInfo}`:   input array of particle type information
-  - `materialdata::Dict`:          input/output dictionary of material parameter arrays
-  - `stateinfo::Array{StateInfo}`: input array of particle state information
-  - `statedata::Dict`:             input/output dictionary of particle state data arrays
+  - `interactionmodel::InteractionModel.Type`:       interaction model type
+  - `shape::Kernel.Shape`:                           kernel shape
+  - `dimension::Int`:                                spatial dimension of the problem
+  - `equationofstate::EquationOfState.Type`:         equation of state
+  - `momentumformulation::MomentumFormulation.Type`: momentum formulation
+  - `particleids::Array{Int}`:                       input array of local particle ids by type
+  - `typeids::Array{Int}`:                           input array of particle type ids
+  - `neighborindexes::Array{Int}`:                   input array of neighbor particle global indexes
+  - `typeinfo::Array{TypeInfo}`:                     input array of particle type information
+  - `materialdata::Dict`:                            input/output dictionary of material parameter arrays
+  - `stateinfo::Array{StateInfo}`:                   input array of particle state information
+  - `statedata::Dict`:                               input/output dictionary of particle state data arrays
 
 # Returns:
 
   - nothing
 """
 function evaluatetimestep_SPH!(
+    shape::Kernel.Shape,
+    dimension::Int,
+    equationofstate::EquationOfState.Type,
+    momentumformulation::MomentumFormulation.Type,
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
     neighborindexes::AbstractArray{Int},
-    dimension::Int,
     typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
     stateinfo::AbstractArray{StateInfo},
@@ -122,10 +136,22 @@ function evaluatetimestep_SPH!(
     μ_bulk = materialdata["bulk viscosity"]
 
     # Compute density field
-    computedensity!(typeinfo, particleids, typeids, neighborindexes, r, radius, m, ρ)
+    computedensity!(
+        shape,
+        dimension,
+        typeinfo,
+        particleids,
+        typeids,
+        neighborindexes,
+        r,
+        radius,
+        m,
+        ρ,
+    )
 
     # Convert from density to pressure
     computepressure!(
+        equationofstate,
         typeinfo,
         particleids,
         typeids,
@@ -139,6 +165,9 @@ function evaluatetimestep_SPH!(
 
     # Compute various forces, acceleration, etc from density and pressure
     computeforces!(
+        shape,
+        dimension,
+        momentumformulation,
         typeinfo,
         particleids,
         typeids,
@@ -146,7 +175,6 @@ function evaluatetimestep_SPH!(
         ρ_0,
         μ_dynamic,
         μ_bulk,
-        dimension,
         r,
         radius,
         m,
@@ -163,17 +191,18 @@ end
 
 """
 ```julia
-postevaluatetimestep!(boundarydata, typeinfo, stateinfo, statedata)
+postevaluatetimestep!(interactionmodel, boundarydata, typeinfo, stateinfo, statedata)
 ```
 
 Conclude time step; check boundary phase changes, evaluate peridynamic damage, etc
 
 # Arguments:
 
-  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
-  - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
-  - `stateinfo::Array{StateInfo}`: input array of particle state information
-  - `statedata::Dict`:             input/output dictionary of particle state data arrays
+  - `interactionmodel::InteractionModel.Type`: interaction model type
+  - `boundarydata::Dict`:                      input/output dictionary of open boundary parameters and functions
+  - `typeinfo::Array{TypeInfo}`:               input/output array of particle type information
+  - `stateinfo::Array{StateInfo}`:             input array of particle state information
+  - `statedata::Dict`:                         input/output dictionary of particle state data arrays
 
 # Returns:
 

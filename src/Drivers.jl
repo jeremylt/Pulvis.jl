@@ -19,7 +19,7 @@ Set use of device computation
 
 # Returns:
 
-  - nothing
+  - boolean flag
 
 # Example:
 
@@ -53,22 +53,5 @@ function setdevicecomputation(usedevice::Bool)
         global computeforces! = computeforces_cpu!
         global PulvisVector = PulvisHostVector
     end
-    (;
-        kernelshape,
-        dimension,
-        equationofstate,
-        momentumformulation,
-        interactionmodel,
-        timeintegrator,
-    ) = settings
-    global settings = PulvisSettings(
-        kernelshape,
-        dimension,
-        equationofstate,
-        momentumformulation,
-        interactionmodel,
-        timeintegrator,
-        usedevice,
-    )
-    return nothing
+    return usedevice
 end

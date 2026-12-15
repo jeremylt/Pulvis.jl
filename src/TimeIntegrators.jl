@@ -3,69 +3,62 @@
 # ------------------------------------------------------------------------------
 
 # source files
-include("TImeIntegrators/SemiImplicitEuler.jl")
-include("TImeIntegrators/VelocityVerlet.jl")
+include("TimeIntegrators/SemiImplicitEuler.jl")
+include("TimeIntegrators/VelocityVerlet.jl")
 
-"""
-```julia
-settimeintegrator(integratortype)
-```
-
-Set the time integrator
-
-# Arguments:
-
-  - `integratortype::TimeIntegrator.Type`: time integrator to use
-
-# Returns:
-
-  - nothing
-
-# Example:
-
-```jldoctest
-# set time integrator
-Pulvis.settimeintegrator(TimeIntegrator.SemiImplicitEuler)
-
-# verify
-@assert Pulvis.preinteractionroutine! == Pulvis.preinteractionroutine_semiimpliciteuler!;
-
-# set time integrator
-Pulvis.settimeintegrator(TimeIntegrator.VelocityVerlet)
-
-# verify
-@assert Pulvis.preinteractionroutine! == Pulvis.preinteractionroutine_velocityverlet!;
-
-# output
-
-```
-"""
-function settimeintegrator(timeintegrator::TimeIntegrator.Type)
+# dispatch based upon time integrator
+@inline function setuptimeintegrator!(timeintegrator::TimeIntegrator.Type, statedata::Dict)
     if timeintegrator == TimeIntegrator.SemiImplicitEuler
-        global setuptimeintegrator! = setuptimeintegrator_semiimpliciteuler!
-        global preinteractionroutine! = preinteractionroutine_semiimpliciteuler!
-        global postinteractionroutine! = postinteractionroutine_semiimpliciteuler!
-    elseif timeintegrator == TimeIntegrator.VelocityVerlet
-        global setuptimeintegrator! = setuptimeintegrator_velocityverlet!
-        global preinteractionroutine! = preinteractionroutine_velocityverlet!
-        global postinteractionroutine! = postinteractionroutine_velocityverlet!
+        return setuptimeintegrator_semiimpliciteuler!(statedata)
+    else
+        return setuptimeintegrator_velocityverlet!(statedata)
     end
-    (;
-        kernelshape,
-        dimension,
-        equationofstate,
-        momentumformulation,
-        interactionmodel,
-        usedevice,
-    ) = settings
-    global settings = PulvisSettings(
-        kernelshape,
-        dimension,
-        equationofstate,
-        momentumformulation,
-        interactionmodel,
-        timeintegrator,
-        usedevice,
-    )
-    return nothing
+end
+
+function preinteractionroutine!(
+    timeintegrator::TimeIntegrator.Type,
+    timeinfo::TimeInfo,
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
+    statedata::Dict,
+)
+    if timeintegrator == TimeIntegrator.SemiImplicitEuler
+        return preinteractionroutine_semiimpliciteuler!(
+            timeinfo,
+            typeinfo,
+            stateinfo,
+            statedata,
+        )
+    else
+        return preinteractionroutine_velocityverlet!(
+            timeinfo,
+            typeinfo,
+            stateinfo,
+            statedata,
+        )
+    end
+end
+
+@inline function postinteractionroutine!(
+    timeintegrator::TimeIntegrator.Type,
+    timeinfo::TimeInfo,
+    typeinfo::AbstractArray{TypeInfo},
+    stateinfo::AbstractArray{StateInfo},
+    statedata::Dict,
+)
+    if timeintegrator == TimeIntegrator.SemiImplicitEuler
+        return postinteractionroutine_semiimpliciteuler!(
+            timeinfo,
+            typeinfo,
+            stateinfo,
+            statedata,
+        )
+    else
+        return postinteractionroutine_velocityverlet!(
+            timeinfo,
+            typeinfo,
+            stateinfo,
+            statedata,
+        )
+    end
 end

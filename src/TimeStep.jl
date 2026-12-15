@@ -5,10 +5,10 @@
 """
 ```julia
 pulvistimeloop!(
+    settings,
     particleids,
     typeids,
     neighborindexes,
-    dimension,
     bininfo,
     typeinfo,
     materialdata,
@@ -21,10 +21,10 @@ Evaluate time step; compute density, convert density to pressure, then various f
 
 # Arguments:
 
+  - `settings::PulvisSettings`:    Pulvis object
   - `particleids::Array{Int}`:     input/output array of local particle ids by type
   - `typeids::Array{Int}`:         input/output array of particle type ids
   - `neighborindexes::Array{Int}`: input/output array of neighbor particle global indexes
-  - `dimension::Int`:              spatial dimension of problem
   - `bininfo::BinInfo`:            info about background bin layout
   - `timeinfo::Array{TimeInfo}`:   input/output array with time object
   - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
@@ -38,10 +38,10 @@ Evaluate time step; compute density, convert density to pressure, then various f
   - nothing
 """
 function timeloop!(
+    settings::PulvisSettings,
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
     neighborindexes::AbstractArray{Int},
-    dimension::Int,
     bininfo::BinInfo,
     timeinfo::AbstractArray{TimeInfo},
     boundarydata::Dict,
@@ -56,6 +56,7 @@ function timeloop!(
 
         # Pre time step routines
         preevaluatetimestep!(
+            settings.interactionmodel,
             bininfo,
             timeinfo[1].current,
             boundarydata,
@@ -69,11 +70,11 @@ function timeloop!(
 
         # Evaluate the physics - the heavy call
         integratetimestep!(
+            settings,
             timeinfo[1],
             particleids,
             typeids,
             neighborindexes,
-            dimension,
             typeinfo,
             materialdata,
             stateinfo,
@@ -81,7 +82,13 @@ function timeloop!(
         )
 
         # Post time step routines
-        postevaluatetimestep!(boundarydata, typeinfo, stateinfo, statedata)
+        postevaluatetimestep!(
+            settings.interactionmodel,
+            boundarydata,
+            typeinfo,
+            stateinfo,
+            statedata,
+        )
 
         # Write output and restart
         # writeoutput!(typeinfo, stateinfo, statedata) # TODO
@@ -118,11 +125,11 @@ end
 """
 ```julia
 integratetimestep!(
+    settings,
     timeinfo,
     particleids,
     typeids,
     neighborindexes,
-    dimension,
     typeinfo,
     materialdata,
     stateinfo,
@@ -134,11 +141,11 @@ Integrate the time step, using the selected interaction model and performing any
 
 # Arguments:
 
+  - `settings::PulvisSettings`:    Pulvis object
   - `timeinfo::Array{TimeInfo}`:   input/output array with time object
   - `particleids::Array{Int}`:     input array of local particle ids by type
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
-  - `dimension::Int`:              spatial dimension of problem
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information
   - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
@@ -149,27 +156,37 @@ Integrate the time step, using the selected interaction model and performing any
   - nothing
 """
 function integratetimestep!(
+    settings::PulvisSettings,
     timeinfo::TimeInfo,
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
     neighborindexes::AbstractArray{Int},
-    dimension::Int,
     typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     # Timestepper pre step routine
-    preinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
+    preinteractionroutine!(
+        settings.timeintegrator,
+        timeinfo,
+        typeinfo,
+        stateinfo,
+        statedata,
+    )
 
     # Note - updateconnectivitiy method from 4C omitted here because this code is MPI local or run without MPI
 
     # Interaction model
     evaluatetimestep!(
+        settings.interactionmodel,
+        settings.kernelshape,
+        settings.dimension,
+        settings.equationofstate,
+        settings.momentumformulation,
         particleids,
         typeids,
         neighborindexes,
-        dimension,
         typeinfo,
         materialdata,
         stateinfo,
@@ -177,6 +194,12 @@ function integratetimestep!(
     )
 
     # Timestepper post step routine
-    postinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
+    postinteractionroutine!(
+        settings.timeintegrator,
+        timeinfo,
+        typeinfo,
+        stateinfo,
+        statedata,
+    )
     return nothing
 end

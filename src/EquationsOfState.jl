@@ -6,66 +6,49 @@
 include("EquationsOfState/GenTait.jl")
 include("EquationsOfState/IdealGas.jl")
 
-"""
-```julia
-Pulvis.setequationofstate(equationstype)
-```
-
-Set the equations of state
-
-# Arguments:
-
-  - `equationstype::EquationOfState.Type`: type of equations of state to use
-
-# Returns:
-
-  - nothing
-
-# Example:
-
-```jldoctest
-# set equations of state
-Pulvis.setequationofstate(EquationOfState.GenTait)
-
-# verify
-@assert Pulvis.densitytopressure == Pulvis.densitytopressure_GenTait
-
-# set equations of state
-Pulvis.setequationofstate(Pulvis.EquationOfState.IdealGas)
-
-# verify
-@assert Pulvis.densitytopressure == Pulvis.densitytopressure_IdealGas
-
-# output
-
-```
-"""
-function setequationofstate(equationofstate::EquationOfState.Type)
+# dispatch based upon equation of state
+@inline function densitytopressure(
+    equationofstate::EquationOfState.Type,
+    ρ::PulvisScalar,
+    ρ0::PulvisScalar,
+    c::PulvisScalar,
+    refdensityfactor::PulvisScalar,
+    exponent::Int,
+)
     if equationofstate == EquationOfState.GenTait
-        global densitytopressure = densitytopressure_GenTait
-        global pressuretodensity = pressuretodensity_GenTait
-        global densitytoenergy = densitytoenergy_GenTait
-    elseif equationofstate == EquationOfState.IdealGas
-        global densitytopressure = densitytopressure_IdealGas
-        global pressuretodensity = pressuretodensity_IdealGas
-        global densitytoenergy = densitytoenergy_IdealGas
+        return densitytopressure_GenTait(ρ, ρ0, c, refdensityfactor, exponent)
+    else
+        return densitytopressure_IdealGas(ρ, ρ0, c, refdensityfactor, exponent)
     end
-    (;
-        kernelshape,
-        dimension,
-        momentumformulation,
-        interactionmodel,
-        timeintegrator,
-        usedevice,
-    ) = settings
-    global settings = PulvisSettings(
-        kernelshape,
-        dimension,
-        equationofstate,
-        momentumformulation,
-        interactionmodel,
-        timeintegrator,
-        usedevice,
-    )
-    return nothing
+end
+
+@inline function pressuretodensity(
+    equationofstate::EquationOfState.Type,
+    p::PulvisScalar,
+    ρ0::PulvisScalar,
+    c::PulvisScalar,
+    refdensityfactor::PulvisScalar,
+    exponent::Int,
+)
+    if equationofstate == EquationOfState.GenTait
+        return pressuretodensity_GenTait(p, ρ0, c, refdensityfactor, exponent)
+    else
+        return pressuretodensity_IdealGas(p, ρ0, c, refdensityfactor, exponent)
+    end
+end
+
+@inline function densitytoenergy(
+    equationofstate::EquationOfState.Type,
+    ρ::PulvisScalar,
+    m::PulvisScalar,
+    ρ0::PulvisScalar,
+    c::PulvisScalar,
+    refdensityfactor::PulvisScalar,
+    exponent::Int,
+)
+    if equationofstate == EquationOfState.GenTait
+        return densitytoenergy_GenTait(ρ, m, ρ0, c, refdensityfactor, exponent)
+    else
+        return densitytoenergy_IdealGas(ρ, m, ρ0, c, refdensityfactor, exponent)
+    end
 end

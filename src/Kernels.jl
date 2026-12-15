@@ -3,73 +3,160 @@
 # ------------------------------------------------------------------------------
 
 # source files
-include("Kernels/Common.jl")
 include("Kernels/CubicSpline.jl")
 include("Kernels/QuinticSpline.jl")
 
-"""
-```julia
-setkernel(shape, dimension)
-```
-
-Set the kernel shape function
-
-# Arguments:
-
-  - `shape::Kernel.Shape`: shape function to use
-  - `dimension::Int`:      spatial dimension of problem
-
-# Returns:
-
-  - nothing
-
-# Example:
-
-```jldoctest
-# set shape function
-Pulvis.setkernel(Kernel.CubicSpline, 1)
-
-# verify
-@assert Pulvis.w == Pulvis.w_CubicSpline
-
-# set shape function
-Pulvis.setkernel(Kernel.QuinticSpline, 2)
-
-# verify
-@assert Pulvis.w0 == Pulvis.w0_QuinticSpline
-
-# output
-
-```
-"""
-function setkernel(kernelshape::Kernel.Shape, dimension::Int)
-    if kernelshape == Kernel.CubicSpline
-        global smoothinglength = smoothinglength_CubicSpline
-        global normalizationconstant =
-            eval(Symbol("normalizationconstant_CubicSpline_$(dimension)D"))
-        global w0 = w0_CubicSpline
-        global w = w_CubicSpline
-        global dwdrij = dwdrij_CubicSpline
-        global d2wdrij2 = d2wdrij2_CubicSpline
-    elseif kernelshape == Kernel.QuinticSpline
-        global smoothinglength = smoothinglength_QuinticSpline
-        global normalizationconstant =
-            eval(Symbol("normalizationconstant_QuinticSpline_$(dimension)D"))
-        global w0 = w0_QuinticSpline
-        global w = w_QuinticSpline
-        global dwdrij = dwdrij_QuinticSpline
-        global d2wdrij2 = d2wdrij2_QuinticSpline
+# dispatch based upon kernel shape and dimension
+@inline function smoothinglength(shape::Kernel.Shape, dimension::Int, support::PulvisScalar)
+    if shape == Kernel.CubicSpline
+        return smoothinglength_CubicSpline(support)
+    else
+        return smoothinglength_QuinticSpline(support)
     end
-    (; equationofstate, momentumformulation, interactionmodel, timeintegrator, usedevice) =
-        settings
-    global settings = PulvisSettings(
-        kernelshape,
-        dimension,
-        equationofstate,
-        momentumformulation,
-        interactionmodel,
-        timeintegrator,
-        usedevice,
-    )
-    return nothing
+end
+
+@inline function normalizationconstant(
+    shape::Kernel.Shape,
+    dimension::Int,
+    h_inv::PulvisScalar,
+)
+    if shape == Kernel.CubicSpline
+        if dimension == 1
+            return normalizationconstant_CubicSpline_1D(h_inv)
+        elseif dimension == 2
+            return normalizationconstant_CubicSpline_2D(h_inv)
+        else
+            return normalizationconstant_CubicSpline_3D(h_inv)
+        end
+    else
+        if dimension == 1
+            return normalizationconstant_QuinticSpline_1D(h_inv)
+        elseif dimension == 2
+            return normalizationconstant_QuinticSpline_2D(h_inv)
+        else
+            return normalizationconstant_QuinticSpline_3D(h_inv)
+        end
+    end
+end
+
+@inline function w0(shape::Kernel.Shape, dimension::Int, support::PulvisScalar)
+    if shape == Kernel.CubicSpline
+        if dimension == 1
+            return w0_CubicSpline_1D(support)
+        elseif dimension == 2
+            return w0_CubicSpline_2D(support)
+        else
+            return w0_CubicSpline_3D(support)
+        end
+    else
+        if dimension == 1
+            return w0_QuinticSpline_1D(support)
+        elseif dimension == 2
+            return w0_QuinticSpline_2D(support)
+        else
+            return w0_QuinticSpline_3D(support)
+        end
+    end
+end
+
+@inline function w(
+    shape::Kernel.Shape,
+    dimension::Int,
+    r_ij::PulvisScalar,
+    support::PulvisScalar,
+)
+    if shape == Kernel.CubicSpline
+        if dimension == 1
+            return w_CubicSpline_1D(r_ij, support)
+        elseif dimension == 2
+            return w_CubicSpline_2D(r_ij, support)
+        else
+            return w_CubicSpline_3D(r_ij, support)
+        end
+    else
+        if dimension == 1
+            return w_QuinticSpline_1D(r_ij, support)
+        elseif dimension == 2
+            return w_QuinticSpline_2D(r_ij, support)
+        else
+            return w_QuinticSpline_3D(r_ij, support)
+        end
+    end
+end
+
+@inline function dwdrij(
+    shape::Kernel.Shape,
+    dimension::Int,
+    r_ij::PulvisScalar,
+    support::PulvisScalar,
+)
+    if shape == Kernel.CubicSpline
+        if dimension == 1
+            return dwdrij_CubicSpline_1D(r_ij, support)
+        elseif dimension == 2
+            return dwdrij_CubicSpline_2D(r_ij, support)
+        else
+            return dwdrij_CubicSpline_3D(r_ij, support)
+        end
+    else
+        if dimension == 1
+            return dwdrij_QuinticSpline_1D(r_ij, support)
+        elseif dimension == 2
+            return dwdrij_QuinticSpline_2D(r_ij, support)
+        else
+            return dwdrij_QuinticSpline_3D(r_ij, support)
+        end
+    end
+end
+
+@inline function d2wdrij2(
+    shape::Kernel.Shape,
+    dimension::Int,
+    r_ij::PulvisScalar,
+    support::PulvisScalar,
+)
+    if shape == Kernel.CubicSpline
+        if dimension == 1
+            return d2wdrij2_CubicSpline_1D(r_ij, support)
+        elseif dimension == 2
+            return d2wdrij2_CubicSpline_2D(r_ij, support)
+        else
+            return d2wdrij2_CubicSpline_3D(r_ij, support)
+        end
+    else
+        if dimension == 1
+            return d2wdrij2_QuinticSpline_1D(r_ij, support)
+        elseif dimension == 2
+            return d2wdrij2_QuinticSpline_2D(r_ij, support)
+        else
+            return d2wdrij2_QuinticSpline_3D(r_ij, support)
+        end
+    end
+end
+
+@inline function gradwij!(
+    shape::Kernel.Shape,
+    dimension::Int,
+    r_ij::PulvisScalar,
+    support::PulvisScalar,
+    e_ij::AbstractArray{PulvisScalar},
+    gradW_ij::AbstractArray{PulvisScalar},
+)
+    if shape == Kernel.CubicSpline
+        if dimension == 1
+            return gradwij_CubicSpline_1D!(r_ij, support, e_ij, gradW_ij)
+        elseif dimension == 2
+            return gradwij_CubicSpline_2D!(r_ij, support, e_ij, gradW_ij)
+        else
+            return gradwij_CubicSpline_3D!(r_ij, support, e_ij, gradW_ij)
+        end
+    else
+        if dimension == 1
+            return gradwij_QuinticSpline_1D!(r_ij, support, e_ij, gradW_ij)
+        elseif dimension == 2
+            return gradwij_QuinticSpline_2D!(r_ij, support, e_ij, gradW_ij)
+        else
+            return gradwij_QuinticSpline_3D!(r_ij, support, e_ij, gradW_ij)
+        end
+    end
 end

@@ -4,14 +4,15 @@
 
 """
 ```julia
-setuptimeintegrator!(statedata)
+setuptimeintegrator!(timeintegrator, statedata)
 ```
 
 Time stepper setup
 
 # Arguments:
 
-  - `statedata::Dict`: input/output dictionary of particle state data arrays
+  - `timeintegrator::TimeIntegrator.Type`: time integrator type
+  - `statedata::Dict`:                     input/output dictionary of particle state data arrays
 
 # Returns:
 
@@ -32,17 +33,18 @@ end
 
 """
 ```julia
-preinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
+preinteractionroutine!(timeintegrator, timeinfo, typeinfo, stateinfo, statedata)
 ```
 
 Time stepper pre particle interaction activities, including advancing the position
 
 # Arguments:
 
-  - `timeinfo::TimeInfo`:          time object
-  - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
-  - `stateinfo::Array{StateInfo}`: input array of particle state information
-  - `statedata::Dict`:             input/output dictionary of particle state data arrays
+  - `timeintegrator::TimeIntegrator.Type`: time integrator type
+  - `timeinfo::TimeInfo`:                  time object
+  - `typeinfo::Array{TypeInfo}`:           input/output array of particle type information
+  - `stateinfo::Array{StateInfo}`:         input array of particle state information
+  - `statedata::Dict`:                     input/output dictionary of particle state data arrays
 
 # Returns:
 
@@ -83,17 +85,18 @@ end
 
 """
 ```julia
-postinteractionroutine!(timeinfo, typeinfo, stateinfo, statedata)
+postinteractionroutine!(timeintegrator, timeinfo, typeinfo, stateinfo, statedata)
 ```
 
 Time stepper post particle interaction activities
 
 # Arguments:
 
-  - `timeinfo::TimeInfo`:          time object
-  - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
-  - `stateinfo::Array{StateInfo}`: input array of particle state information
-  - `statedata::Dict`:             input/output dictionary of particle state data arrays
+  - `timeintegrator::TimeIntegrator.Type`: time integrator type
+  - `timeinfo::TimeInfo`:                  time object
+  - `typeinfo::Array{TypeInfo}`:           input/output array of particle type information
+  - `stateinfo::Array{StateInfo}`:         input array of particle state information
+  - `statedata::Dict`:                     input/output dictionary of particle state data arrays
 
 # Returns:
 

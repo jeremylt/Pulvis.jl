@@ -115,6 +115,8 @@ pulvissetup!(
 
 # output
 
+Pulvis.PulvisSettings(Pulvis.Kernel.QuinticSpline, 2, Pulvis.EquationOfState.GenTait, Pulvis.MomentumFormulation.Adami, Pulvis.InteractionModel.SPH, Pulvis.TimeIntegrator.VelocityVerlet, true)
+
 ```
 """
 function setup!(
@@ -146,8 +148,8 @@ function setup!(
     end
 
     # Setup time integrator
-    setuptimeintegrator!(statedata)
-    return nothing
+    setuptimeintegrator!(settings.timeintegrator, statedata)
+    return settings
 end
 
 """
@@ -179,7 +181,7 @@ Read input file and generate initial particles
 
 # Returns:
 
-  - nothing
+  - `PulvisSettings` object
 
 # Example:
 
@@ -283,6 +285,58 @@ function generateinitialparticles!(
     # Read yaml
     data = YAML.load_file(filepath)
 
+    # Kernel parameters
+    kernelshape =
+        kernelshapefourctopulvis[get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", "CubicSpline")]
+    dimension = kerneldimensionfourctopulvis[get(
+        data["PARTICLE DYNAMIC/SPH"],
+        "KERNEL_SPACE_DIM",
+        "Kernel1D",
+    )]
+
+    # Equation of state
+    equationofstate = equationofstatefourctopulvis[get(
+        data["PARTICLE DYNAMIC/SPH"],
+        "EQUATIONOFSTATE",
+        "GenTait",
+    )]
+
+    # Momentum formulation
+    momentumformulation = momentumformulationfourctopulvis[get(
+        data["PARTICLE DYNAMIC/SPH"],
+        "MOMENTUMFORMULATION",
+        "AdamiMomentumFormulation",
+    )]
+
+    # Interaction model
+    interactionmodel =
+        interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
+
+    # Time integrator
+    timeintegrator = timeintegratorfourctopulvis[get(
+        data["PARTICLE DYNAMIC"],
+        "DYNAMICTYPE",
+        "VelocityVerlet",
+    )]
+
+    # Setup
+    setpulvissettings(
+        kernelshape,
+        dimension,
+        equationofstate,
+        momentumformulation,
+        interactionmodel,
+        timeintegrator,
+        true,
+    )
+
+    # Time info
+    currenttime = 0
+    dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
+    finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
+    empty!(timeinfo)
+    push!(timeinfo, TimeInfo(0, currenttime, dt, finaltime))
+
     # Bin info
     corners =
         [parse(Float64, p) for p ∈ split(data["BINNING STRATEGY"]["DOMAINBOUNDINGBOX"])]
@@ -292,52 +346,6 @@ function generateinitialparticles!(
     counts = Array{Int}(ceil.((upper - lower) / width))
     empty!(bininfo)
     push!(bininfo, BinInfo(lower, upper, width, counts))
-
-    # Kernel parameters
-    kernelshape =
-        kernelshapefourctopulvis[get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", "CubicSpline")]
-    dimension = kerneldimensionfourctopulvis[get(
-        data["PARTICLE DYNAMIC/SPH"],
-        "KERNEL_SPACE_DIM",
-        "Kernel1D",
-    )]
-    setkernel(kernelshape, dimension)
-
-    # Equation of state
-    equationofstate = equationofstatefourctopulvis[get(
-        data["PARTICLE DYNAMIC/SPH"],
-        "EQUATIONOFSTATE",
-        "GenTait",
-    )]
-    setequationofstate(equationofstate)
-
-    # Momentum formulation
-    momentumformulation = momentumformulationfourctopulvis[get(
-        data["PARTICLE DYNAMIC/SPH"],
-        "MOMENTUMFORMULATION",
-        "AdamiMomentumFormulation",
-    )]
-    setmomentumformulation(momentumformulation)
-
-    # Interaction model
-    interactionmodel =
-        interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
-    setinteractionmodel(interactionmodel)
-
-    # Time info
-    currenttime = 0
-    dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
-    finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
-    empty!(timeinfo)
-    push!(timeinfo, TimeInfo(0, currenttime, dt, finaltime))
-
-    # Time integrator
-    timeintegrator = timeintegratorfourctopulvis[get(
-        data["PARTICLE DYNAMIC"],
-        "DYNAMICTYPE",
-        "VelocityVerlet",
-    )]
-    settimeintegrator(timeintegrator)
 
     # Type Info
     # -- particle types
@@ -392,16 +400,16 @@ function generateinitialparticles!(
     #end
 
     # Material data
-    radius_0 = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
-    ρ_0 = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
-    refdensityfactor = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
-    exponent = fill!(Vector{Int}(undef, length(typeinfo)), 0)
-    p_background = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
-    k_bulk = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
-    c = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
-    μ_dynamic = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
-    μ_bulk = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
-    μ_artificial = fill!(Vector{PulvisScalar}(undef, length(typeinfo)), 0)
+    radius_0 = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
+    ρ_0 = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
+    refdensityfactor = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
+    exponent = fill!(PulvisVector{Int}(undef, length(typeinfo)), 0)
+    p_background = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
+    k_bulk = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
+    c = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
+    μ_dynamic = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
+    μ_bulk = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
+    μ_artificial = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
     nummaterials = length(data["MATERIALS"])
     for id ∈ 1:nummaterials
         key = findfirst(item -> length(item) > 1, data["MATERIALS"][id])
@@ -593,7 +601,7 @@ function generateinitialparticles!(
     boundarydata["initial particle spacing"] =
         get(data["PARTICLE DYNAMIC/SPH"], "INITIALPARTICLESPACING", 0.01)
     boundarydata["max interaction distance"] = maximum(radius_0)
-    return nothing
+    return settings
 end
 
 """
@@ -627,7 +635,7 @@ statedata = Dict()
 materialdata = Dict()
 
 # setup
-pulvissetup!(
+pulvissetings = pulvissetup!(
     joinpath(
         dirname(dirname(pathof(Pulvis))),
         "examples",

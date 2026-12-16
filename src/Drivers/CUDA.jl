@@ -5,6 +5,7 @@
 """
 ```julia
 computedensity_particle!(
+    numparticles,
     shape,
     dimension,
     particleids,
@@ -21,6 +22,7 @@ Compute the density of a single particle on a single GPU thread
 
 # Arguments:
 
+  - `numparticles::Int`:           number of fluid particles
   - `shape::Kernel.Shape`:         kernel shape
   - `dimension::Int`:              spatial dimension of the problem
   - `particleids::Array{Int}`:     input array of local particle ids by type
@@ -36,6 +38,7 @@ Compute the density of a single particle on a single GPU thread
   - nothing
 """
 function computedensity_particle!(
+    numparticles::Int,
     shape::Kernel.Shape,
     dimension::Int,
     particleids::AbstractArray,
@@ -48,7 +51,7 @@ function computedensity_particle!(
 )
     i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
-    if i <= length(particleids)
+    if i <= numparticles
         particleid = particleids[i]
         typeid = typeids[i]
 
@@ -130,7 +133,10 @@ function computedensity_cuda!(
     if typeinfo[2].name == "fluid, phase 2"
         numfluidparticles += typeinfo[2].numparticles
     end
-    @cuda threads = numfluidparticles computedensity_particle!(
+
+    # configure kernel
+    kernel = @cuda name="compute_density" launch=false computedensity_particle!(
+        numfluidparticles,
         shape,
         dimension,
         particleids,
@@ -140,6 +146,24 @@ function computedensity_cuda!(
         radius,
         m,
         ρ,
+    )
+    config = launch_configuration(kernel.fun)
+    threads = min(numfluidparticles, config.threads)
+    blocks = cld(numfluidparticles, threads)
+    # and launch
+    kernel(
+        numfluidparticles,
+        shape,
+        dimension,
+        particleids,
+        typeids,
+        neighborindexes,
+        r,
+        radius,
+        m,
+        ρ;
+        threads = threads,
+        blocks = blocks,
     )
     return nothing
 end
@@ -151,6 +175,7 @@ end
 """
 ```julia
 computepressure_particle!(
+    numparticles,
     equationofstate,
     particleids,
     typeids,
@@ -167,6 +192,7 @@ Compute the pressure for single particle on a single GPU thread
 
 # Arguments:
 
+  - `numparticles::Int`:                     number of fluid particles
   - `equationofstate::EquationOfState.Type`: equation of state
   - `particleids::Array`:                    input array of local particle ids by type
   - `typeids::Array`:                        input array of particle type ids
@@ -182,6 +208,7 @@ Compute the pressure for single particle on a single GPU thread
   - nothing
 """
 function computepressure_particle!(
+    numparticles::Int,
     equationofstate::EquationOfState.Type,
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
@@ -194,7 +221,7 @@ function computepressure_particle!(
 )
     i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
-    if i <= length(particleids)
+    if i <= numparticles
         particleid = particleids[i]
         typeid = typeids[i]
 
@@ -265,7 +292,9 @@ function computepressure_cuda!(
         numfluidparticles += typeinfo[2].numparticles
     end
 
-    @cuda threads = numfluidparticles computepressure_particle!(
+    # configure kernel
+    kernel = @cuda name="compute_pressure" launch=false computepressure_particle!(
+        numfluidparticles,
         equationofstate,
         particleids,
         typeids,
@@ -275,6 +304,24 @@ function computepressure_cuda!(
         refdensityfactor,
         exponent,
         p,
+    )
+    config = launch_configuration(kernel.fun)
+    threads = min(numfluidparticles, config.threads)
+    blocks = cld(numfluidparticles, threads)
+    # and launch
+    kernel(
+        numfluidparticles,
+        equationofstate,
+        particleids,
+        typeids,
+        ρ,
+        ρ_0,
+        c,
+        refdensityfactor,
+        exponent,
+        p;
+        threads = threads,
+        blocks = blocks,
     )
     return nothing
 end
@@ -286,6 +333,7 @@ end
 """
 ```julia
 computeforces_particle!(
+    numparticles,
     shape,
     dimension,
     momentumformulation,
@@ -313,6 +361,7 @@ Compute the forces for a single particle on a single GPU thread
 
 # Arguments:
 
+  - `numparticles::Int`:                             number of fluid particles
   - `shape::Kernel.Shape`:                           kernel shape
   - `dimension::Int`:                                spatial dimension of the problem
   - `momentumformulation::MomentumFormulation.Type`: momentum formulation
@@ -338,6 +387,7 @@ Compute the forces for a single particle on a single GPU thread
   - nothing
 """
 function computeforces_particle!(
+    numparticles::Int,
     shape::Kernel.Shape,
     dimension::Int,
     momentumformulation::MomentumFormulation.Type,
@@ -360,7 +410,7 @@ function computeforces_particle!(
 )
     i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
-    if i <= length(particleids)
+    if i <= numparticles
         momentumequationneighbors!(
             shape,
             dimension,
@@ -476,7 +526,9 @@ function computeforces_cuda!(
         numfluidparticles += typeinfo[boundaryindex].numparticles
     end
 
-    @cuda threads = numfluidparticles computeforces_particle!(
+    # configure kernel
+    kernel = @cuda name="compute_forces" launch=false computeforces_particle!(
+        numfluidparticles,
         shape,
         dimension,
         momentumformulation,
@@ -496,6 +548,34 @@ function computeforces_cuda!(
         a,
         v_modified,
         a_modified,
+    )
+    config = launch_configuration(kernel.fun)
+    threads = min(numfluidparticles, config.threads)
+    blocks = cld(numfluidparticles, threads)
+    # and launch
+    kernel(
+        numfluidparticles,
+        shape,
+        dimension,
+        momentumformulation,
+        particleids,
+        typeids,
+        neighborindexes,
+        ρ_0,
+        μ_dynamic,
+        μ_bulk,
+        r,
+        radius,
+        m,
+        ρ,
+        p,
+        p_boundary,
+        v,
+        a,
+        v_modified,
+        a_modified;
+        threads = threads,
+        blocks = blocks,
     )
     return nothing
 end

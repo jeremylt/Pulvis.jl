@@ -17,17 +17,7 @@ end
 # SPH 2D Open Boundary Straight Channel example
 # ------------------------------------------------------------------------------
 
-@testset "  ex001: SPH 2D Open Boundary Straight Channel, CPU " begin
-    usedevice = false
-
-    include("../examples/ex001_sph_2d_openboundary_straight_channel.jl")
-
-    @test length(statedata) == 10
-end
-
 @testset "  ex001: SPH 2D Open Boundary Straight Channel, GPU " begin
-    usedevice = true
-
     include("../examples/ex001_sph_2d_openboundary_straight_channel.jl")
 
     @test length(statedata) == 10

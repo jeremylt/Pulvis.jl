@@ -78,7 +78,7 @@ function preinteractionroutine_velocityverlet!(
         if hasmodifiedvelocity &&
            hasmodifiedacceleration &&
            length(statedata["modified velocity"][i]) > 0 &&
-           length(statedata["modifed acceleration"][i]) > 0
+           length(statedata["modified acceleration"][i]) > 0
             statedata["modified velocity"][i] .= statedata["velocity"][i]
             statedata["modified acceleration"][i] .+=
                 (timeinfo.dt / 2.0) * statedata["modified acceleration"][i]

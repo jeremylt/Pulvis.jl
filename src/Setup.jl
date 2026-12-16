@@ -147,7 +147,7 @@ function setup!(
             materialdata,
             stateinfo,
             statedata;
-            usedevice,
+            usedevice = usedevice,
         )
     end
 

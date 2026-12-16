@@ -622,7 +622,7 @@ function removeparticles!(
     if typeindex == nothing
         error("Type not known")
     end
-    sort!(particleids, rev = true)
+    sort!(particleids; rev = true)
 
     # loop over all states
     for i ∈ 1:length(stateinfo)

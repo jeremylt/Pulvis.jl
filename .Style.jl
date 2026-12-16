@@ -16,9 +16,12 @@ format([
         "examples",
         # "docs"
     ],
+    align_assignment = true,
+    always_use_return = true,
     always_for_in = true,
     for_in_replacement = "∈",
     format_docstrings = false,
+    separate_kwargs_with_semicolon = true,
 )
 
 # ------------------------------------------------------------------------------

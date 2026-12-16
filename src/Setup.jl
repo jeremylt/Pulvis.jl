@@ -620,10 +620,10 @@ Set initial particle values
 
 # Arguments:
 
-  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
-  - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
-  - `materialdata::Dict`:          input/output dictionary of material parameter arrays
-  - `statedata::Dict`:             input/output dictionary of particle state data arrays
+  - `boundarydata::Dict`:        input/output dictionary of open boundary parameters and functions
+  - `typeinfo::Array{TypeInfo}`: input/output array of particle type information
+  - `materialdata::Dict`:        input/output dictionary of material parameter arrays
+  - `statedata::Dict`:           input/output dictionary of particle state data arrays
 
 # Returns:
 

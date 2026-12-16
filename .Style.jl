@@ -12,8 +12,8 @@ using JuliaFormatter
 
 format([
         "src",
-        # "test",
-        # "examples",
+        "test",
+        "examples",
         # "docs"
     ],
     always_for_in = true,

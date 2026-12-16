@@ -147,7 +147,7 @@ function setup!(
             materialdata,
             stateinfo,
             statedata;
-            usedevice
+            usedevice,
         )
     end
 
@@ -287,7 +287,7 @@ function generateinitialparticles!(
     materialdata::Dict,
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict;
-    usedevice::Bool = true
+    usedevice::Bool = true,
 )
     # read yaml
     data = YAML.load_file(filepath)

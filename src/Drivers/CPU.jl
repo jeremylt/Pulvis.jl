@@ -253,7 +253,7 @@ function computeforces_cpu!(
         numfluidparticles += typeinfo[boundaryindex].numparticles
     end
 
-    @threads for i ∈ numfluidparticles
+    @threads for i ∈ 1:numfluidparticles
         momentumequationneighbors!(
             shape,
             dimension,

@@ -14,6 +14,7 @@ statedata = Dict()
 materialdata = Dict()
 
 # setup Pulvis
+usedevice = (@isdefined usedevice) ? usedevice : true
 pulvissettings = pulvissetup!(
     joinpath(
         dirname(dirname(pathof(Pulvis))),
@@ -27,7 +28,8 @@ pulvissettings = pulvissetup!(
     typeinfo,
     materialdata,
     stateinfo,
-    statedata,
+    statedata;
+    usedevice = usedevice,
 )
 
 # setup initial states

@@ -65,6 +65,7 @@ pulvissetup!(
     stateinfo,
     statedata;
     isrestart,
+    usedevice,
 )
 ```
 
@@ -81,6 +82,7 @@ Setup simulation data structures
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
   - `isrestart::Bool`:             boolean flag for restart
+  - `usedevice::Bool`:             boolean flag to compute on device
 
 # Returns:
 
@@ -129,6 +131,7 @@ function setup!(
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict;
     isrestart::Bool = false,
+    usedevice::Bool = true,
 )
     # setup particles and materials
     if isrestart
@@ -143,7 +146,8 @@ function setup!(
             typeinfo,
             materialdata,
             stateinfo,
-            statedata,
+            statedata;
+            usedevice
         )
     end
 
@@ -162,7 +166,8 @@ generateinitialparticles!(
     typeinfo,
     materialdata,
     stateinfo,
-    statedata,
+    statedata;
+    usedevice
 )
 ```
 
@@ -178,6 +183,7 @@ Read input file and generate initial particles
   - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
+  - `usedevice::Bool`:             boolean flag to compute on device
 
 # Returns:
 
@@ -280,7 +286,8 @@ function generateinitialparticles!(
     typeinfo::AbstractArray{TypeInfo},
     materialdata::Dict,
     stateinfo::AbstractArray{StateInfo},
-    statedata::Dict,
+    statedata::Dict;
+    usedevice::Bool = true
 )
     # read yaml
     data = YAML.load_file(filepath)
@@ -327,7 +334,7 @@ function generateinitialparticles!(
         momentumformulation,
         interactionmodel,
         timeintegrator,
-        true,
+        usedevice,
     )
 
     # time info
@@ -539,7 +546,7 @@ function generateinitialparticles!(
         functionkey = "FUNCT$(functionindex)"
         if haskey(data, functionkey)
             functiondata = data[functionkey]
-            # Note: Update if more than 999 boundaries become supported
+            # note: Update if more than 999 boundaries become supported
             functionsource =
                 "function boundaryfunction_$(@sprintf("%03d", functionindex))_$(string(uuid1())[1:8])(\n" *
                 "    r,\n    t::PulvisScalar,\n    comp::Int,\n)\n" *

@@ -46,7 +46,7 @@ function computedensity_particle!(
     m::StateData,
     ρ::StateData,
 )
-    i = Int(i = (blockIdx().x - 1) * blockDim().x + threadIdx().x)
+    i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
     if i <= length(particleids)
         particleid = particleids[i]
@@ -192,7 +192,7 @@ function computepressure_particle!(
     exponent::AbstractArray{Int},
     p::StateData,
 )
-    i = Int(i = (blockIdx().x - 1) * blockDim().x + threadIdx().x)
+    i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
     if i <= length(particleids)
         particleid = particleids[i]
@@ -358,7 +358,7 @@ function computeforces_particle!(
     v_modified::StateData,
     a_modified::StateData,
 )
-    i = Int(i = (blockIdx().x - 1) * blockDim().x + threadIdx().x)
+    i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
     if i <= length(particleids)
         momentumequationneighbors!(

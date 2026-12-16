@@ -564,6 +564,11 @@ Pulvis.addparticlestatedata!("bar", typeinfo, ["baz"], stateinfo, statedata, tru
 # square off state arrays
 Pulvis.squareparticlestatedata!(typeinfo, stateinfo, statedata)
 
+# set easy data to check
+statedata["baz"][1] .= 1:6
+statedata["baz"][2] .= 1:8
+statedata["quux"][1] .= 1:9
+
 # verify
 @assert typeinfo[1].numparticles == 3
 # note that allocated lengths should not decrease
@@ -577,7 +582,9 @@ Pulvis.removeparticles!("foo", [1, 3], typeinfo, stateinfo, statedata)
 @assert typeinfo[1].numparticles == 1
 # note that allocated lengths should not decrease
 @assert length(statedata["baz"][1]) == 6
+@assert statedata["baz"][1][1:2] == [3.0, 4.0]
 @assert length(statedata["quux"][1]) == 9
+@assert statedata["quux"][1][1:3] == [4, 5, 6]
 
 # verify
 @assert typeinfo[2].numparticles == 4
@@ -592,6 +599,7 @@ Pulvis.removeparticles!("bar", [2, 3], typeinfo, stateinfo, statedata)
 @assert typeinfo[2].numparticles == 2
 # note that allocated lengths should not decrease
 @assert length(statedata["baz"][2]) == 8
+@assert statedata["baz"][2][1:4] == [1.0, 2.0, 7.0, 8.0]
 @assert length(statedata["quux"][2]) == 0
 
 # output
@@ -614,7 +622,7 @@ function removeparticles!(
     if typeindex == nothing
         error("Type not known")
     end
-    sort(particleids, rev = true)
+    sort!(particleids, rev = true)
 
     # loop over all states
     for i ∈ 1:length(stateinfo)
@@ -625,9 +633,9 @@ function removeparticles!(
 
         # drop the target particles in the target type
         for id ∈ particleids
-            if id < length(statedata[statename][typeindex])
-                statedata[statename][typeindex][(id*statedimension):((numparticles-1)*statedimension)] .=
-                    statedata[statename][typeindex][((id+1)*statedimension):(numparticles*statedimension)]
+            if id*statedimension < length(statedata[statename][typeindex])
+                statedata[statename][typeindex][((id-1)*statedimension+1):((numparticles-1)*statedimension)] .=
+                    statedata[statename][typeindex][((id*statedimension)+1):(numparticles*statedimension)]
             end
             numparticles -= 1
         end
@@ -798,16 +806,18 @@ function copyparticles!(
     # loop over all states
     numparticlestomove = length(particleidstocopy)
     for i ∈ 1:length(stateinfo)
-        # check size
-        statename = stateinfo[i].name
-        if length(statedata[statename][typeindexsource]) == 0 ||
-           length(statedata[statename][typeindexdestination]) == 0
-            continue
-        end
-
         # setup
         statedimension = stateinfo[i].dimension
         statetype = stateinfo[i].type
+        statename = stateinfo[i].name
+
+        # check size
+        if (
+            length(statedata[statename][typeindexsource]) == 0 ||
+            length(statedata[statename][typeindexdestination]) == 0
+        ) && statename != "boundary id"
+            continue
+        end
 
         # resize if needed
         numparticlesdestination = typeinfo[typeindexdestination].numparticles
@@ -818,8 +828,13 @@ function copyparticles!(
                 (numparticlesdestination + numparticlestomove) * statedimension,
             )
         end
-        statedata[statename][typeindexdestination][(numparticlesdestination*statedimension+1):((numparticlesdestination+numparticlestomove)*statedimension)] =
-            statedata[statename][typeindexsource][indices[statedimension]]
+        if statename == "boundary id"
+            statedata[statename][typeindexdestination][(numparticlesdestination*statedimension+1):((numparticlesdestination+numparticlestomove)*statedimension)] .=
+                statedata[statename][typeindexdestination][numparticlesdestination]
+        else
+            statedata[statename][typeindexdestination][(numparticlesdestination*statedimension+1):((numparticlesdestination+numparticlestomove)*statedimension)] =
+                statedata[statename][typeindexsource][indices[statedimension]]
+        end
     end
     # mark particles to remove
     append!(particleidstoremove, particleidstocopy)

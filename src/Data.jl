@@ -440,8 +440,8 @@ Pulvis.squareparticlestatedata!(typeinfo, stateinfo, statedata)
 
 # add particles
 newdata = Dict()
-newdata["baz"] = [1.0, 2.0]
-newdata["quux"] = [1.0, 2.0, 3.0]
+newdata["baz"] = 1:2
+newdata["quux"] = 1:3
 Pulvis.addparticles!("foo", 1, newdata, typeinfo, stateinfo, statedata)
 
 # verify
@@ -458,7 +458,7 @@ Pulvis.addparticles!("foo", 1, newdata, typeinfo, stateinfo, statedata)
 
 # add more particles
 newdata = Dict()
-newdata["baz"] = [1.0, 2.0, 3.0, 4.0]
+newdata["baz"] = 1:4
 Pulvis.addparticles!("bar", 2, newdata, typeinfo, stateinfo, statedata)
 
 # verify
@@ -564,10 +564,10 @@ Pulvis.addparticlestatedata!("bar", typeinfo, ["baz"], stateinfo, statedata, tru
 # square off state arrays
 Pulvis.squareparticlestatedata!(typeinfo, stateinfo, statedata)
 
-# set easy data to check
+# set state values that are easy to track
 statedata["baz"][1] .= 1:6
 statedata["baz"][2] .= 1:8
-statedata["quux"][1] .= 1:9
+statedata["quux"][1] .= 11:19
 
 # verify
 @assert typeinfo[1].numparticles == 3
@@ -582,9 +582,9 @@ Pulvis.removeparticles!("foo", [1, 3], typeinfo, stateinfo, statedata)
 @assert typeinfo[1].numparticles == 1
 # note that allocated lengths should not decrease
 @assert length(statedata["baz"][1]) == 6
-@assert statedata["baz"][1][1:2] == [3.0, 4.0]
+@assert statedata["baz"][1][1:2] == 3:4
 @assert length(statedata["quux"][1]) == 9
-@assert statedata["quux"][1][1:3] == [4, 5, 6]
+@assert statedata["quux"][1][1:3] == 14:16
 
 # verify
 @assert typeinfo[2].numparticles == 4
@@ -713,6 +713,8 @@ Pulvis.addparticlestatedata!("bar", typeinfo, ["baz", "quux"], stateinfo, stated
 # set state values that are easy to track
 statedata["baz"][1] .= 1:6
 statedata["quux"][1] .= 11:19
+statedata["baz"][2] .= -(1:8)
+statedata["quux"][2] .= -(1:12)
 
 # move particles
 particlestomove::Vector{Int} = [1, 3]
@@ -741,8 +743,10 @@ Pulvis.copyparticles!(
 @assert typeinfo[2].numparticles == 6
 # note that allocated lengths should increase
 @assert length(statedata["baz"][2]) == 12
+@assert Vector(statedata["baz"][2])[1:8] == -(1:8)
 @assert Vector(statedata["baz"][2])[9:end] == [1, 2, 5, 6]
 @assert length(statedata["quux"][2]) == 18
+@assert Vector(statedata["quux"][2])[1:12] == -(1:12)
 @assert Vector(statedata["quux"][2])[13:end] == [11, 12, 13, 17, 18, 19]
 
 # remove particles
@@ -755,13 +759,19 @@ Pulvis.removeparticles!("foo", particlestoremove, typeinfo, stateinfo, statedata
 @assert typeinfo[1].numparticles == 1
 # note that allocated lengths should not decrease
 @assert length(statedata["baz"][1]) == 6
+@assert statedata["baz"][1][1:2] == 3:4
 @assert length(statedata["quux"][1]) == 9
+@assert statedata["quux"][1][1:3] == 14:16
 
 # verify
 @assert typeinfo[2].numparticles == 6
 # note that allocated lengths should not decrease
 @assert length(statedata["baz"][2]) == 12
+@assert Vector(statedata["baz"][2])[1:8] == -(1:8)
+@assert Vector(statedata["baz"][2])[9:end] == [1, 2, 5, 6]
 @assert length(statedata["quux"][2]) == 18
+@assert Vector(statedata["quux"][2])[1:12] == -(1:12)
+@assert Vector(statedata["quux"][2])[13:end] == [11, 12, 13, 17, 18, 19]
 
 # output
 

@@ -99,10 +99,10 @@ Pulvis.getneighborbinids!(bininfo, 27, neighborbinids)
 ```
 """
 function getneighborbinids!(bininfo::BinInfo, binid::Int, neighborbinids::Vector{Int})
-    # Reconstruct x/y/z ids
+    # reconstruct x/y/z ids
     (xid, yid, zid) = binidtodimids(bininfo, binid)
 
-    # Build neighbor ids
+    # build neighbor ids
     xrange = max(xid-1, 1):min(xid+1, bininfo.counts[1])
     yrange = max(yid-1, 1):min(yid+1, bininfo.counts[2])
     zrange = max(zid-1, 1):min(zid+1, bininfo.counts[3])
@@ -239,7 +239,7 @@ function particlestobins!(
     bins::Vector{Vector{Int}},
     binids::AbstractArray{Int},
 )
-    # Allocate bin vectors, if needed
+    # allocate bin vectors, if needed
     totalbins = bininfo.counts[1]
     totalbins *= bininfo.counts[2]
     totalbins *= bininfo.counts[3]
@@ -249,12 +249,12 @@ function particlestobins!(
         end
     end
 
-    # Clear old data
+    # clear old data
     for i ∈ 1:totalbins
         empty!(bins[i])
     end
 
-    # Populate bins
+    # populate bins
     count = 0
     for t ∈ 1:length(r)
         numparticles = typeinfo[t].numparticles
@@ -318,13 +318,13 @@ function typeinfotoids!(
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
 )
-    # Resize if needed
+    # resize if needed
     if length(particleids) < numparticles
         resize!(particleids, numparticles)
         resize!(typeids, numparticles)
     end
 
-    # Map local and type ids to global arrays
+    # map local and type ids to global arrays
     current = 0
     for i ∈ 1:length(typeinfo)
         particleids[(current+1):(current+typeinfo[i].numparticles)] .=
@@ -402,49 +402,49 @@ function buildpairlist!(
     typeids::AbstractArray{Int},
     neighborindexes::AbstractArray{Int},
 )
-    # Update particle and type ids
+    # update particle and type ids
     numparticles = 0
     for info ∈ typeinfo
         numparticles += info.numparticles
     end
     typeinfotoids!(numparticles, typeinfo, particleids, typeids)
 
-    # Map particles to bins
+    # map particles to bins
     particlestobins!(bininfo, typeinfo, r, bins, binids)
 
-    # Compute neighbors
+    # compute neighbors
     resize!(neighborindexes, numparticles + 1)
     neighborbinids::Array{Int} = []
     resize!(neighborbinids, 3^3 + 1)
 
-    # Loop over global particle ids
+    # loop over global particle ids
     current = numparticles + 2
     for particleindex ∈ 1:numparticles
-        # Mark starting index
+        # mark starting index
         neighborindexes[particleindex] = current
 
-        # Particle location
+        # particle location
         typeid = typeids[particleindex]
         particleid = particleids[particleindex]
         r_i = view(r[typeid], ((particleid-1)*3+1):(particleid*3))
 
-        # Interaction radius
+        # interaction radius
         radius_i = radius[typeid][particleid]
 
-        # Check each neighbor bin
+        # check each neighbor bin
         binid = binids[particleindex]
         getneighborbinids!(bininfo, binid, neighborbinids)
         for neighborbin ∈ neighborbinids
             if neighborbin == -1
                 break
             end
-            # Check each neighbor in bin
+            # check each neighbor in bin
             for neighborindex ∈ bins[neighborbin]
                 if neighborindex == particleindex
                     continue
                 end
 
-                # Neighbor location
+                # neighbor location
                 neighbortypeid = typeids[neighborindex]
                 neighborid = particleids[neighborindex]
                 r_j = view(r[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3))

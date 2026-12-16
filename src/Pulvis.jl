@@ -21,27 +21,27 @@ using YAML
 # Imports
 # ------------------------------------------------------------------------------
 
-# Types
+# types
 include("Enums.jl")
 include("Types.jl")
 
-# Utilities
+# utilities
 include("Binning.jl")
 include("Data.jl")
 include("Kernels.jl")
 include("OpenBoundary.jl")
 
-# Physics
+# physics
 include("EquationsOfState.jl")
 include("MomentumFormulations.jl")
 include("InteractionModels.jl")
 include("Density.jl")
 include("Momentum.jl")
 
-# Time stepping
+# time stepping
 include("TimeIntegrators.jl")
 
-# Drivers
+# drivers
 include("Drivers.jl")
 include("Settings.jl")
 include("TimeStep.jl")

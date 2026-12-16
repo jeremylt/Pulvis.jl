@@ -161,7 +161,7 @@ function momentumequationneighbors!(
         )
         absdistance = √(r_ij[1]^2 + r_ij[2]^2 + r_ij[3]^2)
 
-        # Specific coefficient
+        # specific coefficient
         # TODO - for boundary particle need to compute density here or earlier
         dWdr_ij = dwdrij(shape, dimension, absdistance, radius[typeid][particleid])
         ρ_neighbor =
@@ -177,7 +177,7 @@ function momentumequationneighbors!(
             dWdr_ij,
         )
 
-        # Pressure gradient
+        # pressure gradient
         e_ij = (-1.0 / absdistance) * r_ij
         p_neighbor =
             length(p[neighbortypeid]) > 0 ? p[neighbortypeid][neighborid] :
@@ -194,7 +194,7 @@ function momentumequationneighbors!(
             view(a[typeid], ((particleid-1)*3+1):(particleid*3)),
         )
 
-        # Shear forces
+        # shear forces
         # TODO - for BCs only with NoSlipBoundaryParticle
         shearforces!(
             momentumformulation,
@@ -213,12 +213,12 @@ function momentumequationneighbors!(
             view(a[typeid], ((particleid-1)*3+1):(particleid*3)),
         )
 
-        # Transport velocity - TODO
-        # Two cases, StandardTransportVelocity and GeneralizedTransportVelocity
+        # transport velocity - TODO
+        # two cases, StandardTransportVelocity and GeneralizedTransportVelocity
 
-        # Artificial viscosity - TODO
-        # Only when artificial viscosity > 0
-        # Only on NoSlipBoundaryParticles
+        # artificial viscosity - TODO
+        # only when artificial viscosity > 0
+        # only on NoSlipBoundaryParticles
 
         # TODO - add force to boundary particle
     end

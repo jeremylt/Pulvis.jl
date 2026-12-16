@@ -14,11 +14,11 @@ struct PulvisSettings
 end
 
 # default kernel - cubic spline
-# Default kernel - GenTait
-# Default momentum formulation - Adami
-# Default interaction model - SPH
-# Default time integrator - Velocity Verlet
-# Default computation space - CUDA
+# default kernel - GenTait
+# default momentum formulation - Adami
+# default interaction model - SPH
+# default time integrator - Velocity Verlet
+# default computation space - CUDA
 settings = PulvisSettings(
     Kernel.CubicSpline,
     1,

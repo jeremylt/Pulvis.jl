@@ -149,13 +149,13 @@ function sumweightedmassneighbors!(
     particleid = particleids[particleindex]
     typeid = typeids[particleindex]
 
-    # Loop over pairs for target particle
+    # loop over pairs for target particle
     for i ∈ neighborindexes[particleindex]:(neighborindexes[particleindex+1]-1)
         neighborindex = neighborindexes[i]
         neighborid = particleids[neighborindex]
         neighbortypeid = typeids[neighborindex]
 
-        # Add contribution to target particle from each pair
+        # add contribution to target particle from each pair
         absdistance = √(
             (r[typeid][(particleid-1)*3+1] - r[neighbortypeid][(neighborid-1)*3+1])^2 +
             (r[typeid][(particleid-1)*3+2] - r[neighbortypeid][(neighborid-1)*3+2])^2 +

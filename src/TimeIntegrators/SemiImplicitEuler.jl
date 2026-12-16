@@ -65,12 +65,12 @@ function preinteractionroutine_semiimpliciteuler!(
             continue
         end
 
-        # Update velocity and position, then clear acceleration
+        # update velocity and position, then clear acceleration
         statedata["velocity"][i] .+= timeinfo.dt * statedata["acceleration"][i]
         statedata["position"][i] .+= timeinfo.dt * statedata["velocity"][i]
         statedata["acceleration"][i] .= 0.0
 
-        # Update angular velocity and acceleration
+        # update angular velocity and acceleration
         if hasangularvelocity && hasangularacceleration
             if length(statedata["angular velocity"][i]) > 0 &&
                length(statedata["angular acceleration"][i]) > 0

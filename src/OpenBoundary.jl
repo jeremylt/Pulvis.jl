@@ -192,7 +192,7 @@ function checkopenboundaryphasechange!(
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
-    # Parameters
+    # parameters
     neumanncount = boundarydata["number of Neumann boundaries"]
     normals = boundarydata["normals"]
     planepoints = boundarydata["plane points"]
@@ -201,15 +201,15 @@ function checkopenboundaryphasechange!(
     numparticlesperdirection = Int(round(maxinteractiondistance / initialparticlespacing))
     toleranceopenboundarytofluid = 0.1 * initialparticlespacing
 
-    # State data
+    # state data
     r = getparticlestatedata(statedata, "position")
     boundaryid = getparticlestatedata(statedata, "boundary id")
 
-    # Particles to move and remove
+    # particles to move and remove
     particlestomovetodirichletboundary::Vector{Int} = []
     particlestomovetoneumannboundary::Vector{Int} = []
 
-    # Fluid particles to move
+    # fluid particles to move
     fluidtypeindex = findfirst(t -> t.name == "fluid, phase 1", typeinfo)
     if fluidtypeindex != nothing
         numparticles = typeinfo[fluidtypeindex].numparticles
@@ -232,7 +232,7 @@ function checkopenboundaryphasechange!(
         end
     end
 
-    # Boundary particles to move
+    # boundary particles to move
     for boundaryname ∈ ["open boundary, Neumann phase", "open boundary, Dirichlet phase"]
         particlestomovetofluid::Vector{Int} = []
         particlestoremoveboundary::Vector{Int} = []
@@ -248,7 +248,7 @@ function checkopenboundaryphasechange!(
                 distancefromplane =
                     normals[boundaryid_i] ⋅ (r_i .- planepoints[boundaryid_i])
                 if distancefromplane < -toleranceopenboundarytofluid
-                    # Change over to fluid phase
+                    # change over to fluid phase
                     push!(particlestomovetofluid, particleid_i)
                     r_i .+=
                         numparticlesperdirection *
@@ -260,7 +260,7 @@ function checkopenboundaryphasechange!(
             end
         end
 
-        # Move boundary particles
+        # move boundary particles
         copyparticles!(
             boundaryname,
             "fluid, phase 1",
@@ -279,7 +279,7 @@ function checkopenboundaryphasechange!(
         )
     end
 
-    # Move fluid particles
+    # move fluid particles
     particlestoremovefluid::Vector{Int} = []
     copyparticles!(
         "fluid, phase 1",

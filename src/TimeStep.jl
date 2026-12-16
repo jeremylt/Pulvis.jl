@@ -51,10 +51,10 @@ function timeloop!(
     statedata::Dict,
 )
     while timeinfo[1].current < timeinfo[1].final
-        # Counter and print header
+        # counter and print header
         preparetimestep!(timeinfo)
 
-        # Pre time step routines
+        # pre time step routines
         preevaluatetimestep!(
             settings.interactionmodel,
             bininfo,
@@ -68,7 +68,7 @@ function timeloop!(
             neighborindexes,
         )
 
-        # Evaluate the physics - the heavy call
+        # evaluate the physics - the heavy call
         integratetimestep!(
             settings,
             timeinfo[1],
@@ -81,7 +81,7 @@ function timeloop!(
             statedata,
         )
 
-        # Post time step routines
+        # post time step routines
         postevaluatetimestep!(
             settings.interactionmodel,
             boundarydata,
@@ -90,7 +90,7 @@ function timeloop!(
             statedata,
         )
 
-        # Write output and restart
+        # write output and restart
         # writeoutput!(typeinfo, stateinfo, statedata) # TODO
         # writerestart() # TODO
     end
@@ -166,7 +166,7 @@ function integratetimestep!(
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
-    # Timestepper pre step routine
+    # timestepper pre step routine
     preinteractionroutine!(
         settings.timeintegrator,
         timeinfo,
@@ -175,9 +175,9 @@ function integratetimestep!(
         statedata,
     )
 
-    # Note - updateconnectivitiy method from 4C omitted here because this code is MPI local or run without MPI
+    # note - updateconnectivitiy method from 4C omitted here because this code is MPI local or run without MPI
 
-    # Interaction model
+    # interaction model
     evaluatetimestep!(
         settings.interactionmodel,
         settings.kernelshape,
@@ -193,7 +193,7 @@ function integratetimestep!(
         statedata,
     )
 
-    # Timestepper post step routine
+    # timestepper post step routine
     postinteractionroutine!(
         settings.timeintegrator,
         timeinfo,

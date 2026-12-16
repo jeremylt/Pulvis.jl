@@ -60,11 +60,11 @@ function preinteractionroutine_velocityverlet!(
             continue
         end
 
-        # Update velocity and position, then clear acceleration
+        # update velocity and position, then clear acceleration
         statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
         statedata["acceleration"][i] .= 0.0
 
-        # Update angular velocity and acceleration
+        # update angular velocity and acceleration
         if hasangularvelocity && hasangularacceleration
             if length(statedata["angular velocity"][i]) > 0 &&
                length(statedata["angular acceleration"][i]) > 0
@@ -74,7 +74,7 @@ function preinteractionroutine_velocityverlet!(
             end
         end
 
-        # Update position
+        # update position
         if hasmodifiedvelocity &&
            hasmodifiedacceleration &&
            length(statedata["modified velocity"][i]) > 0 &&
@@ -125,11 +125,11 @@ function postinteractionroutine_velocityverlet!(
             continue
         end
 
-        # Update velocity
+        # update velocity
         statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
         statedata["acceleration"][i] .= 0.0
 
-        # Update angular velocity and acceleration
+        # update angular velocity and acceleration
         if hasangularvelocity && hasangularacceleration
             if length(statedata["angular velocity"][i]) > 0 &&
                length(statedata["angular acceleration"][i]) > 0

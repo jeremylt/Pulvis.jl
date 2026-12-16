@@ -2,7 +2,7 @@
 # Pulvis types
 # ------------------------------------------------------------------------------
 
-# Basic types
+# basic types
 
 PulvisScalar = Float64
 StateData = SVector
@@ -10,7 +10,7 @@ PulvisHostVector{T} = Vector{T}
 PulvisCuVector{T} = CuVector{T,CUDA.UnifiedMemory}
 PulvisVector = PulvisCuVector
 
-# Simulation data structs
+# simulation data structs
 
 struct BinInfo
     lower::AbstractArray{PulvisScalar}

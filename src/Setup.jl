@@ -130,7 +130,7 @@ function setup!(
     statedata::Dict;
     isrestart::Bool = false,
 )
-    # Setup particles and materials
+    # setup particles and materials
     if isrestart
         # loadfromrestart(timeinfo, typeinfo, stateinfo, statedata) # TODO
         error("Loading from a restart file is not yet supported")
@@ -147,7 +147,7 @@ function setup!(
         )
     end
 
-    # Setup time integrator
+    # setup time integrator
     setuptimeintegrator!(settings.timeintegrator, statedata)
     return settings
 end
@@ -282,10 +282,10 @@ function generateinitialparticles!(
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
-    # Read yaml
+    # read yaml
     data = YAML.load_file(filepath)
 
-    # Kernel parameters
+    # kernel parameters
     kernelshape =
         kernelshapefourctopulvis[get(data["PARTICLE DYNAMIC/SPH"], "KERNEL", "CubicSpline")]
     dimension = kerneldimensionfourctopulvis[get(
@@ -294,32 +294,32 @@ function generateinitialparticles!(
         "Kernel1D",
     )]
 
-    # Equation of state
+    # equation of state
     equationofstate = equationofstatefourctopulvis[get(
         data["PARTICLE DYNAMIC/SPH"],
         "EQUATIONOFSTATE",
         "GenTait",
     )]
 
-    # Momentum formulation
+    # momentum formulation
     momentumformulation = momentumformulationfourctopulvis[get(
         data["PARTICLE DYNAMIC/SPH"],
         "MOMENTUMFORMULATION",
         "AdamiMomentumFormulation",
     )]
 
-    # Interaction model
+    # interaction model
     interactionmodel =
         interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
 
-    # Time integrator
+    # time integrator
     timeintegrator = timeintegratorfourctopulvis[get(
         data["PARTICLE DYNAMIC"],
         "DYNAMICTYPE",
         "VelocityVerlet",
     )]
 
-    # Setup
+    # setup
     setpulvissettings(
         kernelshape,
         dimension,
@@ -330,14 +330,14 @@ function generateinitialparticles!(
         true,
     )
 
-    # Time info
+    # time info
     currenttime = 0
     dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
     finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
     empty!(timeinfo)
     push!(timeinfo, TimeInfo(0, currenttime, dt, finaltime))
 
-    # Bin info
+    # bin info
     corners =
         [parse(Float64, p) for p ∈ split(data["BINNING STRATEGY"]["DOMAINBOUNDINGBOX"])]
     upper = corners[4:6]
@@ -347,7 +347,7 @@ function generateinitialparticles!(
     empty!(bininfo)
     push!(bininfo, BinInfo(lower, upper, width, counts))
 
-    # Type Info
+    # type info
     # -- particle types
     typenamesfourc =
         [name for name ∈ split(data["PARTICLE DYNAMIC"]["PHASE_TO_MATERIAL_ID"])[1:2:end]]
@@ -371,7 +371,7 @@ function generateinitialparticles!(
     end
     typenames = [entry.name for entry ∈ typeinfo]
 
-    # State info
+    # state info
     # -- default states
     empty!(stateinfo)
     addparticlestate!("position", 3, PulvisScalar, stateinfo)
@@ -399,7 +399,7 @@ function generateinitialparticles!(
     #    addparticlestate!("modified acceleration", 3, stateinfo)
     #end
 
-    # Material data
+    # material data
     radius_0 = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
     ρ_0 = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
     refdensityfactor = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
@@ -443,7 +443,7 @@ function generateinitialparticles!(
     c .= .√(k_bulk ./ ρ_0)
     materialdata["speed of sound"] = c
 
-    # Particle data
+    # particle data
     # -- allocate memory
     empty!(statedata)
     for typename ∈ reverse(typenames)
@@ -527,10 +527,10 @@ function generateinitialparticles!(
             end
         end
     end
-    # Cleanup
+    # cleanup
     squareparticlestatedata!(typeinfo, stateinfo, statedata)
 
-    # Boundaries
+    # boundaries
     empty!(boundarydata)
     functionlist = []
     functionindex = 1

@@ -185,7 +185,7 @@ function addparticlestatedata!(
         error("Type not known")
     end
 
-    # Loop over state names for the type
+    # loop over state names for the type
     for statename ∈ statenames
         hasstate = haskey(statedata, statename)
         statelength = hasstate ? length(statedata[statename]) : 0
@@ -195,26 +195,26 @@ function addparticlestatedata!(
         end
         statetype = stateinfo[stateindex].type
 
-        # Expand data for specific state for current type, as needed
+        # expand data for specific state for current type, as needed
         if typelength > statelength
             newstatedata = []
             resize!(newstatedata, typelength)
 
-            # Copy current pointers
+            # copy current pointers
             if statelength > 0
                 newstatedata[1:statelength] .= statedata[statename]
             end
-            # Add new empty vectors
+            # add new empty vectors
             for j ∈ (statelength+1):typelength
                 newstatedata[j] = PulvisVector{statetype}()
             end
-            # And copy to execution space
+            # and copy to execution space
             statedata[statename] = adapt(
                 PulvisVector,
                 StateData{typelength,PulvisVector{statetype}}(newstatedata),
             )
         end
-        # Allocate vector only if requested
+        # allocate vector only if requested
         if initialize
             resize!(
                 statedata[statename][typeindex],
@@ -362,25 +362,25 @@ function squareparticlestatedata!(
 )
     typelength = length(typeinfo)
 
-    # Check all states
+    # check all states
     for i ∈ 1:length(stateinfo)
         statename = stateinfo[i].name
         statetype = stateinfo[i].type
         hasstate = haskey(statedata, statename)
         statelength = hasstate ? length(statedata[statename]) : 0
 
-        # Square off if the state is missing some types
+        # square off if the state is missing some types
         if typelength > statelength
             newstatedata = []
             resize!(newstatedata, typelength)
 
-            # Copy current pointers
+            # copy current pointers
             newstatedata[1:statelength] .= statedata[statename]
-            # Add new empty vectors
+            # add new empty vectors
             for j ∈ (statelength+1):typelength
                 newstatedata[j] = PulvisVector{statetype}()
             end
-            # And copy to execution space
+            # and copy to execution space
             statedata[statename] = adapt(
                 PulvisVector,
                 StateData{typelength,PulvisVector{statetype}}(newstatedata),
@@ -485,9 +485,9 @@ function addparticles!(
         error("Type not known")
     end
 
-    # Loop over all states
+    # loop over all states
     for i ∈ 1:length(stateinfo)
-        # Sanity check
+        # sanity check
         statename = stateinfo[i].name
         statedimension = stateinfo[i].dimension
         statetype = stateinfo[i].type
@@ -496,41 +496,27 @@ function addparticles!(
             error("Incorrect number of entries for state $statename")
         end
 
-        # Skip if state isn't in data to add
+        # skip if state isn't in data to add
         if !haskey(newdata, statename)
             continue
         end
 
         # Check if enough space is already allocated
         if length(newdata[statename]) > 0
-            newstatedata = []
-            resize!(newstatedata, typelength)
-
-            # Copy current pointers
-            newstatedata[1:(typeindex-1)] .= statedata[statename][1:(typeindex-1)]
-            # Add the target particles in the target type
-            data = adapt(Vector{PulvisScalar}, statedata[statename][typeindex])
-            if length(statedata[statename]) <
+            # add the target particles in the target type
+            if length(statedata[statename][typeindex]) <
                ((typeinfo[typeindex].numparticles + numparticles) * statedimension)
                 resize!(
-                    data,
+                    statedata[statename][typeindex],
                     (typeinfo[typeindex].numparticles + numparticles) * statedimension,
                 )
             end
-            data[(typeinfo[typeindex].numparticles*statedimension+1):((typeinfo[typeindex].numparticles+numparticles)*statedimension)] .=
-                newdata[statename]
-            newstatedata[typeindex] = adapt(PulvisVector{statetype}, data)
-            # Copy the rest of the current pointers
-            newstatedata[(typeindex+1):typelength] .=
-                statedata[statename][(typeindex+1):typelength]
-            # And copy to execution space
-            statedata[statename] = adapt(
-                PulvisVector,
-                StateData{typelength,PulvisVector{statetype}}(newstatedata),
-            )
+            newstatedata = adapt(PulvisVector{statetype}, newdata[statename])
+            statedata[statename][typeindex][(typeinfo[typeindex].numparticles*statedimension+1):((typeinfo[typeindex].numparticles+numparticles)*statedimension)] .=
+                newstatedata
         end
     end
-    # Finally increase particle count
+    # finally increase particle count
     typeinfo[typeindex] =
         TypeInfo(typename, typeinfo[typeindex].numparticles + numparticles)
     return nothing
@@ -630,35 +616,23 @@ function removeparticles!(
     end
     sort(particleids, rev = true)
 
-    # Loop over all states
+    # loop over all states
     for i ∈ 1:length(stateinfo)
         statename = stateinfo[i].name
         statedimension = stateinfo[i].dimension
         statetype = stateinfo[i].type
-        newstatedata = []
-        resize!(newstatedata, typelength)
-
-        # Copy current pointers
-        newstatedata[1:(typeindex-1)] .= statedata[statename][1:(typeindex-1)]
-        # Drop the target particles in the target type
-        data = adapt(Vector{PulvisScalar}, statedata[statename][typeindex])
         numparticles = typeinfo[typeindex].numparticles
+
+        # drop the target particles in the target type
         for id ∈ particleids
-            if id < length(data)
-                data[(id*statedimension):((numparticles-1)*statedimension)] .=
-                    data[((id+1)*statedimension):(numparticles*statedimension)]
+            if id < length(statedata[statename][typeindex])
+                statedata[statename][typeindex][(id*statedimension):((numparticles-1)*statedimension)] .=
+                    statedata[statename][typeindex][((id+1)*statedimension):(numparticles*statedimension)]
             end
             numparticles -= 1
         end
-        newstatedata[typeindex] = adapt(PulvisVector{statetype}, data)
-        # Copy the rest of the current pointers
-        newstatedata[(typeindex+1):typelength] .=
-            statedata[statename][(typeindex+1):typelength]
-        # And copy to execution space
-        statedata[statename] =
-            adapt(PulvisVector, StateData{typelength,PulvisVector{statetype}}(newstatedata))
     end
-    # Finally decrease particle count
+    # finally decrease particle count
     typeinfo[typeindex] = TypeInfo(
         typeinfo[typeindex].name,
         typeinfo[typeindex].numparticles - length(particleids),
@@ -809,54 +783,47 @@ function copyparticles!(
     end
     sort(particleidstocopy)
 
-    # Loop over all states
+    # indices to copy
+    indices = Dict()
+    for i ∈ 1:length(stateinfo)
+        statedimension = stateinfo[i].dimension
+        if !haskey(indices, statedimension)
+            indices[statedimension] = reduce(
+                vcat,
+                [((i-1)*statedimension+1):(i*statedimension) for i ∈ particleidstocopy],
+            )
+        end
+    end
+
+    # loop over all states
     numparticlestomove = length(particleidstocopy)
     for i ∈ 1:length(stateinfo)
-        # Check size
+        # check size
         statename = stateinfo[i].name
         if length(statedata[statename][typeindexsource]) == 0 ||
            length(statedata[statename][typeindexdestination]) == 0
             continue
         end
 
-        # Setup
+        # setup
         statedimension = stateinfo[i].dimension
         statetype = stateinfo[i].type
-        newstatedata = []
-        resize!(newstatedata, typelength)
 
-        # Copy current pointers
-        newstatedata[1:(typeindexdestination-1)] .=
-            statedata[statename][1:(typeindexdestination-1)]
-        # Move the target particles in the target type
-        datasource = adapt(Vector{PulvisScalar}, statedata[statename][typeindexsource])
-        datadestination =
-            adapt(Vector{PulvisScalar}, statedata[statename][typeindexdestination])
-        # Resize if needed
+        # resize if needed
         numparticlesdestination = typeinfo[typeindexdestination].numparticles
-        if length(datadestination) <
+        if length(statedata[statename][typeindexdestination]) <
            ((numparticlesdestination + numparticlestomove) * statedimension)
             resize!(
-                datadestination,
+                statedata[statename][typeindexdestination],
                 (numparticlesdestination + numparticlestomove) * statedimension,
             )
         end
-        for id ∈ particleidstocopy
-            datadestination[(numparticlesdestination*statedimension+1):((numparticlesdestination+1)*statedimension)] .=
-                datasource[((id-1)*statedimension+1):(id*statedimension)]
-            numparticlesdestination += 1
-        end
-        newstatedata[typeindexdestination] = adapt(PulvisVector{statetype}, datadestination)
-        # Copy the rest of the current pointers
-        newstatedata[(typeindexdestination+1):typelength] .=
-            statedata[statename][(typeindexdestination+1):typelength]
-        # And copy to execution space
-        statedata[statename] =
-            adapt(PulvisVector, StateData{typelength,PulvisVector{statetype}}(newstatedata))
+        statedata[statename][typeindexdestination][(numparticlesdestination*statedimension+1):((numparticlesdestination+numparticlestomove)*statedimension)] =
+            statedata[statename][typeindexsource][indices[statedimension]]
     end
-    # Mark particles to remove
+    # mark particles to remove
     append!(particleidstoremove, particleidstocopy)
-    # Finally increase particle count
+    # finally increase particle count
     typeinfo[typeindexdestination] = TypeInfo(
         typeinfo[typeindexdestination].name,
         typeinfo[typeindexdestination].numparticles + length(particleidstocopy),

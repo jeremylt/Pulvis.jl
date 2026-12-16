@@ -48,17 +48,17 @@ function preevaluatetimestep_SPH!(
     typeids::AbstractArray{Int},
     neighborindexes::AbstractArray{Int},
 )
-    # Get state data
+    # get state data
     boundaryid = getparticlestatedata(statedata, "boundary id")
     r = getparticlestatedata(statedata, "position")
     radius = getparticlestatedata(statedata, "radius")
     v = getparticlestatedata(statedata, "velocity")
     p = getparticlestatedata(statedata, "pressure")
 
-    # Open boundaries
+    # open boundaries
     prescribeopenboundarystates!(time, boundarydata, typeinfo, boundaryid, r, v, p)
 
-    # Build pair list
+    # build pair list
     buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighborindexes)
     return nothing
 end
@@ -115,7 +115,7 @@ function evaluatetimestep_SPH!(
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
-    # Get state data
+    # get state data
     r = getparticlestatedata(statedata, "position")
     radius = getparticlestatedata(statedata, "radius")
     m = getparticlestatedata(statedata, "mass")
@@ -127,7 +127,7 @@ function evaluatetimestep_SPH!(
     v_modified = getparticlestatedata(statedata, "modified velocity")
     a_modified = getparticlestatedata(statedata, "modified acceleration")
 
-    # Get material data
+    # get material data
     ρ_0 = materialdata["initial density"]
     c = materialdata["speed of sound"]
     refdensityfactor = materialdata["reference density factor"]
@@ -135,7 +135,7 @@ function evaluatetimestep_SPH!(
     μ_dynamic = materialdata["dynamic viscosity"]
     μ_bulk = materialdata["bulk viscosity"]
 
-    # Compute density field
+    # compute density field
     computedensity!(
         shape,
         dimension,
@@ -149,7 +149,7 @@ function evaluatetimestep_SPH!(
         ρ,
     )
 
-    # Convert from density to pressure
+    # convert from density to pressure
     computepressure!(
         equationofstate,
         typeinfo,
@@ -163,7 +163,7 @@ function evaluatetimestep_SPH!(
         p,
     )
 
-    # Compute various forces, acceleration, etc from density and pressure
+    # compute various forces, acceleration, etc from density and pressure
     computeforces!(
         shape,
         dimension,
@@ -214,13 +214,13 @@ function postevaluatetimestep_SPH!(
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
-    # Boundaries
+    # boundaries
     checkopenboundaryphasechange!(boundarydata, typeinfo, stateinfo, statedata)
 
-    # Standard phase change - TODO
+    # standard phase change - TODO
     # evaluatephasechange!(typeinfo, stateinfo, statedata)
 
-    # Peridynamics - TODO
+    # peridynamics - TODO
     # evaluatedamage(typeinfo, stateinfo, statedata)
     return nothing
 end

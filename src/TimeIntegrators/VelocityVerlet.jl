@@ -61,7 +61,7 @@ function preinteractionroutine_velocityverlet!(
         end
 
         # update velocity and position, then clear acceleration
-        statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
+        statedata["velocity"][i] .+= (timeinfo.dt / 2.0) * statedata["acceleration"][i]
         statedata["acceleration"][i] .= 0.0
 
         # update angular velocity and acceleration
@@ -69,7 +69,7 @@ function preinteractionroutine_velocityverlet!(
             if length(statedata["angular velocity"][i]) > 0 &&
                length(statedata["angular acceleration"][i]) > 0
                 statedata["angular velocity"][i] .+=
-                    timeinfo.dt / 2.0 * statedata["angular acceleration"][i]
+                    (timeinfo.dt / 2.0) * statedata["angular acceleration"][i]
                 statedata["angular acceleration"][i] .= 0.0
             end
         end
@@ -81,7 +81,7 @@ function preinteractionroutine_velocityverlet!(
            length(statedata["modifed acceleration"][i]) > 0
             statedata["modified velocity"][i] .= statedata["velocity"][i]
             statedata["modified acceleration"][i] .+=
-                timeinfo.dt / 2.0 * statedata["modified acceleration"][i]
+                (timeinfo.dt / 2.0) * statedata["modified acceleration"][i]
             statedata["modified acceleration"][i] .= 0.0
             statedata["position"][i] .+= timeinfo.dt * statedata["modified velocity"][i]
         else
@@ -126,7 +126,7 @@ function postinteractionroutine_velocityverlet!(
         end
 
         # update velocity
-        statedata["velocity"][i] .+= timeinfo.dt / 2.0 * statedata["acceleration"][i]
+        statedata["velocity"][i] .+= (timeinfo.dt / 2.0) * statedata["acceleration"][i]
         statedata["acceleration"][i] .= 0.0
 
         # update angular velocity and acceleration
@@ -134,7 +134,7 @@ function postinteractionroutine_velocityverlet!(
             if length(statedata["angular velocity"][i]) > 0 &&
                length(statedata["angular acceleration"][i]) > 0
                 statedata["angular velocity"][i] .+=
-                    timeinfo.dt / 2.0 * statedata["angular acceleration"][i]
+                    (timeinfo.dt / 2.0) * statedata["angular acceleration"][i]
             end
         end
     end

@@ -40,7 +40,7 @@ timeinfo[1] = TimeInfo(
     timeinfo[1].step,
     timeinfo[1].current,
     timeinfo[1].dt,
-    0.05,
+    0.03,
 )
 
 # more data structs

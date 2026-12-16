@@ -103,9 +103,9 @@ function getneighborbinids!(bininfo::BinInfo, binid::Int, neighborbinids::Vector
     (xid, yid, zid) = binidtodimids(bininfo, binid)
 
     # build neighbor ids
-    xrange = max(xid-1, 1):min(xid+1, bininfo.counts[1])
-    yrange = max(yid-1, 1):min(yid+1, bininfo.counts[2])
-    zrange = max(zid-1, 1):min(zid+1, bininfo.counts[3])
+    xrange = max(xid - 1, 1):min(xid + 1, bininfo.counts[1])
+    yrange = max(yid - 1, 1):min(yid + 1, bininfo.counts[2])
+    zrange = max(zid - 1, 1):min(zid + 1, bininfo.counts[3])
 
     count = 1
     for k ∈ zrange
@@ -244,7 +244,7 @@ function particlestobins!(
     totalbins *= bininfo.counts[2]
     totalbins *= bininfo.counts[3]
     if length(bins) < totalbins
-        for i ∈ (length(bins)+1):totalbins
+        for i ∈ (length(bins) + 1):totalbins
             push!(bins, Vector{Int}([]))
         end
     end
@@ -262,9 +262,12 @@ function particlestobins!(
             resize!(binids, numparticles + count)
         end
         for i ∈ 1:numparticles
-            binid = particlepositiontobinid(bininfo, view(r[t], Int((i-1)*3+1):Int(i*3)))
+            binid = particlepositiontobinid(
+                bininfo,
+                view(r[t], Int((i - 1) * 3 + 1):Int(i * 3)),
+            )
             push!(bins[binid], i + count)
-            binids[i+count] = binid
+            binids[i + count] = binid
         end
         count += numparticles
     end
@@ -327,9 +330,9 @@ function typeinfotoids!(
     # map local and type ids to global arrays
     current = 0
     for i ∈ 1:length(typeinfo)
-        particleids[(current+1):(current+typeinfo[i].numparticles)] .=
+        particleids[(current + 1):(current + typeinfo[i].numparticles)] .=
             1:typeinfo[i].numparticles
-        typeids[(current+1):(current+typeinfo[i].numparticles)] .= i
+        typeids[(current + 1):(current + typeinfo[i].numparticles)] .= i
         current += typeinfo[i].numparticles
     end
     return nothing
@@ -426,7 +429,7 @@ function buildpairlist!(
         # particle location
         typeid = typeids[particleindex]
         particleid = particleids[particleindex]
-        r_i = view(r[typeid], ((particleid-1)*3+1):(particleid*3))
+        r_i = view(r[typeid], ((particleid - 1) * 3 + 1):(particleid * 3))
 
         # interaction radius
         radius_i = radius[typeid][particleid]
@@ -447,7 +450,7 @@ function buildpairlist!(
                 # neighbor location
                 neighbortypeid = typeids[neighborindex]
                 neighborid = particleids[neighborindex]
-                r_j = view(r[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3))
+                r_j = view(r[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3))
                 if norm(r_i - r_j) <= radius_i
                     push!(neighborindexes, neighborindex)
                     current += 1
@@ -455,6 +458,6 @@ function buildpairlist!(
             end
         end
     end
-    neighborindexes[numparticles+1] = current
+    neighborindexes[numparticles + 1] = current
     return nothing
 end

@@ -22,6 +22,8 @@ format([
     for_in_replacement = "∈",
     format_docstrings = false,
     separate_kwargs_with_semicolon = true,
+    whitespace_ops_in_indices = true,
+    whitespace_typedefs = true,
 )
 
 # ------------------------------------------------------------------------------

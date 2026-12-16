@@ -149,15 +149,18 @@ function momentumequationneighbors!(
     particleid = particleids[particleindex]
     typeid = typeids[particleindex]
 
-    for i ∈ neighborindexes[particleindex]:(neighborindexes[particleindex+1]-1)
+    for i ∈ neighborindexes[particleindex]:(neighborindexes[particleindex + 1] - 1)
         neighborindex = neighborindexes[i]
         neighborid = particleids[neighborindex]
         neighbortypeid = typeids[neighborindex]
 
         r_ij = SVector(
-            r[neighbortypeid][(neighborid-1)*3+1] - r[typeid][(particleid-1)*3+1],
-            r[neighbortypeid][(neighborid-1)*3+2] - r[typeid][(particleid-1)*3+2],
-            r[neighbortypeid][(neighborid-1)*3+3] - r[typeid][(particleid-1)*3+3],
+            r[neighbortypeid][(neighborid - 1) * 3 + 1] -
+            r[typeid][(particleid - 1) * 3 + 1],
+            r[neighbortypeid][(neighborid - 1) * 3 + 2] -
+            r[typeid][(particleid - 1) * 3 + 2],
+            r[neighbortypeid][(neighborid - 1) * 3 + 3] -
+            r[typeid][(particleid - 1) * 3 + 3],
         )
         absdistance = √(r_ij[1]^2 + r_ij[2]^2 + r_ij[3]^2)
 
@@ -191,7 +194,7 @@ function momentumequationneighbors!(
             p_neighbor,
             speccoeff,
             e_ij,
-            view(a[typeid], ((particleid-1)*3+1):(particleid*3)),
+            view(a[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
         )
 
         # shear forces
@@ -200,8 +203,8 @@ function momentumequationneighbors!(
             momentumformulation,
             ρ[typeid][particleid],
             ρ_neighbor,
-            view(v[typeid], ((particleid-1)*3+1):(particleid*3)),
-            view(v[neighbortypeid], ((neighborid-1)*3+1):(neighborid*3)),
+            view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
+            view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3)),
             dimension + 2,
             μ_dynamic[typeid],
             μ_dynamic[neighbortypeid],
@@ -210,7 +213,7 @@ function momentumequationneighbors!(
             absdistance,
             speccoeff,
             e_ij,
-            view(a[typeid], ((particleid-1)*3+1):(particleid*3)),
+            view(a[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
         )
 
         # transport velocity - TODO

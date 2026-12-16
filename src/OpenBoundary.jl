@@ -53,7 +53,7 @@ function prescribeopenboundarystates_neumann!(
 
     for particleid_i ∈ 1:numparticles
         boundaryid_i = boundaryid[particleid_i]
-        r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
+        r_i = view(r, ((particleid_i - 1) * 3 + 1):(particleid_i * 3))
 
         p[particleid_i] = functions[boundaryid_i](r_i, time, 0)
     end
@@ -92,9 +92,9 @@ function prescribeopenboundarystates_dirichlet!(
 
     for particleid_i ∈ 1:numparticles
         boundaryid_i = boundaryid[particleid_i]
-        r_i = view(r, ((particleid_i-1)*3+1):(particleid_i*3))
+        r_i = view(r, ((particleid_i - 1) * 3 + 1):(particleid_i * 3))
 
-        v[((particleid_i-1)*3+1):(particleid_i*3)] .=
+        v[((particleid_i - 1) * 3 + 1):(particleid_i * 3)] .=
             -functions[boundaryid_i](r_i, time, 0) * normals[boundaryid_i]
     end
     return nothing
@@ -216,7 +216,7 @@ function checkopenboundaryphasechange!(
         numboundaries = length(normals)
 
         for particleid_i ∈ 1:numparticles
-            r_i = view(r[fluidtypeindex], ((particleid_i-1)*3+1):(particleid_i*3))
+            r_i = view(r[fluidtypeindex], ((particleid_i - 1) * 3 + 1):(particleid_i * 3))
 
             for boundaryid_j ∈ 1:numboundaries
                 distancefromplane =
@@ -243,7 +243,10 @@ function checkopenboundaryphasechange!(
 
             for particleid_i ∈ 1:numparticles
                 boundaryid_i = boundaryid[boundarytypeindex][particleid_i]
-                r_i = view(r[boundarytypeindex], ((particleid_i-1)*3+1):(particleid_i*3))
+                r_i = view(
+                    r[boundarytypeindex],
+                    ((particleid_i - 1) * 3 + 1):(particleid_i * 3),
+                )
 
                 distancefromplane =
                     normals[boundaryid_i] ⋅ (r_i .- planepoints[boundaryid_i])

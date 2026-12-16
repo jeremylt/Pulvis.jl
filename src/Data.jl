@@ -205,13 +205,13 @@ function addparticlestatedata!(
                 newstatedata[1:statelength] .= statedata[statename]
             end
             # add new empty vectors
-            for j ∈ (statelength+1):typelength
+            for j ∈ (statelength + 1):typelength
                 newstatedata[j] = PulvisVector{statetype}()
             end
             # and copy to execution space
             statedata[statename] = adapt(
                 PulvisVector,
-                StateData{typelength,PulvisVector{statetype}}(newstatedata),
+                StateData{typelength, PulvisVector{statetype}}(newstatedata),
             )
         end
         # allocate vector only if requested
@@ -293,7 +293,7 @@ function getparticlestatedata(statedata::Dict, statename::String)
     if haskey(statedata, statename)
         return statedata[statename]
     else
-        return StateData{0,PulvisVector{PulvisScalar}}()
+        return StateData{0, PulvisVector{PulvisScalar}}()
     end
 end
 
@@ -377,13 +377,13 @@ function squareparticlestatedata!(
             # copy current pointers
             newstatedata[1:statelength] .= statedata[statename]
             # add new empty vectors
-            for j ∈ (statelength+1):typelength
+            for j ∈ (statelength + 1):typelength
                 newstatedata[j] = PulvisVector{statetype}()
             end
             # and copy to execution space
             statedata[statename] = adapt(
                 PulvisVector,
-                StateData{typelength,PulvisVector{statetype}}(newstatedata),
+                StateData{typelength, PulvisVector{statetype}}(newstatedata),
             )
         end
     end
@@ -512,7 +512,7 @@ function addparticles!(
                 )
             end
             newstatedata = adapt(PulvisVector{statetype}, newdata[statename])
-            statedata[statename][typeindex][(typeinfo[typeindex].numparticles*statedimension+1):((typeinfo[typeindex].numparticles+numparticles)*statedimension)] .=
+            statedata[statename][typeindex][(typeinfo[typeindex].numparticles * statedimension + 1):((typeinfo[typeindex].numparticles + numparticles) * statedimension)] .=
                 newstatedata
         end
     end
@@ -634,8 +634,8 @@ function removeparticles!(
         # drop the target particles in the target type
         for id ∈ particleids
             if id*statedimension < length(statedata[statename][typeindex])
-                statedata[statename][typeindex][((id-1)*statedimension+1):((numparticles-1)*statedimension)] .=
-                    statedata[statename][typeindex][((id*statedimension)+1):(numparticles*statedimension)]
+                statedata[statename][typeindex][((id - 1) * statedimension + 1):((numparticles - 1) * statedimension)] .=
+                    statedata[statename][typeindex][((id * statedimension) + 1):(numparticles * statedimension)]
             end
             numparticles -= 1
         end
@@ -808,7 +808,10 @@ function copyparticles!(
         if !haskey(indices, statedimension)
             indices[statedimension] = reduce(
                 vcat,
-                [((i-1)*statedimension+1):(i*statedimension) for i ∈ particleidstocopy],
+                [
+                    ((i - 1) * statedimension + 1):(i * statedimension) for
+                    i ∈ particleidstocopy
+                ],
             )
         end
     end
@@ -839,10 +842,10 @@ function copyparticles!(
             )
         end
         if statename == "boundary id"
-            statedata[statename][typeindexdestination][(numparticlesdestination*statedimension+1):((numparticlesdestination+numparticlestomove)*statedimension)] .=
+            statedata[statename][typeindexdestination][(numparticlesdestination * statedimension + 1):((numparticlesdestination + numparticlestomove) * statedimension)] .=
                 statedata[statename][typeindexdestination][numparticlesdestination]
         else
-            statedata[statename][typeindexdestination][(numparticlesdestination*statedimension+1):((numparticlesdestination+numparticlestomove)*statedimension)] =
+            statedata[statename][typeindexdestination][(numparticlesdestination * statedimension + 1):((numparticlesdestination + numparticlestomove) * statedimension)] =
                 statedata[statename][typeindexsource][indices[statedimension]]
         end
     end

@@ -7,7 +7,7 @@
 PulvisScalar = Float64
 StateData = SVector
 PulvisHostVector{T} = Vector{T}
-PulvisCuVector{T} = CuVector{T,CUDA.UnifiedMemory}
+PulvisCuVector{T} = CuVector{T, CUDA.UnifiedMemory}
 PulvisVector = PulvisCuVector
 
 # simulation data structs

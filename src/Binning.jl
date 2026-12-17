@@ -212,7 +212,7 @@ r = StateData{2}([[0.0, 1.5, 2.5, 0.0, 1.0, 2.0], [1.0, 3.0, 5.0]])
 Pulvis.particlestobins!(bininfo, typeinfo, r, bins, binids)
 
 # verify
-@assert bins == [[1, 2], [], [], [], [], [3]]
+@assert bins == [[1, 2], [0], [0], [0], [0], [3]]
 @assert binids == [1, 1, 6]
 
 # new particle locations
@@ -225,7 +225,7 @@ r = StateData{2}([[0.0, 2.5, 2.5, 0.0, 1.0, 2.0, 0.5, 2.0, 3.5], [1.0, 3.0, 5.0]
 Pulvis.particlestobins!(bininfo, typeinfo, r, bins, binids)
 
 # verify
-@assert bins == [[2], [1], [3], [], [], [4]]
+@assert bins == [[2, 0], [1], [3], [0], [0], [4]]
 @assert binids == [2, 1, 3, 6]
 
 # output
@@ -245,17 +245,18 @@ function particlestobins!(
     totalbins *= bininfo.counts[3]
     if length(bins) < totalbins
         for i ∈ (length(bins) + 1):totalbins
-            push!(bins, Vector{Int}([]))
+            push!(bins, Vector{Int}([0]))
         end
     end
 
     # clear old data
     for i ∈ 1:totalbins
-        empty!(bins[i])
+        bins[i] .= 0
     end
 
     # populate bins
     count = 0
+    bincounts = zeros(Int, length(bins))
     for t ∈ 1:length(r)
         numparticles = typeinfo[t].numparticles
         if length(binids) < length(r[t]) / 3 + count
@@ -266,7 +267,12 @@ function particlestobins!(
                 bininfo,
                 view(r[t], Int((i - 1) * 3 + 1):Int(i * 3)),
             )
-            push!(bins[binid], i + count)
+            if length(bins[binid]) < bincounts[binid] + 1
+                resize!(bins[binid], Int(ceil((bincounts[binid] + 1) * 1.2)))
+                bins[binid][(bincounts[binid] + 1):end] .= 0
+            end
+            bins[binid][bincounts[binid] + 1] = i + count
+            bincounts[binid] += 1
             binids[i + count] = binid
         end
         count += numparticles
@@ -390,7 +396,7 @@ Pulvis.buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighb
 @assert typeids == [1, 1, 1, 2]
 #                           --- offsets ---  -- neighbors --
 #                                           |  1  |  2  | 4|
-@assert neighborindexes == [6, 8, 10, 10, 11, 2, 3, 1, 3, 3]
+@assert neighborindexes[1:10] == [6, 8, 10, 10, 11, 2, 3, 1, 3, 3]
 
 # output
 
@@ -416,7 +422,11 @@ function buildpairlist!(
     particlestobins!(bininfo, typeinfo, r, bins, binids)
 
     # compute neighbors
-    resize!(neighborindexes, numparticles + 1)
+    neighborindexessize = length(neighborindexes)
+    if length(neighborindexes) < numparticles + 1
+        resize!(neighborindexes, numparticles + 1 + numparticles * length(bins[1]) * 3^3)
+    end
+    neighborindexessize = length(neighborindexes)
     neighborbinids::Array{Int} = []
     resize!(neighborbinids, 3^3 + 1)
 
@@ -443,7 +453,7 @@ function buildpairlist!(
             end
             # check each neighbor in bin
             for neighborindex ∈ bins[neighborbin]
-                if neighborindex == particleindex
+                if neighborindex == particleindex || neighborindex == 0
                     continue
                 end
 
@@ -452,7 +462,11 @@ function buildpairlist!(
                 neighborid = particleids[neighborindex]
                 r_j = view(r[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3))
                 if norm(r_i - r_j) <= radius_i
-                    push!(neighborindexes, neighborindex)
+                    if neighborindexessize < current
+                        resize!(neighborindexes, Int(ceil(neighborindexessize * 1.2)))
+                        neighborindexessize = length(neighborindexes)
+                    end
+                    neighborindexes[current] = neighborindex
                     current += 1
                 end
             end

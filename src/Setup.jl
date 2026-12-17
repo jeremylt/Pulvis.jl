@@ -346,16 +346,6 @@ function generateinitialparticles!(
     empty!(timeinfo)
     push!(timeinfo, TimeInfo(currenttime, dt, finaltime, 0, -1, 0.0))
 
-    # bin info
-    corners =
-        [parse(Float64, p) for p ∈ split(data["BINNING STRATEGY"]["DOMAINBOUNDINGBOX"])]
-    upper = corners[4:6]
-    lower = corners[1:3]
-    width = data["BINNING STRATEGY"]["BIN_SIZE_LOWER_BOUND"] * 1.5
-    counts = Array{Int}(ceil.((upper - lower) / width))
-    empty!(bininfo)
-    push!(bininfo, BinInfo(lower, upper, width, counts))
-
     # type info
     # -- particle types
     typenamesfourc =
@@ -451,6 +441,16 @@ function generateinitialparticles!(
     materialdata["artificial viscosity"] = μ_artificial
     c .= .√(k_bulk ./ ρ_0)
     materialdata["speed of sound"] = c
+
+    # bin info
+    corners =
+        [parse(Float64, p) for p ∈ split(data["BINNING STRATEGY"]["DOMAINBOUNDINGBOX"])]
+    upper = corners[4:6]
+    lower = corners[1:3]
+    width = max(data["BINNING STRATEGY"]["BIN_SIZE_LOWER_BOUND"] * 1.5, maximum(radius_0))
+    counts = Array{Int}(ceil.((upper - lower) / width))
+    empty!(bininfo)
+    push!(bininfo, BinInfo(lower, upper, width, counts))
 
     # particle data
     # -- allocate memory

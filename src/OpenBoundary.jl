@@ -238,11 +238,13 @@ function checkopenboundaryphasechange!(
                     normals[boundaryid_j][2] * (r_i[2] - planepoints[boundaryid_j][2]) +
                     normals[boundaryid_j][3] * (r_i[3] - planepoints[boundaryid_j][3])
                 if distancefromplane > 0.0
-                    if boundaryid_j > neumanncount
-                        push!(particlestomovetodirichletboundary, particleid_i)
-                    else
+                    # TODO - mark boundary id to support multiple open boundaries of a type
+                    if boundaryid_j <= neumanncount
                         push!(particlestomovetoneumannboundary, particleid_i)
+                    else
+                        push!(particlestomovetodirichletboundary, particleid_i)
                     end
+                    break
                 end
             end
         end

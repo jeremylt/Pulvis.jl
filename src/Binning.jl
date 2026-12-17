@@ -461,7 +461,8 @@ function buildpairlist!(
                 neighbortypeid = typeids[neighborindex]
                 neighborid = particleids[neighborindex]
                 r_j = view(r[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3))
-                if norm(r_i - r_j) <= radius_i
+                if √((r_i[1] - r_j[1])^2 + (r_i[2] - r_j[2])^2 + (r_i[3] - r_j[3])^2) <=
+                   radius_i
                     if neighborindexessize < current
                         resize!(neighborindexes, Int(ceil(neighborindexessize * 1.2)))
                         neighborindexessize = length(neighborindexes)

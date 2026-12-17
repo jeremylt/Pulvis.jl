@@ -125,15 +125,21 @@ function preparetimestep!(
     stepssincepairlistrebuild = timeinfo[1].stepssincepairlistrebuild
     if stepssincepairlistrebuild == -1 ||
        stepssincepairlistrebuild >= 5 ||
-       bininfo.width / v_max < stepssincepairlistrebuild + 1
+       bininfo.width / (v_max * timeinfo[1].dt) < stepssincepairlistrebuild + 1
         stepssincepairlistrebuild = 0
         v_max = 0.0
     else
         stepssincepairlistrebuild += 1
     end
 
+    # compute new time
+    newtime =
+        (timeinfo[1].current + timeinfo[1].dt < timeinfo[1].final) ?
+        timeinfo[1].current + timeinfo[1].dt : timeinfo[1].final
+
+    # rebuild time object
     timeinfo[1] = TimeInfo(
-        timeinfo[1].current + timeinfo[1].dt,
+        newtime,
         timeinfo[1].dt,
         timeinfo[1].final,
         timeinfo[1].step + 1,

@@ -49,6 +49,8 @@ function computedensity_cpu!(
     m::StateData,
     ρ::StateData,
 )
+    # count fluid particles
+    # note - phase 1 is always index 1, phase 2 (if present) is always index 2
     numfluidparticles = 0
     if typeinfo[1].name == "fluid, phase 1"
         numfluidparticles += typeinfo[1].numparticles
@@ -136,6 +138,8 @@ function computepressure_cpu!(
     exponent::Array{Int},
     p::StateData,
 )
+    # count fluid particles
+    # note - phase 1 is always index 1, phase 2 (if present) is always index 2
     numfluidparticles = 0
     if typeinfo[1].name == "fluid, phase 1"
         numfluidparticles += typeinfo[1].numparticles
@@ -241,6 +245,8 @@ function computeforces_cpu!(
     v_modified::StateData,
     a_modified::StateData,
 )
+    # count fluid particles
+    # note - phase 1 is always index 1, phase 2 (if present) is always index 2
     numfluidparticles = 0
     if typeinfo[1].name == "fluid, phase 1"
         numfluidparticles += typeinfo[1].numparticles

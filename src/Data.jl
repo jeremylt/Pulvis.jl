@@ -640,11 +640,14 @@ function removeparticles!(
             numparticles -= 1
         end
     end
+
     # finally decrease particle count
     typeinfo[typeindex] = TypeInfo(
         typeinfo[typeindex].name,
         typeinfo[typeindex].numparticles - length(particleids),
     )
+
+    # cleanup
     empty!(particleids)
     return nothing
 end
@@ -799,7 +802,6 @@ function copyparticles!(
     if typeindexdestination == nothing
         error("Destination type not known")
     end
-    sort(particleidstocopy)
 
     # indices to copy
     indices = Dict()
@@ -809,14 +811,15 @@ function copyparticles!(
             indices[statedimension] = reduce(
                 vcat,
                 [
-                    ((i - 1) * statedimension + 1):(i * statedimension) for
-                    i ∈ particleidstocopy
+                    ((j - 1) * statedimension + 1):(j * statedimension) for
+                    j ∈ particleidstocopy
                 ],
             )
         end
     end
 
     # loop over all states
+    numparticlesdestination = typeinfo[typeindexdestination].numparticles
     numparticlestomove = length(particleidstocopy)
     for i ∈ 1:length(stateinfo)
         # setup
@@ -825,15 +828,11 @@ function copyparticles!(
         statename = stateinfo[i].name
 
         # check size
-        if (
-            length(statedata[statename][typeindexsource]) == 0 ||
-            length(statedata[statename][typeindexdestination]) == 0
-        ) && statename != "boundary id"
+        if length(statedata[statename][typeindexdestination]) == 0
             continue
         end
 
         # resize if needed
-        numparticlesdestination = typeinfo[typeindexdestination].numparticles
         if length(statedata[statename][typeindexdestination]) <
            ((numparticlesdestination + numparticlestomove) * statedimension)
             resize!(
@@ -842,20 +841,24 @@ function copyparticles!(
             )
         end
         if statename == "boundary id"
-            statedata[statename][typeindexdestination][(numparticlesdestination * statedimension + 1):((numparticlesdestination + numparticlestomove) * statedimension)] .=
-                statedata[statename][typeindexdestination][numparticlesdestination]
+            statedata["boundary id"][typeindexdestination][(numparticlesdestination * statedimension + 1):((numparticlesdestination + numparticlestomove) * statedimension)] .=
+                statedata["boundary id"][typeindexdestination][numparticlesdestination]
         else
-            statedata[statename][typeindexdestination][(numparticlesdestination * statedimension + 1):((numparticlesdestination + numparticlestomove) * statedimension)] =
+            statedata[statename][typeindexdestination][(numparticlesdestination * statedimension + 1):((numparticlesdestination + numparticlestomove) * statedimension)] .=
                 statedata[statename][typeindexsource][indices[statedimension]]
         end
     end
+
     # mark particles to remove
     append!(particleidstoremove, particleidstocopy)
+
     # finally increase particle count
     typeinfo[typeindexdestination] = TypeInfo(
         typeinfo[typeindexdestination].name,
         typeinfo[typeindexdestination].numparticles + length(particleidstocopy),
     )
+
+    # cleanup
     empty!(particleidstocopy)
     return nothing
 end

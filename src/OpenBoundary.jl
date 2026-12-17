@@ -245,6 +245,8 @@ function checkopenboundaryphasechange!(
                         push!(particlestomovetodirichletboundary, particleid_i)
                     end
                     break
+                else
+                    continue
                 end
             end
         end
@@ -280,25 +282,25 @@ function checkopenboundaryphasechange!(
                     push!(particlestoremoveboundary, particleid_i)
                 end
             end
-        end
 
-        # move boundary particles
-        copyparticles!(
-            boundaryname,
-            "fluid, phase 1",
-            particlestomovetofluid,
-            particlestoremoveboundary,
-            typeinfo,
-            stateinfo,
-            statedata,
-        )
-        removeparticles!(
-            boundaryname,
-            particlestoremoveboundary,
-            typeinfo,
-            stateinfo,
-            statedata,
-        )
+            # move boundary particles
+            copyparticles!(
+                boundaryname,
+                "fluid, phase 1",
+                particlestomovetofluid,
+                particlestoremoveboundary,
+                typeinfo,
+                stateinfo,
+                statedata,
+            )
+            removeparticles!(
+                boundaryname,
+                particlestoremoveboundary,
+                typeinfo,
+                stateinfo,
+                statedata,
+            )
+        end
     end
 
     # move fluid particles

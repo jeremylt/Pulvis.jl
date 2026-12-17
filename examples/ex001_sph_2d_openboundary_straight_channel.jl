@@ -43,6 +43,7 @@ timeinfo[1] = TimeInfo(
     timeinfo[1].step,
     timeinfo[1].stepssincepairlistrebuild,
     timeinfo[1].v_max,
+    timeinfo[1].checkphasechange,
 )
 
 # more data structs

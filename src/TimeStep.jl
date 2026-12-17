@@ -123,13 +123,24 @@ function preparetimestep!(
     # check for rebuild
     v_max = max(timeinfo[1].v_max, maximum(norm.(statedata["velocity"], Inf)))
     stepssincepairlistrebuild = timeinfo[1].stepssincepairlistrebuild
+    checkedphasechange = timeinfo[1].checkphasechange
+    maxstepsbeforerebuild = 5
     if stepssincepairlistrebuild == -1 ||
-       stepssincepairlistrebuild >= 5 ||
-       bininfo.width / (v_max * timeinfo[1].dt) < stepssincepairlistrebuild + 1
+       checkedphasechange ||
+       stepssincepairlistrebuild == maxstepsbeforerebuild + 1 ||
+       bininfo.width / (v_max * timeinfo[1].dt) < stepssincepairlistrebuild + 2
         stepssincepairlistrebuild = 0
         v_max = 0.0
     else
         stepssincepairlistrebuild += 1
+    end
+    checkphasechange = true
+    if stepssincepairlistrebuild == -1 ||
+       stepssincepairlistrebuild == maxstepsbeforerebuild ||
+       bininfo.width / (v_max * timeinfo[1].dt) < stepssincepairlistrebuild + 1
+        checkphasechange = true
+    else
+        checkphasechange = false
     end
 
     # compute new time
@@ -145,6 +156,7 @@ function preparetimestep!(
         timeinfo[1].step + 1,
         stepssincepairlistrebuild,
         v_max,
+        checkphasechange,
     )
     return nothing
 end

@@ -224,12 +224,12 @@ function postevaluatetimestep_SPH!(
     statedata::Dict,
 )
     # boundaries
-    if timeinfo.stepssincepairlistrebuild == 0
+    if timeinfo.checkphasechange == 0
         checkopenboundaryphasechange!(boundarydata, typeinfo, stateinfo, statedata)
-    end
 
-    # standard phase change - TODO
-    # evaluatephasechange!(typeinfo, stateinfo, statedata)
+        # standard phase change - TODO
+        # evaluatephasechange!(typeinfo, stateinfo, statedata)
+    end
 
     # peridynamics - TODO
     # evaluatedamage(typeinfo, stateinfo, statedata)

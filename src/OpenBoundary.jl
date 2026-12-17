@@ -224,7 +224,7 @@ function checkopenboundaryphasechange!(
     particlestomovetoneumannboundary::Vector{Int} = []
 
     # fluid particles to move
-    fluidtypeindex = findfirst(t -> t.name == "fluid, phase 1", typeinfo)
+    fluidtypeindex = typeinfo[1].name == "fluid, phase 1" ? 1 : nothing
     if fluidtypeindex != nothing
         numparticles = typeinfo[fluidtypeindex].numparticles
         numboundaries = length(normals)

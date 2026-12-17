@@ -344,7 +344,7 @@ function generateinitialparticles!(
     dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
     finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
     empty!(timeinfo)
-    push!(timeinfo, TimeInfo(currenttime, dt, finaltime, 0, -1, 0.0))
+    push!(timeinfo, TimeInfo(currenttime, dt, finaltime, 0, -1, 0.0, true))
 
     # type info
     # -- particle types

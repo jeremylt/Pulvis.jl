@@ -26,6 +26,7 @@ struct TimeInfo
     step::Int
     stepssincepairlistrebuild::Int
     v_max::PulvisScalar
+    checkphasechange::Bool
 end
 
 struct TypeInfo

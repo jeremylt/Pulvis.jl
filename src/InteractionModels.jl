@@ -9,7 +9,7 @@ include("InteractionModels/SmoothedParticleHydrodynamics.jl")
 @inline function preevaluatetimestep!(
     interactionmodel::InteractionModel.Type,
     bininfo::BinInfo,
-    time::PulvisScalar,
+    timeinfo::TimeInfo,
     boundarydata::Dict,
     typeinfo::AbstractArray{TypeInfo},
     stateinfo::AbstractArray{StateInfo},
@@ -21,7 +21,7 @@ include("InteractionModels/SmoothedParticleHydrodynamics.jl")
     if interactionmodel == InteractionModel.SPH
         return preevaluatetimestep_SPH!(
             bininfo,
-            time,
+            timeinfo,
             boundarydata,
             typeinfo,
             stateinfo,
@@ -71,12 +71,19 @@ end
 @inline function postevaluatetimestep!(
     interactionmodel::InteractionModel.Type,
     boundarydata::Dict,
+    timeinfo::TimeInfo,
     typeinfo::AbstractArray{TypeInfo},
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     if interactionmodel == InteractionModel.SPH
-        return postevaluatetimestep_SPH!(boundarydata, typeinfo, stateinfo, statedata)
+        return postevaluatetimestep_SPH!(
+            boundarydata,
+            timeinfo,
+            typeinfo,
+            stateinfo,
+            statedata,
+        )
     else
         error("Discrete element method not yet implemented")
     end

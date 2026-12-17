@@ -468,7 +468,7 @@ Pulvis.modifiedvelocitycontribution!(
     v_j,
     speccoeff,
     e_ij,
-    a_modified,
+    a_modified;
     v_modified_i = v_modified_i,
     v_modified_j = v_modified_j,
 )

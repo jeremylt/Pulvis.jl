@@ -447,9 +447,9 @@ Pulvis.addparticles!("foo", 1, newdata, typeinfo, stateinfo, statedata)
 # verify
 @assert typeinfo[1].numparticles == 4
 @assert length(statedata["baz"][1]) == 8
-@assert Vector(statedata["baz"][1])[(end-1):end] ≈ newdata["baz"]
+@assert Vector(statedata["baz"][1])[(end - 1):end] ≈ newdata["baz"]
 @assert length(statedata["quux"][1]) == 12
-@assert Vector(statedata["quux"][1])[(end-2):end] ≈ newdata["quux"]
+@assert Vector(statedata["quux"][1])[(end - 2):end] ≈ newdata["quux"]
 
 # verify
 @assert typeinfo[2].numparticles == 4
@@ -464,7 +464,7 @@ Pulvis.addparticles!("bar", 2, newdata, typeinfo, stateinfo, statedata)
 # verify
 @assert typeinfo[2].numparticles == 6
 @assert length(statedata["baz"][2]) == 12
-@assert Vector(statedata["baz"][2])[(end-3):end] ≈ newdata["baz"]
+@assert Vector(statedata["baz"][2])[(end - 3):end] ≈ newdata["baz"]
 @assert length(statedata["quux"][2]) == 0
 
 # output

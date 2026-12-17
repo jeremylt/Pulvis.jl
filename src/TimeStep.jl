@@ -52,13 +52,13 @@ function timeloop!(
 )
     while timeinfo[1].current < timeinfo[1].final
         # counter and print header
-        preparetimestep!(timeinfo)
+        preparetimestep!(timeinfo, bininfo, statedata)
 
         # pre time step routines
         preevaluatetimestep!(
             settings.interactionmodel,
             bininfo,
-            timeinfo[1].current,
+            timeinfo[1],
             boundarydata,
             typeinfo,
             stateinfo,
@@ -85,6 +85,7 @@ function timeloop!(
         postevaluatetimestep!(
             settings.interactionmodel,
             boundarydata,
+            timeinfo[1],
             typeinfo,
             stateinfo,
             statedata,
@@ -99,7 +100,7 @@ end
 
 """
 ```julia
-preparetimestep(timeinfo)
+preparetimestep(timeinfo, bininfo, statedata)
 ```
 
 Update current time and step number for current time step
@@ -107,17 +108,37 @@ Update current time and step number for current time step
 # Arguments:
 
   - `timeinfo::Array{TimeInfo}`: input/output array with time object
+  - `bininfo::BinInfo`:          info about background bin layout
+  - `statedata::Dict`:           input/output dictionary of particle state data arrays
 
 # Returns:
 
   - nothing
 """
-function preparetimestep!(timeinfo::AbstractArray{TimeInfo})
+function preparetimestep!(
+    timeinfo::AbstractArray{TimeInfo},
+    bininfo::BinInfo,
+    statedata::Dict,
+)
+    # check for rebuild
+    v_max = max(timeinfo[1].v_max, maximum(norm.(statedata["velocity"], Inf)))
+    stepssincepairlistrebuild = timeinfo[1].stepssincepairlistrebuild
+    if stepssincepairlistrebuild == -1 ||
+       stepssincepairlistrebuild >= 5 ||
+       bininfo.width / v_max < stepssincepairlistrebuild + 1
+        stepssincepairlistrebuild = 0
+        v_max = 0.0
+    else
+        stepssincepairlistrebuild += 1
+    end
+
     timeinfo[1] = TimeInfo(
-        timeinfo[1].step + 1,
         timeinfo[1].current + timeinfo[1].dt,
         timeinfo[1].dt,
         timeinfo[1].final,
+        timeinfo[1].step + 1,
+        stepssincepairlistrebuild,
+        v_max,
     )
     return nothing
 end
@@ -142,7 +163,7 @@ Integrate the time step, using the selected interaction model and performing any
 # Arguments:
 
   - `settings::PulvisSettings`:    Pulvis object
-  - `timeinfo::Array{TimeInfo}`:   input/output array with time object
+  - `timeinfo::TimeInfo`:          time object
   - `particleids::Array{Int}`:     input array of local particle ids by type
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes

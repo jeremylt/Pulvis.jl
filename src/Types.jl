@@ -20,10 +20,12 @@ struct BinInfo
 end
 
 struct TimeInfo
-    step::Int
     current::PulvisScalar
     dt::PulvisScalar
     final::PulvisScalar
+    step::Int
+    stepssincepairlistrebuild::Int
+    v_max::PulvisScalar
 end
 
 struct TypeInfo

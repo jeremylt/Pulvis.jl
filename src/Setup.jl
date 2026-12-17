@@ -167,7 +167,7 @@ generateinitialparticles!(
     materialdata,
     stateinfo,
     statedata;
-    usedevice
+    usedevice,
 )
 ```
 
@@ -227,11 +227,13 @@ Pulvis.generateinitialparticles!(
 @assert counts == [6, 4, 1]
 
 # -- time
-(; step, current, dt, final) = timeinfo[1]
+(; current, dt, final, step, stepssincepairlistrebuild, v_max) = timeinfo[1]
 @assert step == 0
 @assert current == 0.0
 @assert dt ≈ 0.01
 @assert final ≈ 50.0
+@assert stepssincepairlistrebuild == -1
+@assert v_max ≈ 0.0
 
 # -- boundary data
 @assert length(boundarydata) == 6
@@ -342,7 +344,7 @@ function generateinitialparticles!(
     dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
     finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
     empty!(timeinfo)
-    push!(timeinfo, TimeInfo(0, currenttime, dt, finaltime))
+    push!(timeinfo, TimeInfo(currenttime, dt, finaltime, 0, -1, 0.0))
 
     # bin info
     corners =
@@ -550,7 +552,7 @@ function generateinitialparticles!(
             # note: Update if more than 999 boundaries become supported
             functionsource =
                 "function boundaryfunction_$(@sprintf("%03d", functionindex))_$(string(uuid1())[1:8])(\n" *
-                "    r,\n    t::PulvisScalar,\n    comp::Int,\n)\n" *
+                "    r::AbstractArray{PulvisScalar},\n    t::PulvisScalar,\n    comp::Int,\n)\n" *
                 "    x = r[1]\n    y = r[2]\n    z = r[3]\n    " *
                 functiondata[2]["NAME"] *
                 " = " *

@@ -5,7 +5,6 @@
 """
 ```julia
 preevaluatetimestep!(
-    interactionmodel,
     bininfo,
     time,
     boundarydata,
@@ -22,16 +21,15 @@ Prepare for timestep; apply the open boundary conditions, update local particle 
 
 # Arguments:
 
-  - `interactionmodel::InteractionModel.Type`: interaction model type
-  - `bininfo::BinInfo`:                        info about background bin layout
-  - `time::PulvisScalar`:                      current solver time
-  - `boundarydata::Dict`:                      input/output dictionary of open boundary parameters and functions
-  - `typeinfo::Array{TypeInfo}`:               input array of particle type information
-  - `stateinfo::Array{StateInfo}`:             input array of particle state information
-  - `statedata::Dict`:                         input/output dictionary of particle state data arrays
-  - `particleids::Array{Int}`:                 input/output array of local particle ids by type
-  - `typeids::Array{Int}`:                     input/output array of particle type ids
-  - `neighborindexes::Array{Int}`:             input/output array of neighbor particle global indexes
+  - `bininfo::BinInfo`:            info about background bin layout
+  - `timeinfo::TimeInfo`:          time object
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
+  - `typeinfo::Array{TypeInfo}`:   input array of particle type information
+  - `stateinfo::Array{StateInfo}`: input array of particle state information
+  - `statedata::Dict`:             input/output dictionary of particle state data arrays
+  - `particleids::Array{Int}`:     input/output array of local particle ids by type
+  - `typeids::Array{Int}`:         input/output array of particle type ids
+  - `neighborindexes::Array{Int}`: input/output array of neighbor particle global indexes
 
 # Returns:
 
@@ -39,7 +37,7 @@ Prepare for timestep; apply the open boundary conditions, update local particle 
 """
 function preevaluatetimestep_SPH!(
     bininfo::BinInfo,
-    time::PulvisScalar,
+    timeinfo::TimeInfo,
     boundarydata::Dict,
     typeinfo::AbstractArray{TypeInfo},
     stateinfo::AbstractArray{StateInfo},
@@ -56,10 +54,20 @@ function preevaluatetimestep_SPH!(
     p = getparticlestatedata(statedata, "pressure")
 
     # open boundaries
-    prescribeopenboundarystates!(time, boundarydata, typeinfo, boundaryid, r, v, p)
+    prescribeopenboundarystates!(
+        timeinfo.current,
+        boundarydata,
+        typeinfo,
+        boundaryid,
+        r,
+        v,
+        p,
+    )
 
     # build pair list
-    buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighborindexes)
+    if timeinfo.stepssincepairlistrebuild == 0
+        buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighborindexes)
+    end
     return nothing
 end
 
@@ -191,18 +199,18 @@ end
 
 """
 ```julia
-postevaluatetimestep!(interactionmodel, boundarydata, typeinfo, stateinfo, statedata)
+postevaluatetimestep!(boundarydata, timeinfo, typeinfo, stateinfo, statedata)
 ```
 
 Conclude time step; check boundary phase changes, evaluate peridynamic damage, etc
 
 # Arguments:
 
-  - `interactionmodel::InteractionModel.Type`: interaction model type
-  - `boundarydata::Dict`:                      input/output dictionary of open boundary parameters and functions
-  - `typeinfo::Array{TypeInfo}`:               input/output array of particle type information
-  - `stateinfo::Array{StateInfo}`:             input array of particle state information
-  - `statedata::Dict`:                         input/output dictionary of particle state data arrays
+  - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
+  - `timeinfo::TimeInfo`:          time object
+  - `typeinfo::Array{TypeInfo}`:   input/output array of particle type information
+  - `stateinfo::Array{StateInfo}`: input array of particle state information
+  - `statedata::Dict`:             input/output dictionary of particle state data arrays
 
 # Returns:
 
@@ -210,12 +218,15 @@ Conclude time step; check boundary phase changes, evaluate peridynamic damage, e
 """
 function postevaluatetimestep_SPH!(
     boundarydata::Dict,
+    timeinfo::TimeInfo,
     typeinfo::AbstractArray{TypeInfo},
     stateinfo::AbstractArray{StateInfo},
     statedata::Dict,
 )
     # boundaries
-    checkopenboundaryphasechange!(boundarydata, typeinfo, stateinfo, statedata)
+    if timeinfo.stepssincepairlistrebuild == 0
+        checkopenboundaryphasechange!(boundarydata, typeinfo, stateinfo, statedata)
+    end
 
     # standard phase change - TODO
     # evaluatephasechange!(typeinfo, stateinfo, statedata)

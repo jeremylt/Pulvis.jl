@@ -36,7 +36,14 @@ pulvissettings = pulvissetup!(
 pulvissetinitialstates!(boundarydata, typeinfo, materialdata, statedata)
 
 # override final time
-timeinfo[1] = TimeInfo(timeinfo[1].step, timeinfo[1].current, timeinfo[1].dt, 0.03)
+timeinfo[1] = TimeInfo(
+    timeinfo[1].current,
+    timeinfo[1].dt,
+    0.03,
+    timeinfo[1].step,
+    timeinfo[1].stepssincepairlistrebuild,
+    timeinfo[1].v_max,
+)
 
 # more data structs
 particleids::PulvisVector{Int} = []

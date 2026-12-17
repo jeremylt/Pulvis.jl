@@ -111,13 +111,13 @@ Pulvis.momentumequationneighbors!(
 )
 
 # verify
-@assert a[typeids[particleindex]][((particleids[particleindex]-1)*3+1):(particleids[particleindex]*3)] ≈
+@assert a[typeids[particleindex]][((particleids[particleindex] - 1) * 3 + 1):(particleids[particleindex] * 3)] ≈
         [919.5214345609768, 1316.9243232702154, 0.0]
 neighborindex = neighborindexes[3]
-@assert a[typeids[neighborindex]][((particleids[neighborindex]-1)*3+1):(particleids[neighborindex]*3)] ≈
+@assert a[typeids[neighborindex]][((particleids[neighborindex] - 1) * 3 + 1):(particleids[neighborindex] * 3)] ≈
         [0.0, 0.0, 0.0]
 neighborindex = neighborindexes[4]
-@assert a[typeids[neighborindex]][((particleids[neighborindex]-1)*3+1):(particleids[neighborindex]*3)] ≈
+@assert a[typeids[neighborindex]][((particleids[neighborindex] - 1) * 3 + 1):(particleids[neighborindex] * 3)] ≈
         [0.0, 0.0, 0.0]
 
 # output

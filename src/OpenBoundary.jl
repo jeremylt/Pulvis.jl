@@ -11,15 +11,19 @@ Default boundary function
 
 # Arguments:
 
-  - `r::PulvisScalar`:    position
-  - `t::PulvisScalar`:    current solver time
-  - `comp::PulvisScalar`: component id
+  - `r::Array{PulvisScalar}`: position
+  - `t::PulvisScalar`:        current solver time
+  - `comp::Int`:              component id
 
 # Returns:
 
   - 0
 """
-function boundaryfunction_default(r, t::PulvisScalar, comp::Int)
+function boundaryfunction_default(
+    r::AbstractArray{PulvisScalar},
+    t::PulvisScalar,
+    comp::Int,
+)
     return 0
 end
 
@@ -62,7 +66,15 @@ end
 
 """
 ```julia
-prescribeopenboundarystates_dirichlet!(time, functions, normals, numparticles, boundaryid, r, v)
+prescribeopenboundarystates_dirichlet!(
+    time,
+    functions,
+    normals,
+    numparticles,
+    boundaryid,
+    r,
+    v,
+)
 ```
 
 Set values of boundary particles based upon prescribed boundary functions

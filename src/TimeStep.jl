@@ -125,10 +125,7 @@ function preparetimestep!(
     stepssincepairlistrebuild = timeinfo[1].stepssincepairlistrebuild
     checkedphasechange = timeinfo[1].checkphasechange
     maxstepsbeforerebuild = 5
-    if stepssincepairlistrebuild == -1 ||
-       checkedphasechange ||
-       stepssincepairlistrebuild == maxstepsbeforerebuild + 1 ||
-       bininfo.width / (v_max * timeinfo[1].dt) < stepssincepairlistrebuild + 2
+    if stepssincepairlistrebuild == -1 || checkedphasechange
         stepssincepairlistrebuild = 0
         v_max = 0.0
     else
@@ -137,7 +134,7 @@ function preparetimestep!(
     checkphasechange = true
     if stepssincepairlistrebuild == -1 ||
        stepssincepairlistrebuild == maxstepsbeforerebuild ||
-       bininfo.width / (v_max * timeinfo[1].dt) < stepssincepairlistrebuild + 1
+       bininfo.width < (stepssincepairlistrebuild + 1) * (v_max * timeinfo[1].dt / 2.0)
         checkphasechange = true
     else
         checkphasechange = false

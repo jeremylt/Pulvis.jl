@@ -111,7 +111,7 @@ function pressuregradient_Adami!(
     e_ij::AbstractArray{PulvisScalar},
     a::AbstractArray{PulvisScalar},
 )
-    a .+= -(ρ_i * p_j + ρ_j * p_i) / (ρ_i + ρ_j) * speccoeff * e_ij
+    a .+= -((ρ_i * p_j + ρ_j * p_i) / (ρ_i + ρ_j)) * speccoeff * e_ij
     return nothing
 end
 

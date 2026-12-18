@@ -363,9 +363,9 @@ function squareparticlestatedata!(
     typelength = length(typeinfo)
 
     # check all states
-    for i ∈ 1:length(stateinfo)
-        statename = stateinfo[i].name
-        statetype = stateinfo[i].type
+    for stateid ∈ 1:length(stateinfo)
+        statename = stateinfo[stateid].name
+        statetype = stateinfo[stateid].type
         hasstate = haskey(statedata, statename)
         statelength = hasstate ? length(statedata[statename]) : 0
 
@@ -486,11 +486,11 @@ function addparticles!(
     end
 
     # loop over all states
-    for i ∈ 1:length(stateinfo)
+    for stateid ∈ 1:length(stateinfo)
         # sanity check
-        statename = stateinfo[i].name
-        statedimension = stateinfo[i].dimension
-        statetype = stateinfo[i].type
+        statename = stateinfo[stateid].name
+        statedimension = stateinfo[stateid].dimension
+        statetype = stateinfo[stateid].type
         if haskey(newdata, statename) &&
            (length(newdata[statename]) != numparticles * statedimension)
             error("Incorrect number of entries for state $statename")
@@ -625,17 +625,22 @@ function removeparticles!(
     sort!(particleids; rev = true)
 
     # loop over all states
-    for i ∈ 1:length(stateinfo)
-        statename = stateinfo[i].name
-        statedimension = stateinfo[i].dimension
-        statetype = stateinfo[i].type
-        numparticles = typeinfo[typeindex].numparticles
+    for stateid ∈ 1:length(stateinfo)
+        # setup
+        statename = stateinfo[stateid].name
+        statedimension = stateinfo[stateid].dimension
+
+        # check size
+        if length(statedata[statename][typeindex]) == 0
+            continue
+        end
 
         # drop the target particles in the target type
-        for id ∈ particleids
-            if id*statedimension < length(statedata[statename][typeindex])
-                statedata[statename][typeindex][((id - 1) * statedimension + 1):((numparticles - 1) * statedimension)] .=
-                    statedata[statename][typeindex][((id * statedimension) + 1):(numparticles * statedimension)]
+        numparticles = typeinfo[typeindex].numparticles
+        for particleid ∈ particleids
+            if particleid*statedimension < length(statedata[statename][typeindex])
+                statedata[statename][typeindex][((particleid - 1) * statedimension + 1):((numparticles - 1) * statedimension)] .=
+                    statedata[statename][typeindex][((particleid * statedimension) + 1):(numparticles * statedimension)]
             end
             numparticles -= 1
         end
@@ -805,14 +810,14 @@ function copyparticles!(
 
     # indices to copy
     indices = Dict()
-    for i ∈ 1:length(stateinfo)
-        statedimension = stateinfo[i].dimension
+    for stateid ∈ 1:length(stateinfo)
+        statedimension = stateinfo[stateid].dimension
         if !haskey(indices, statedimension)
             indices[statedimension] = reduce(
                 vcat,
                 [
-                    ((j - 1) * statedimension + 1):(j * statedimension) for
-                    j ∈ particleidstocopy
+                    ((i - 1) * statedimension + 1):(i * statedimension) for
+                    i ∈ particleidstocopy
                 ],
             )
         end
@@ -821,11 +826,10 @@ function copyparticles!(
     # loop over all states
     numparticlesdestination = typeinfo[typeindexdestination].numparticles
     numparticlestomove = length(particleidstocopy)
-    for i ∈ 1:length(stateinfo)
+    for stateid ∈ 1:length(stateinfo)
         # setup
-        statedimension = stateinfo[i].dimension
-        statetype = stateinfo[i].type
-        statename = stateinfo[i].name
+        statename = stateinfo[stateid].name
+        statedimension = stateinfo[stateid].dimension
 
         # check size
         if length(statedata[statename][typeindexdestination]) == 0

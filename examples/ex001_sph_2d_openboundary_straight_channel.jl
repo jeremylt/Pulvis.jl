@@ -35,13 +35,15 @@ pulvissettings = pulvissetup!(
 # setup initial states
 pulvissetinitialstates!(boundarydata, typeinfo, materialdata, statedata)
 
-# override final time
+# override final time to shorten test
+# drop max steps before rebuild to force rebuild
 timeinfo[1] = TimeInfo(
     timeinfo[1].current,
     timeinfo[1].dt,
-    0.03,
+    0.05,
     timeinfo[1].step,
     timeinfo[1].stepssincepairlistrebuild,
+    3,
     timeinfo[1].v_max,
     timeinfo[1].checkphasechange,
 )

@@ -340,11 +340,28 @@ function generateinitialparticles!(
     )
 
     # time info
+    step = 0
     currenttime = 0
     dt = get(data["PARTICLE DYNAMIC"], "TIMESTEP", 0.01)
     finaltime = get(data["PARTICLE DYNAMIC"], "MAXTIME", 1.0)
+    stepssincepairlistrebuild = -1
+    maxstepsbeforerebuild = 10
+    v_max = 0.0
+    checkphasechange = true
     empty!(timeinfo)
-    push!(timeinfo, TimeInfo(currenttime, dt, finaltime, 0, -1, 0.0, true))
+    push!(
+        timeinfo,
+        TimeInfo(
+            currenttime,
+            dt,
+            finaltime,
+            step,
+            stepssincepairlistrebuild,
+            maxstepsbeforerebuild,
+            v_max,
+            checkphasechange,
+        ),
+    )
 
     # type info
     # -- particle types

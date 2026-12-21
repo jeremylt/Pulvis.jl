@@ -49,17 +49,17 @@ function computedensity_cpu!(
     m::StateData,
     ρ::StateData,
 )
-    # count fluid particles
+    # count pure fluid particles
     # note - phase 1 is always index 1, phase 2 (if present) is always index 2
-    numfluidparticles = 0
+    numpurefluidparticles = 0
     if typeinfo[1].name == "fluid, phase 1"
-        numfluidparticles += typeinfo[1].numparticles
+        numpurefluidparticles += typeinfo[1].numparticles
     end
     if typeinfo[2].name == "fluid, phase 2"
-        numfluidparticles += typeinfo[2].numparticles
+        numpurefluidparticles += typeinfo[2].numparticles
     end
 
-    @threads for i ∈ 1:numfluidparticles
+    @threads for i ∈ 1:numpurefluidparticles
         particleid = particleids[i]
         typeid = typeids[i]
 
@@ -138,17 +138,17 @@ function computepressure_cpu!(
     exponent::Array{Int},
     p::StateData,
 )
-    # count fluid particles
+    # count pure fluid particles
     # note - phase 1 is always index 1, phase 2 (if present) is always index 2
-    numfluidparticles = 0
+    numpurefluidparticles = 0
     if typeinfo[1].name == "fluid, phase 1"
-        numfluidparticles += typeinfo[1].numparticles
+        numpurefluidparticles += typeinfo[1].numparticles
     end
     if typeinfo[2].name == "fluid, phase 2"
-        numfluidparticles += typeinfo[2].numparticles
+        numpurefluidparticles += typeinfo[2].numparticles
     end
 
-    @threads for i ∈ 1:numfluidparticles
+    @threads for i ∈ 1:numpurefluidparticles
         particleid = particleids[i]
         typeid = typeids[i]
 
@@ -198,26 +198,28 @@ Compute the forces for all particles on the CPU
 
 # Arguments:
 
-  - `shape::Kernel.Shape`:                           kernel shape
-  - `dimension::Int`:                                spatial dimension of the problem
-  - `momentumformulation::MomentumFormulation.Type`: momentum formulation
-  - `typeinfo::Array{TypeInfo}`:                     input array of particle type information
-  - `particleids::Array{Int}`:                       input array of local particle ids by type
-  - `typeids::Array{Int}`:                           input array of particle type ids
-  - `neighborindexes::Array{Int}`:                   input array of neighbor particle global indexes
-  - `ρ_0::Array{PulvisScalar}`:                      input array of initial densities by particle type
-  - `μ_dynamic::Array{PulvisScalar}`:                input array of dynamic viscosity by particle type
-  - `μ_bulk::Array{PulvisScalar}`:                   input array of bulk viscosity by particle type
-  - `r::StateData`:                                  input arrays of particle positions by particle type and id
-  - `radius::StateData`:                             input arrays of particle radi by particle type and id
-  - `m::StateData`:                                  input arrays of particle masses by particle type and id
-  - `ρ::StateData`:                                  input arrays of particle densities by particle type and id
-  - `p::StateData`:                                  input arrays of particle pressures by particle type and id
-  - `p_boundary::StateData`:                         input arrays of particle boundary pressures by particle type and id
-  - `v::StateData`:                                  input arrays of particle velocities by particle type and id
-  - `a::StateData`:                                  input arrays of particle acceleration by particle type and id
-  - `v_modified::StateData`:                         output arrays of modified particle velocities by particle type and id
-  - `a_modified::StateData`:                         output arrays of modified particle acceleration by particle type and id
+  - `shape::Kernel.Shape`:                                             kernel shape
+  - `dimension::Int`:                                                  spatial dimension of the problem
+  - `momentumformulation::MomentumFormulation.Type`:                   momentum formulation
+  - `transportvelocityformulation::TransportVelocityFormulation.Type`: transport velocity formulation
+  - `typeinfo::Array{TypeInfo}`:                                       input array of particle type information
+  - `particleids::Array{Int}`:                                         input array of local particle ids by type
+  - `typeids::Array{Int}`:                                             input array of particle type ids
+  - `neighborindexes::Array{Int}`:                                     input array of neighbor particle global indexes
+  - `ρ_0::Array{PulvisScalar}`:                                        input array of initial densities by particle type
+  - `μ_dynamic::Array{PulvisScalar}`:                                  input array of dynamic viscosity by particle type
+  - `μ_bulk::Array{PulvisScalar}`:                                     input array of bulk viscosity by particle type
+  - `p_background::Array{PulvisScalar}`:                               input array of background pressure by particle type
+  - `r::StateData`:                                                    input arrays of particle positions by particle type and id
+  - `radius::StateData`:                                               input arrays of particle radi by particle type and id
+  - `m::StateData`:                                                    input arrays of particle masses by particle type and id
+  - `ρ::StateData`:                                                    input arrays of particle densities by particle type and id
+  - `p::StateData`:                                                    input arrays of particle pressures by particle type and id
+  - `p_boundary::StateData`:                                           input arrays of particle boundary pressures by particle type and id
+  - `v::StateData`:                                                    output arrays of particle velocities by particle type and id
+  - `a::StateData`:                                                    output arrays of particle acceleration by particle type and id
+  - `v_modified::StateData`:                                           output arrays of modified particle velocities by particle type and id
+  - `a_modified::StateData`:                                           output arrays of modified particle acceleration by particle type and id
 
 # Returns:
 
@@ -227,6 +229,7 @@ function computeforces_cpu!(
     shape::Kernel.Shape,
     dimension::Int,
     momentumformulation::MomentumFormulation.Type,
+    transportvelocityformulation::TransportVelocityFormulation.Type,
     typeinfo::AbstractArray{TypeInfo},
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
@@ -234,6 +237,7 @@ function computeforces_cpu!(
     ρ_0::AbstractArray{PulvisScalar},
     μ_dynamic::AbstractArray{PulvisScalar},
     μ_bulk::AbstractArray{PulvisScalar},
+    p_background::AbstractArray{PulvisScalar},
     r::StateData,
     radius::StateData,
     m::StateData,
@@ -264,6 +268,7 @@ function computeforces_cpu!(
             shape,
             dimension,
             momentumformulation,
+            transportvelocityformulation,
             i,
             particleids,
             typeids,
@@ -271,6 +276,7 @@ function computeforces_cpu!(
             ρ_0,
             μ_dynamic,
             μ_bulk,
+            p_background,
             r,
             radius,
             m,

@@ -20,7 +20,7 @@ end
 @testset "  ex001: SPH 2D Open Boundary Straight Channel, GPU " begin
     include("../examples/ex001_sph_2d_openboundary_straight_channel.jl")
 
-    @test length(statedata) == 10
+    @test length(statedata) == 12
 end
 
 # ------------------------------------------------------------------------------

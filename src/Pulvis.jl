@@ -53,7 +53,12 @@ include("Setup.jl")
 
 export PulvisScalar, StateData, PulvisVector
 export BinInfo, TimeInfo, TypeInfo, StateInfo
-export Kernel, MomentumFormulation, EquationOfState, InteractionModel, TimeIntegrator
+export Kernel,
+    MomentumFormulation,
+    TransportVelocityFormulation,
+    EquationOfState,
+    InteractionModel,
+    TimeIntegrator
 
 pulvissetup! = setup!
 pulvissetinitialstates! = setinitialstates!

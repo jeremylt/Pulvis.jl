@@ -79,6 +79,7 @@ evaluatetimestep!(
     dimension,
     equationofstate,
     momentumformulation,
+    transportvelocityformulation,
     particleids,
     typeids,
     neighborindexes,
@@ -93,18 +94,19 @@ Evaluate time step; compute density, convert density to pressure, then various f
 
 # Arguments:
 
-  - `interactionmodel::InteractionModel.Type`:       interaction model type
-  - `shape::Kernel.Shape`:                           kernel shape
-  - `dimension::Int`:                                spatial dimension of the problem
-  - `equationofstate::EquationOfState.Type`:         equation of state
-  - `momentumformulation::MomentumFormulation.Type`: momentum formulation
-  - `particleids::Array{Int}`:                       input array of local particle ids by type
-  - `typeids::Array{Int}`:                           input array of particle type ids
-  - `neighborindexes::Array{Int}`:                   input array of neighbor particle global indexes
-  - `typeinfo::Array{TypeInfo}`:                     input array of particle type information
-  - `materialdata::Dict`:                            input/output dictionary of material parameter arrays
-  - `stateinfo::Array{StateInfo}`:                   input array of particle state information
-  - `statedata::Dict`:                               input/output dictionary of particle state data arrays
+  - `interactionmodel::InteractionModel.Type`:                         interaction model type
+  - `shape::Kernel.Shape`:                                             kernel shape
+  - `dimension::Int`:                                                  spatial dimension of the problem
+  - `equationofstate::EquationOfState.Type`:                           equation of state
+  - `momentumformulation::MomentumFormulation.Type`:                   momentum formulation
+  - `transportvelocityformulation::TransportVelocityFormulation.Type`: transport velocity formulation
+  - `particleids::Array{Int}`:                                         input array of local particle ids by type
+  - `typeids::Array{Int}`:                                             input array of particle type ids
+  - `neighborindexes::Array{Int}`:                                     input array of neighbor particle global indexes
+  - `typeinfo::Array{TypeInfo}`:                                       input array of particle type information
+  - `materialdata::Dict`:                                              input/output dictionary of material parameter arrays
+  - `stateinfo::Array{StateInfo}`:                                     input array of particle state information
+  - `statedata::Dict`:                                                 input/output dictionary of particle state data arrays
 
 # Returns:
 
@@ -115,6 +117,7 @@ function evaluatetimestep_SPH!(
     dimension::Int,
     equationofstate::EquationOfState.Type,
     momentumformulation::MomentumFormulation.Type,
+    transportvelocityformulation::TransportVelocityFormulation.Type,
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
     neighborindexes::AbstractArray{Int},
@@ -142,6 +145,7 @@ function evaluatetimestep_SPH!(
     exponent = materialdata["exponent"]
     μ_dynamic = materialdata["dynamic viscosity"]
     μ_bulk = materialdata["bulk viscosity"]
+    p_background = materialdata["background pressure"]
 
     # compute density field
     computedensity!(
@@ -176,6 +180,7 @@ function evaluatetimestep_SPH!(
         shape,
         dimension,
         momentumformulation,
+        transportvelocityformulation,
         typeinfo,
         particleids,
         typeids,
@@ -183,6 +188,7 @@ function evaluatetimestep_SPH!(
         ρ_0,
         μ_dynamic,
         μ_bulk,
+        p_background,
         r,
         radius,
         m,

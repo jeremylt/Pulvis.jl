@@ -15,6 +15,12 @@ momentumformulationfourctopulvis = Dict(
     "MonaghanMomentumFormulation" => MomentumFormulation.Monagahn,
 )
 
+transportvelocityformulationfourctopulvis = Dict(
+    "NoTransportVelocity" => TransportVelocityFormulation.No,
+    "StandardTransportVelocity" => TransportVelocityFormulation.Standard,
+    "GeneralizedTransportVelocity" => TransportVelocityFormulation.Generalized,
+)
+
 interactionmodelfourctopulvis =
     Dict("SPH" => InteractionModel.SPH, "DEM" => InteractionModel.DEM)
 
@@ -117,7 +123,7 @@ pulvissetup!(
 
 # output
 
-Pulvis.PulvisSettings(Pulvis.Kernel.QuinticSpline, 2, Pulvis.EquationOfState.GenTait, Pulvis.MomentumFormulation.Adami, Pulvis.InteractionModel.SPH, Pulvis.TimeIntegrator.VelocityVerlet, true)
+Pulvis.PulvisSettings(Pulvis.Kernel.QuinticSpline, 2, Pulvis.EquationOfState.GenTait, Pulvis.MomentumFormulation.Adami, Pulvis.TransportVelocityFormulation.Standard, Pulvis.InteractionModel.SPH, Pulvis.TimeIntegrator.VelocityVerlet, true)
 
 ```
 """
@@ -257,7 +263,7 @@ numtypes = length(typeinfo)
 
 # -- state info
 numstates = length(stateinfo)
-@assert numstates == 10
+@assert numstates == 12
 @assert stateinfo[1].name == "position" &&
         stateinfo[1].dimension == 3 &&
         stateinfo[1].type == PulvisScalar
@@ -317,6 +323,13 @@ function generateinitialparticles!(
         "AdamiMomentumFormulation",
     )]
 
+    # transport velocity formulation
+    transportvelocityformulation = transportvelocityformulationfourctopulvis[get(
+        data["PARTICLE DYNAMIC/SPH"],
+        "TRANSPORTVELOCITYFORMULATION",
+        "NoTransportVelocity",
+    )]
+
     # interaction model
     interactionmodel =
         interactionmodelfourctopulvis[get(data["PARTICLE DYNAMIC"], "INTERACTION", "SPH")]
@@ -334,6 +347,7 @@ function generateinitialparticles!(
         dimension,
         equationofstate,
         momentumformulation,
+        transportvelocityformulation,
         interactionmodel,
         timeintegrator,
         usedevice,
@@ -409,11 +423,11 @@ function generateinitialparticles!(
        "open boundary, Dirichlet phase" ∈ typenames
         addparticlestate!("boundary id", 1, Int, stateinfo)
     end
-    # -- transport velocity - TODO
-    #if transportvelocityformulation != TransportVelocityFormulation.None
-    #    addparticlestate!("modified velocity", 3, stateinfo)
-    #    addparticlestate!("modified acceleration", 3, stateinfo)
-    #end
+    # -- transport velocity formulation
+    if transportvelocityformulation != TransportVelocityFormulation.No
+        addparticlestate!("modified velocity", 3, PulvisScalar, stateinfo)
+        addparticlestate!("modified acceleration", 3, PulvisScalar, stateinfo)
+    end
 
     # material data
     radius_0 = fill!(PulvisVector{PulvisScalar}(undef, length(typeinfo)), 0)
@@ -501,6 +515,14 @@ function generateinitialparticles!(
                     typename,
                     typeinfo,
                     ["boundary id"],
+                    stateinfo,
+                    statedata,
+                )
+            elseif transportvelocityformulation != TransportVelocityFormulation.No
+                addparticlestatedata!(
+                    typename,
+                    typeinfo,
+                    ["modified velocity", "modified acceleration"],
                     stateinfo,
                     statedata,
                 )

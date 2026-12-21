@@ -8,6 +8,7 @@ struct PulvisSettings
     dimension::Int
     equationofstate::EquationOfState.Type
     momentumformulation::MomentumFormulation.Type
+    transportvelocityformulation::TransportVelocityFormulation.Type
     interactionmodel::InteractionModel.Type
     timeintegrator::TimeIntegrator.Type
     usedevice::Bool
@@ -16,7 +17,8 @@ end
 # default kernel - cubic spline
 # default kernel - GenTait
 # default momentum formulation - Adami
-# default interaction model - SPH
+# default transport velocity formulation - none
+# default interaction model - smoothed particle hydrodynamics
 # default time integrator - Velocity Verlet
 # default computation space - CUDA
 settings = PulvisSettings(
@@ -24,6 +26,7 @@ settings = PulvisSettings(
     1,
     EquationOfState.GenTait,
     MomentumFormulation.Adami,
+    TransportVelocityFormulation.No,
     InteractionModel.SPH,
     TimeIntegrator.VelocityVerlet,
     setdevicecomputation(true),
@@ -34,6 +37,7 @@ function setpulvissettings(
     dimension::Int,
     equationofstate::EquationOfState.Type,
     momentumformulation::MomentumFormulation.Type,
+    transportvelocityformulation::TransportVelocityFormulation.Type,
     interactionmodel::InteractionModel.Type,
     timeintegrator::TimeIntegrator.Type,
     usedevice::Bool,
@@ -43,6 +47,7 @@ function setpulvissettings(
         dimension,
         equationofstate,
         momentumformulation,
+        transportvelocityformulation,
         interactionmodel,
         timeintegrator,
         setdevicecomputation(usedevice),

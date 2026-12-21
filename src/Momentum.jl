@@ -8,6 +8,7 @@ momentumequationneighbors!(
     shape,
     dimension,
     momentumformulation,
+    transportvelocityformulation,
     particleindex,
     particleids,
     typeids,
@@ -15,6 +16,7 @@ momentumequationneighbors!(
     ρ_0,
     μ_dynamic,
     μ_bulk,
+    p_background,
     r,
     radius,
     m,
@@ -32,26 +34,28 @@ Sum the momentum contributions to the particle from neighbor particles
 
 # Arguments:
 
-  - `shape::Kernel.Shape`:                           kernel shape
-  - `dimension::Int`:                                spatial dimension of the problem
-  - `momentumformulation::MomentumFormulation.Type`: momentum formulation object
-  - `particleindex::Int`:                            global index number of current particle
-  - `particleids::Array{Int}`:                       input array of particle ids by type
-  - `neighborindexes::Array{Int}`:                   input array of neighbor particle global indexes
-  - `typeids::Array{Int}`:                           input array of particle type ids
-  - `ρ_0::Array{PulvisScalar}`:                      input array of initial densities for each particle type
-  - `μ_dynamic::Array{PulvisScalar}`:                input array of dynamic viscosity for each particle type
-  - `μ_bulk::Array{PulvisScalar}`:                   input array of bulk viscosity for each particle type
-  - `r::StateData`:                                  input arrays of particle positions by particle type and id
-  - `radius::StateData`:                             input arrays of particle radi by particle type and id
-  - `m::StateData`:                                  input arrays of particle masses by particle type and id
-  - `ρ::StateData`:                                  input arrays of particle densities by particle type and id
-  - `p::StateData`:                                  input arrays of particle pressures by particle type and id
-  - `p_boundary::StateData`:                         input arrays of particle boundary pressures by particle type and id
-  - `v::StateData`:                                  input arrays of particle velocities by particle type and id
-  - `a::StateData`:                                  output arrays of particle acceleration by particle type and id
-  - `v_modified::StateData`:                         output arrays of modified particle velocities by particle type and id
-  - `a_modified::StateData`:                         output arrays of modified particle acceleration by particle type and id
+  - `shape::Kernel.Shape`:                                             kernel shape
+  - `dimension::Int`:                                                  spatial dimension of the problem
+  - `momentumformulation::MomentumFormulation.Type`:                   momentum formulation object
+  - `transportvelocityformulation::TransportVelocityFormulation.Type`: transport velocity formulation
+  - `particleindex::Int`:                                              global index number of current particle
+  - `particleids::Array{Int}`:                                         input array of particle ids by type
+  - `neighborindexes::Array{Int}`:                                     input array of neighbor particle global indexes
+  - `typeids::Array{Int}`:                                             input array of particle type ids
+  - `ρ_0::Array{PulvisScalar}`:                                        input array of initial densities for each particle type
+  - `μ_dynamic::Array{PulvisScalar}`:                                  input array of dynamic viscosity for each particle type
+  - `μ_bulk::Array{PulvisScalar}`:                                     input array of bulk viscosity for each particle type
+  - `p_background::Array{PulvisScalar}`:                               input array of background pressure for each particle type
+  - `r::StateData`:                                                    input arrays of particle positions by particle type and id
+  - `radius::StateData`:                                               input arrays of particle radi by particle type and id
+  - `m::StateData`:                                                    input arrays of particle masses by particle type and id
+  - `ρ::StateData`:                                                    input arrays of particle densities by particle type and id
+  - `p::StateData`:                                                    input arrays of particle pressures by particle type and id
+  - `p_boundary::StateData`:                                           input arrays of particle boundary pressures by particle type and id
+  - `v::StateData`:                                                    input arrays of particle velocities by particle type and id
+  - `a::StateData`:                                                    output arrays of particle acceleration by particle type and id
+  - `v_modified::StateData`:                                           output arrays of modified particle velocities by particle type and id
+  - `a_modified::StateData`:                                           output arrays of modified particle acceleration by particle type and id
 
 # Returns:
 
@@ -68,6 +72,7 @@ neighborindexes = [3, 5, 2, 3]
 ρ_0 = [1.0, 3.0]
 μ_dynamic = [1.1, 1.2]
 μ_bulk = [2.1, 2.2]
+p_background = [1.0, 1.0]
 r = StateData{2}([[1.0, 1.0, 0.0, 1.1, 1.2, 0.0], [1.3, 1.4, 0.0]])
 radius = StateData{2}([[1.0, 1.1], [1.2]])
 m = StateData{2}([[42.0, 13.0], [14.0]])
@@ -85,12 +90,14 @@ shape = Kernel.CubicSpline
 
 # momentum formulation
 momentumformulation = MomentumFormulation.Monagahn
+transportvelocityformulation = TransportVelocityFormulation.No
 
 # compute density
 Pulvis.momentumequationneighbors!(
     shape,
     dimension,
     momentumformulation,
+    transportvelocityformulation,
     particleindex,
     particleids,
     typeids,
@@ -98,6 +105,7 @@ Pulvis.momentumequationneighbors!(
     ρ_0,
     μ_dynamic,
     μ_bulk,
+    p_background,
     r,
     radius,
     m,
@@ -128,6 +136,7 @@ function momentumequationneighbors!(
     shape::Kernel.Shape,
     dimension::Int,
     momentumformulation::MomentumFormulation.Type,
+    transportvelocityformulation::TransportVelocityFormulation.Type,
     particleindex::Int,
     particleids::AbstractArray{Int},
     typeids::AbstractArray{Int},
@@ -135,6 +144,7 @@ function momentumequationneighbors!(
     ρ_0::AbstractArray{PulvisScalar},
     μ_dynamic::AbstractArray{PulvisScalar},
     μ_bulk::AbstractArray{PulvisScalar},
+    p_background::AbstractArray{PulvisScalar},
     r::StateData,
     radius::StateData,
     m::StateData,

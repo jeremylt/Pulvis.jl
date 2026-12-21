@@ -25,7 +25,7 @@ QuinticSpline = 1
 """
 @enum Shape CubicSpline QuinticSpline
 
-end # submodule
+end # Kernel
 
 
 module EquationOfState
@@ -51,7 +51,7 @@ IdealGas = 1
 """
 @enum Type GenTait IdealGas
 
-end # submodule
+end # EquationOfState
 
 
 module MomentumFormulation
@@ -77,7 +77,35 @@ Adami = 1
 """
 @enum Type Monagahn Adami
 
-end # submodule
+end # MomentumFormulation
+
+
+module TransportVelocityFormulation
+
+"""
+Transport velocity formulation
+
+# Type:
+
+  - `No`:          No transport velocity formulation
+  - `Standard`:    Standard formulation
+  - `Generalized`: Generalized formulation
+
+# Example:
+
+```@jldoctest
+TransportVelocityFormulation.Type
+
+# output
+Enum Pulvis.TransportVelocityFormulation.Type:
+No = 0
+Standard = 1
+Generalized = 2
+```
+"""
+@enum Type No Standard Generalized
+
+end # TransportVelocityFormulation
 
 
 module InteractionModel
@@ -103,7 +131,7 @@ DEM = 1
 """
 @enum Type SPH PD DEM
 
-end # submodule
+end # InteractionModel
 
 
 module TimeIntegrator
@@ -129,4 +157,4 @@ VelocityVerlet = 1
 """
 @enum Type SemiImplicitEuler VelocityVerlet
 
-end # submodule
+end # TimeIntegrator

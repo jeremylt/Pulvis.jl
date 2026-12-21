@@ -223,6 +223,7 @@ function integratetimestep!(
         settings.dimension,
         settings.equationofstate,
         settings.momentumformulation,
+        settings.transportvelocityformulation,
         particleids,
         typeids,
         neighborindexes,

@@ -313,6 +313,7 @@ generalizedbackgroundpressure!(
     m_i,
     m_j,
     p_background_mod,
+    dWdr_ij_mod,
     speccoeff,
     e_ij,
     a_modified,
@@ -497,31 +498,29 @@ function modifiedvelocitycontribution_Adami!(
     v_modified_i = nothing,
     v_modified_j = nothing,
 )
-    A_ij_e_ij = [0.0, 0.0, 0.0]
-
     if v_modified_i != nothing
-        A_ij_e_ij .+=
-            0.5 *
-            ρ_i *
-            (
-                (v_modified_i[1] - v_i[1]) * e_ij[1] +
-                (v_modified_i[2] - v_i[2]) * e_ij[2] +
-                (v_modified_i[3] - v_i[3]) * e_ij[3]
-            ) *
-            v_i
+        a_modified .+=
+            speccoeff * (
+                0.5 *
+                ρ_i *
+                (
+                    (v_modified_i[1] - v_i[1]) * e_ij[1] +
+                    (v_modified_i[2] - v_i[2]) * e_ij[2] +
+                    (v_modified_i[3] - v_i[3]) * e_ij[3]
+                )
+            ) .* v_i
     end
     if v_modified_j != nothing
-        A_ij_e_ij .+=
-            0.5 *
-            ρ_j *
-            (
-                (v_modified_j[1] - v_j[1]) * e_ij[1] +
-                (v_modified_j[2] - v_j[2]) * e_ij[2] +
-                (v_modified_j[3] - v_j[3]) * e_ij[3]
-            ) *
-            v_j
+        a_modified .+=
+            speccoeff * (
+                0.5 *
+                ρ_j *
+                (
+                    (v_modified_j[1] - v_j[1]) * e_ij[1] +
+                    (v_modified_j[2] - v_j[2]) * e_ij[2] +
+                    (v_modified_j[3] - v_j[3]) * e_ij[3]
+                )
+            ) .* v_j
     end
-
-    a_modified .+= speccoeff * A_ij_e_ij
     return nothing
 end

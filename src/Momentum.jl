@@ -228,83 +228,87 @@ function momentumequationneighbors!(
 
         # transport velocity
         if length(a_modified[typeid]) > 0
-        if transportvelocityformulation == TransportVelocityFormulation.Standard
-            # -- background pressure
-            standardbackgroundpressure!(
-                momentumformulation,
-                ρ[typeid][particleid],
-                ρ_neighbor,
-                p_background[typeid],
-                speccoeff,
-                e_ij,
-                view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
-            )
-            # -- convection of momentum with relative velocity
-            v_modified_j = nothing
-            if length(v_modified[neighbortypeid]) > 0
-                v_modified_j =
-                    view(v_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3))
+            if transportvelocityformulation == TransportVelocityFormulation.Standard
+                # -- background pressure
+                standardbackgroundpressure!(
+                    momentumformulation,
+                    ρ[typeid][particleid],
+                    ρ_neighbor,
+                    p_background[typeid],
+                    speccoeff,
+                    e_ij,
+                    view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
+                )
+                # -- convection of momentum with relative velocity
+                v_modified_j = nothing
+                if length(v_modified[neighbortypeid]) > 0
+                    v_modified_j = view(
+                        v_modified[typeid],
+                        ((particleid - 1) * 3 + 1):(particleid * 3),
+                    )
+                end
+
+                modifiedvelocitycontribution!(
+                    momentumformulation,
+                    ρ[typeid][particleid],
+                    ρ_neighbor,
+                    view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
+                    view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3)),
+                    speccoeff,
+                    e_ij,
+                    view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3));
+                    v_modified_i = view(
+                        v_modified[typeid],
+                        ((particleid - 1) * 3 + 1):(particleid * 3),
+                    ),
+                    v_modified_j = v_modified_j,
+                )
+            elseif transportvelocityformulation == TransportVelocityFormulation.Generalized
+                # -- background pressure
+                dwdrij_mod = dwdrij(
+                    shape,
+                    dimension,
+                    absdistance,
+                    smoothinglength(shape, dimension, radius[typeid][particleid]),
+                )
+                p_background_mod = min(10.0 * p[typeid][particleid], p_background[typeid])
+
+                generalizedbackgroundpressure!(
+                    momentumformulation,
+                    ρ[typeid][particleid],
+                    ρ_neighbor,
+                    m[typeid][particleid],
+                    m[neighbortypeid][neighborid],
+                    p_background_mod,
+                    dwdrij_mod,
+                    e_ij,
+                    view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
+                )
+                # -- convection of momentum with relative velocity
+                v_modified_j = nothing
+                if length(v_modified[neighbortypeid]) > 0
+                    v_modified_j = view(
+                        v_modified[neighbortypeid],
+                        ((neighborid - 1) * 3 + 1):(neighborid * 3),
+                    )
+                end
+
+                modifiedvelocitycontribution!(
+                    momentumformulation,
+                    ρ[typeid][particleid],
+                    ρ_neighbor,
+                    view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
+                    view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3)),
+                    speccoeff,
+                    e_ij,
+                    view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3));
+                    v_modified_i = view(
+                        v_modified[typeid],
+                        ((particleid - 1) * 3 + 1):(particleid * 3),
+                    ),
+                    v_modified_j = v_modified_j,
+                )
             end
-
-            modifiedvelocitycontribution!(
-                momentumformulation,
-                ρ[typeid][particleid],
-                ρ_neighbor,
-                view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
-                view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3)),
-                speccoeff,
-                e_ij,
-                view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3));
-                v_modified_i = view(
-                    v_modified[typeid],
-                    ((particleid - 1) * 3 + 1):(particleid * 3),
-                ),
-                v_modified_j = v_modified_j,
-            )
-        elseif transportvelocityformulation == TransportVelocityFormulation.Generalized
-            # -- background pressure
-            dwdrij_mod = dwdrij(
-                shape,
-                dimension,
-                absdistance,
-                smoothinglength(shape, dimension, radius[typeid][particleid]),
-            )
-            p_background_mod = min(10.0 * p[typeid][particleid], p_background[typeid])
-
-            generalizedbackgroundpressure!(
-                momentumformulation,
-                ρ[typeid][particleid],
-                ρ_neighbor,
-                m[typeid][particleid],
-                m[neighbortypeid][neighborid],
-                p_background_mod,
-                dwdrij_mod,
-                e_ij,
-                view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
-            )
-            # -- convection of momentum with relative velocity
-            v_modified_j = nothing
-            if length(v_modified[neighbortypeid]) > 0
-                v_modified_j =
-                    view(v_modified[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3))
-            end
-
-            modifiedvelocitycontribution!(
-                momentumformulation,
-                ρ[typeid][particleid],
-                ρ_neighbor,
-                view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
-                view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3)),
-                speccoeff,
-                e_ij,
-                view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3));
-                v_modified_i = view(
-                    v_modified[typeid],
-                    ((particleid - 1) * 3 + 1):(particleid * 3),
-                ),
-                v_modified_j = v_modified_j,
-            )
-        end
         end
 
         # artificial viscosity - TODO

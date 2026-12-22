@@ -54,6 +54,7 @@ function preinteractionroutine_velocityverlet!(
         findfirst(s -> s.name == "modified velocity", stateinfo) != nothing
     hasmodifiedacceleration =
         findfirst(s -> s.name == "modified acceleration", stateinfo) != nothing
+    half_dt = timeinfo.dt / 2.0
 
     for typeid ∈ 1:length(typeinfo)
         if typeinfo[typeid].name == "boundary phase" ||
@@ -62,8 +63,7 @@ function preinteractionroutine_velocityverlet!(
         end
 
         # update velocity and position, then clear acceleration
-        statedata["velocity"][typeid] .+=
-            (timeinfo.dt / 2.0) .* statedata["acceleration"][typeid]
+        statedata["velocity"][typeid] .+= half_dt .* statedata["acceleration"][typeid]
         statedata["acceleration"][typeid] .= 0.0
 
         # update angular velocity and acceleration
@@ -71,7 +71,7 @@ function preinteractionroutine_velocityverlet!(
             if !isempty(statedata["angular velocity"][typeid]) &&
                !isempty(statedata["angular acceleration"][typeid])
                 statedata["angular velocity"][typeid] .+=
-                    (timeinfo.dt / 2.0) .* statedata["angular acceleration"][typeid]
+                    half_dt .* statedata["angular acceleration"][typeid]
                 statedata["angular acceleration"][typeid] .= 0.0
             end
         end
@@ -83,7 +83,7 @@ function preinteractionroutine_velocityverlet!(
            !isempty(statedata["modified acceleration"][typeid])
             statedata["modified velocity"][typeid] .= statedata["velocity"][typeid]
             statedata["modified velocity"][typeid] .+=
-                (timeinfo.dt / 2.0) .* statedata["modified acceleration"][typeid]
+                half_dt .* statedata["modified acceleration"][typeid]
             statedata["modified acceleration"][typeid] .= 0.0
             statedata["position"][typeid] .+=
                 timeinfo.dt .* statedata["modified velocity"][typeid]
@@ -122,6 +122,7 @@ function postinteractionroutine_velocityverlet!(
     hasangularvelocity = findfirst(s -> s.name == "angular velocity", stateinfo) != nothing
     hasangularacceleration =
         findfirst(s -> s.name == "angular acceleration", stateinfo) != nothing
+    half_dt = timeinfo.dt / 2.0
 
     for typeid ∈ 1:length(typeinfo)
         if typeinfo[typeid].name == "boundary phase" ||
@@ -130,8 +131,7 @@ function postinteractionroutine_velocityverlet!(
         end
 
         # update velocity
-        statedata["velocity"][typeid] .+=
-            (timeinfo.dt / 2.0) .* statedata["acceleration"][typeid]
+        statedata["velocity"][typeid] .+= half_dt .* statedata["acceleration"][typeid]
         statedata["acceleration"][typeid] .= 0.0
 
         # update angular velocity and acceleration
@@ -139,7 +139,7 @@ function postinteractionroutine_velocityverlet!(
             if !isempty(statedata["angular velocity"][typeid]) &&
                !isempty(statedata["angular acceleration"][typeid])
                 statedata["angular velocity"][typeid] .+=
-                    (timeinfo.dt / 2.0) .* statedata["angular acceleration"][typeid]
+                    half_dt .* statedata["angular acceleration"][typeid]
             end
         end
     end

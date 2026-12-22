@@ -109,12 +109,11 @@ function getneighborbinids!(bininfo::BinInfo, binid::Int, neighborbinids::Vector
 
     count = 1
     for k ∈ zrange
+        k_offset = (k - 1) * bininfo.counts[1] * bininfo.counts[2]
         for j ∈ yrange
+            j_offset = (j - 1) * bininfo.counts[1]
             for i ∈ xrange
-                neighborbinids[count] =
-                    i +
-                    (j - 1) * bininfo.counts[1] +
-                    (k - 1) * bininfo.counts[1] * bininfo.counts[2]
+                neighborbinids[count] = i + j_offset + k_offset
                 count += 1
             end
         end

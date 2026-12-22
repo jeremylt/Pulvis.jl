@@ -14,7 +14,7 @@ Kernel shape functions
 
 # Example:
 
-```@jldoctest
+```jldoctest
 Kernel.Shape
 
 # output
@@ -40,7 +40,7 @@ Equation of state
 
 # Example:
 
-```@jldoctest
+```jldoctest
 EquationOfState.Type
 
 # output
@@ -66,7 +66,7 @@ Momentum formulations
 
 # Example:
 
-```@jldoctest
+```jldoctest
 MomentumFormulation.Type
 
 # output
@@ -93,7 +93,7 @@ Transport velocity formulation
 
 # Example:
 
-```@jldoctest
+```jldoctest
 TransportVelocityFormulation.Type
 
 # output
@@ -121,7 +121,7 @@ Interaction model
 
 # Example:
 
-```@jldoctest
+```jldoctest
 InteractionModel.Type
 
 # output
@@ -148,7 +148,7 @@ Time integrator
 
 # Example:
 
-```@jldoctest
+```jldoctest
 TimeIntegrator.Type
 
 # output

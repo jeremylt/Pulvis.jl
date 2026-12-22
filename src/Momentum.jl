@@ -158,6 +158,7 @@ function momentumequationneighbors!(
 )
     particleid = particleids[particleindex]
     typeid = typeids[particleindex]
+    v_i = view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3))
     a_i = view(a[typeid], ((particleid - 1) * 3 + 1):(particleid * 3))
 
     for j ∈ neighborindexes[particleindex]:(neighborindexes[particleindex + 1] - 1)
@@ -174,6 +175,7 @@ function momentumequationneighbors!(
             r[typeid][(particleid - 1) * 3 + 3],
         )
         absdistance = √(r_ij[1]^2 + r_ij[2]^2 + r_ij[3]^2)
+        v_j = view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3))
 
         # specific coefficient
         # TODO - for boundary particle need to compute density here or earlier
@@ -214,8 +216,8 @@ function momentumequationneighbors!(
             momentumformulation,
             ρ[typeid][particleid],
             ρ_neighbor,
-            view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
-            view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3)),
+            v_i,
+            v_j,
             dimension + 2,
             μ_dynamic[typeid],
             μ_dynamic[neighbortypeid],
@@ -229,6 +231,8 @@ function momentumequationneighbors!(
 
         # transport velocity
         if !isempty(a_modified[typeid])
+            v_modified_i =
+                view(v_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3))
             a_modified_i =
                 view(a_modified[typeid], ((particleid - 1) * 3 + 1):(particleid * 3))
 
@@ -256,15 +260,12 @@ function momentumequationneighbors!(
                     momentumformulation,
                     ρ[typeid][particleid],
                     ρ_neighbor,
-                    view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
-                    view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3)),
+                    v_i,
+                    v_j,
                     speccoeff,
                     e_ij,
                     a_modified_i;
-                    v_modified_i = view(
-                        v_modified[typeid],
-                        ((particleid - 1) * 3 + 1):(particleid * 3),
-                    ),
+                    v_modified_i = v_modified_i,
                     v_modified_j = v_modified_j,
                 )
             elseif transportvelocityformulation == TransportVelocityFormulation.Generalized
@@ -301,15 +302,12 @@ function momentumequationneighbors!(
                     momentumformulation,
                     ρ[typeid][particleid],
                     ρ_neighbor,
-                    view(v[typeid], ((particleid - 1) * 3 + 1):(particleid * 3)),
-                    view(v[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3)),
+                    v_i,
+                    v_j,
                     speccoeff,
                     e_ij,
                     a_modified_i;
-                    v_modified_i = view(
-                        v_modified[typeid],
-                        ((particleid - 1) * 3 + 1):(particleid * 3),
-                    ),
+                    v_modified_i = v_modified_i,
                     v_modified_j = v_modified_j,
                 )
             end

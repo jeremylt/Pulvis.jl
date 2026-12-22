@@ -485,6 +485,6 @@ function buildpairlist!(
         end
     end
     neighborindexes[numparticles + 1] = current
-    neighborindexes[(current + 1):end] .= 0
+    neighborindexes[(current + 1)] = 0
     return nothing
 end

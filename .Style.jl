@@ -14,7 +14,7 @@ format([
         "src",
         "test",
         "examples",
-        # "docs"
+        "docs",
     ],
     align_assignment = true,
     always_use_return = true,

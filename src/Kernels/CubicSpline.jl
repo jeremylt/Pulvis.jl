@@ -55,7 +55,7 @@ Compute the normalization constant of the kernel
 
   - `shape::Kernel.Type`:  kernel shape
   - `dimension::Int`:      spatial dimension
-  - `h_inv::PulvisScalar`: inverse of the support radius
+  - `h_inv::PulvisScalar`: inverse of the smoothing length h
 
 # Returns:
 
@@ -99,7 +99,7 @@ Compute the normalization constant of the kernel
 
   - `shape::Kernel.Type`:  kernel shape
   - `dimension::Int`:      spatial dimension
-  - `h_inv::PulvisScalar`: inverse of the support radius
+  - `h_inv::PulvisScalar`: inverse of the smoothing length h
 
 # Returns:
 
@@ -143,7 +143,7 @@ Compute the normalization constant of the kernel
 
   - `shape::Kernel.Type`:  kernel shape
   - `dimension::Int`:      spatial dimension
-  - `h_inv::PulvisScalar`: inverse of the support radius
+  - `h_inv::PulvisScalar`: inverse of the smoothing length h
 
 # Returns:
 

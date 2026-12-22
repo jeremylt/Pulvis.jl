@@ -4,7 +4,7 @@
 
 """
 ```julia
-boundaryfunction_default!(r, t, comp)
+boundaryfunction_default(r, t, comp)
 ```
 
 Default boundary function
@@ -84,7 +84,7 @@ Set values of boundary particles based upon prescribed boundary functions
   - `time::PulvisScalar`:     current solver time
   - `functions::Array`:       input array of boundary functions
   - `normals::Array`:         input array of boundary normals
-  - `numparticles::Int`:      number of Neumann boundary particles
+  - `numparticles::Int`:      number of Dirichlet boundary particles
   - `boundaryid::Array{Int}`: input array of particle boundary ids
   - `r::Array{PulvisScalar}`: input array of particle positions
   - `v::Array{PulvisScalar}`: output array of particle velocities
@@ -114,14 +114,13 @@ end
 
 """
 ```julia
-prescribeopenboundarystates!(time, boundarydata, typeinfo, boundaryid, r, v)
+prescribeopenboundarystates!(time, boundarydata, typeinfo, boundaryid, r, v, p)
 ```
 
 Set values of boundary particles based upon prescribed boundary functions
 
 # Arguments:
 
-  - `typeinfo::Array{TypeInfo}`:   input array of particle type information
   - `time::PulvisScalar`:          current solver time
   - `boundarydata::Dict`:          input/output dictionary of open boundary parameters and functions
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information

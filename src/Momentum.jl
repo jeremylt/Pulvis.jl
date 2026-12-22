@@ -47,14 +47,14 @@ Sum the momentum contributions to the particle from neighbor particles
   - `μ_bulk::Array{PulvisScalar}`:                                     input array of bulk viscosity for each particle type
   - `p_background::Array{PulvisScalar}`:                               input array of background pressure for each particle type
   - `r::StateData`:                                                    input arrays of particle positions by particle type and id
-  - `radius::StateData`:                                               input arrays of particle radi by particle type and id
+  - `radius::StateData`:                                               input arrays of particle radii by particle type and id
   - `m::StateData`:                                                    input arrays of particle masses by particle type and id
   - `ρ::StateData`:                                                    input arrays of particle densities by particle type and id
   - `p::StateData`:                                                    input arrays of particle pressures by particle type and id
   - `p_boundary::StateData`:                                           input arrays of particle boundary pressures by particle type and id
   - `v::StateData`:                                                    input arrays of particle velocities by particle type and id
   - `a::StateData`:                                                    output arrays of particle acceleration by particle type and id
-  - `v_modified::StateData`:                                           output arrays of modified particle velocities by particle type and id
+  - `v_modified::StateData`:                                           input arrays of modified particle velocities by particle type and id
   - `a_modified::StateData`:                                           output arrays of modified particle acceleration by particle type and id
 
 # Returns:
@@ -120,7 +120,7 @@ Pulvis.momentumequationneighbors!(
 
 # verify
 @assert a[typeids[particleindex]][((particleids[particleindex] - 1) * 3 + 1):(particleids[particleindex] * 3)] ≈
-        [919.5214345609768, 1316.9243232702154, 0.0]
+        [305.2493518435452, 436.26577537033535, 0.0]
 neighborindex = neighborindexes[3]
 @assert a[typeids[neighborindex]][((particleids[neighborindex] - 1) * 3 + 1):(particleids[neighborindex] * 3)] ≈
         [0.0, 0.0, 0.0]
@@ -276,7 +276,8 @@ function momentumequationneighbors!(
                     absdistance,
                     smoothinglength(shape, dimension, radius[typeid][particleid]),
                 )
-                p_background_mod = min(10.0 * p[typeid][particleid], p_background[typeid])
+                p_background_mod =
+                    min(abs(10.0 * p[typeid][particleid]), p_background[typeid])
 
                 generalizedbackgroundpressure!(
                     momentumformulation,

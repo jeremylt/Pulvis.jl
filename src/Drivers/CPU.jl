@@ -29,7 +29,7 @@ Compute the density of all particles on the CPU
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
   - `r::StateData`:                input arrays of particle positions by particle type and id
-  - `radius::StateData`:           input arrays of particle radi by particle type and id
+  - `radius::StateData`:           input arrays of particle radii by particle type and id
   - `m::StateData`:                input arrays of particle masses by particle type and id
   - `ρ::StateData`:                output arrays of particle densities by particle type and id
 
@@ -174,13 +174,15 @@ computeforces_cpu!(
     shape,
     dimension,
     momentumformulation,
+    transportvelocityformulation,
     typeinfo,
     particleids,
     typeids,
-    neighborids,
+    neighborindexes,
     ρ_0,
     μ_dynamic,
     μ_bulk,
+    p_background,
     r,
     radius,
     m,
@@ -211,14 +213,14 @@ Compute the forces for all particles on the CPU
   - `μ_bulk::Array{PulvisScalar}`:                                     input array of bulk viscosity by particle type
   - `p_background::Array{PulvisScalar}`:                               input array of background pressure by particle type
   - `r::StateData`:                                                    input arrays of particle positions by particle type and id
-  - `radius::StateData`:                                               input arrays of particle radi by particle type and id
+  - `radius::StateData`:                                               input arrays of particle radii by particle type and id
   - `m::StateData`:                                                    input arrays of particle masses by particle type and id
   - `ρ::StateData`:                                                    input arrays of particle densities by particle type and id
   - `p::StateData`:                                                    input arrays of particle pressures by particle type and id
   - `p_boundary::StateData`:                                           input arrays of particle boundary pressures by particle type and id
-  - `v::StateData`:                                                    output arrays of particle velocities by particle type and id
+  - `v::StateData`:                                                    input arrays of particle velocities by particle type and id
   - `a::StateData`:                                                    output arrays of particle acceleration by particle type and id
-  - `v_modified::StateData`:                                           output arrays of modified particle velocities by particle type and id
+  - `v_modified::StateData`:                                           input arrays of modified particle velocities by particle type and id
   - `a_modified::StateData`:                                           output arrays of modified particle acceleration by particle type and id
 
 # Returns:

@@ -84,9 +84,9 @@ Sum the density contributions to the particle from neighbor particles
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
   - `r::StateData`:                input arrays of particle positions by particle type and id
-  - `radius::StateData`:           input arrays of particle radi by particle type and id
+  - `radius::StateData`:           input arrays of particle radii by particle type and id
   - `m::StateData`:                input arrays of particle masses by particle type and id
-  - `ρ::StateData`:                output arrays of particle densities by particle type and id
+  - `ρ::StateData`:                input/output arrays of particle densities by particle type and id
 
 # Returns:
 

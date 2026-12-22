@@ -411,13 +411,16 @@ Compute the modified velocity force contribution
   - `momentumformulation::MomentumFormulation.Type`: momentum formulation type
   - `ρ_i::PulvisScalar`:                             density of first particle
   - `ρ_j::PulvisScalar`:                             density of second particle
-  - `v_i::PulvisScalar`:                             velocity of first particle
-  - `v_j::PulvisScalar`:                             velocity of second particle
+  - `v_i::Array{PulvisScalar}`:                      velocity of first particle
+  - `v_j::Array{PulvisScalar}`:                      velocity of second particle
   - `speccoeff::PulvisScalar`:                       specific coefficient
   - `e_ij::Array{PulvisScalar}`:                     normalized vector between particles
   - `a_modified::Array{PulvisScalar}`:               output modified acceleration array to sum in the background pressure forces
-  - `v_modified_i::Array{PulvisScalar}`:             modified velocity of first particle, optional
-  - `v_modified_j::Array{PulvisScalar}`:             modified velocity of second particle, optional
+
+# Keyword Arguments:
+
+  - `v_modified_i::Array{PulvisScalar}`:             input modified velocity of first particle, optional
+  - `v_modified_j::Array{PulvisScalar}`:             input modified velocity of second particle, optional
 
 # Returns:
 

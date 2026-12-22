@@ -29,7 +29,7 @@ Compute the density of a single particle on a single GPU thread
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
   - `r::StateData`:                input arrays of particle positions by particle type and id
-  - `radius::StateData`:           input arrays of particle radi by particle type and id
+  - `radius::StateData`:           input arrays of particle radii by particle type and id
   - `m::StateData`:                input arrays of particle masses by particle type and id
   - `ρ::StateData`:                output arrays of particle densities by particle type and id
 
@@ -52,6 +52,13 @@ function computedensity_particle!(
     i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
     if i <= numparticles
+        particleids = CUDA.Const(particleids)
+        typeids = CUDA.Const(typeids)
+        neighborindexes = CUDA.Const(neighborindexes)
+        r = map(CUDA.Const, r)
+        radius = map(CUDA.Const, radius)
+        m = map(CUDA.Const, m)
+
         particleid = particleids[i]
         typeid = typeids[i]
 
@@ -106,7 +113,7 @@ Compute the density of all particles on the GPU
   - `typeids::Array{Int}`:         input array of particle type ids
   - `neighborindexes::Array{Int}`: input array of neighbor particle global indexes
   - `r::StateData`:                input arrays of particle positions by particle type and id
-  - `radius::StateData`:           input arrays of particle radi by particle type and id
+  - `radius::StateData`:           input arrays of particle radii by particle type and id
   - `m::StateData`:                input arrays of particle masses by particle type and id
   - `ρ::StateData`:                output arrays of particle densities by particle type and id
 
@@ -224,6 +231,14 @@ function computepressure_particle!(
     i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
     if i <= numparticles
+        particleids = CUDA.Const(particleids)
+        typeids = CUDA.Const(typeids)
+        ρ = map(CUDA.Const, ρ)
+        ρ_0 = CUDA.Const(ρ_0)
+        c = CUDA.Const(c)
+        refdensityfactor = CUDA.Const(refdensityfactor)
+        exponent = CUDA.Const(exponent)
+
         particleid = particleids[i]
         typeid = typeids[i]
 
@@ -344,7 +359,7 @@ computeforces_particle!(
     transportvelocityformulation,
     particleids,
     typeids,
-    neighborids,
+    neighborindexes,
     ρ_0,
     μ_dynamic,
     μ_bulk,
@@ -379,14 +394,14 @@ Compute the forces for a single particle on a single GPU thread
   - `μ_bulk::Array{PulvisScalar}`:                                     input array of bulk viscosity by particle type
   - `p_background::Array{PulvisScalar}`:                               input array of background pressure by particle type
   - `r::StateData`:                                                    input arrays of particle positions by particle type and id
-  - `radius::StateData`:                                               input arrays of particle radi by particle type and id
+  - `radius::StateData`:                                               input arrays of particle radii by particle type and id
   - `m::StateData`:                                                    input arrays of particle masses by particle type and id
   - `ρ::StateData`:                                                    input arrays of particle densities by particle type and id
   - `p::StateData`:                                                    input arrays of particle pressures by particle type and id
   - `p_boundary::StateData`:                                           input arrays of particle boundary pressures by particle type and id
-  - `v::StateData`:                                                    output arrays of particle velocities by particle type and id
+  - `v::StateData`:                                                    input arrays of particle velocities by particle type and id
   - `a::StateData`:                                                    output arrays of particle acceleration by particle type and id
-  - `v_modified::StateData`:                                           output arrays of modified particle velocities by particle type and id
+  - `v_modified::StateData`:                                           input arrays of modified particle velocities by particle type and id
   - `a_modified::StateData`:                                           output arrays of modified particle acceleration by particle type and id
 
 # Returns:
@@ -420,6 +435,22 @@ function computeforces_particle!(
     i = Int((blockIdx().x - 1) * blockDim().x + threadIdx().x)
 
     if i <= numparticles
+        particleids = CUDA.Const(particleids)
+        typeids = CUDA.Const(typeids)
+        neighborindexes = CUDA.Const(neighborindexes)
+        ρ_0 = CUDA.Const(ρ_0)
+        μ_dynamic = CUDA.Const(μ_dynamic)
+        μ_bulk = CUDA.Const(μ_bulk)
+        p_background = CUDA.Const(p_background)
+        r = map(CUDA.Const, r)
+        radius = map(CUDA.Const, radius)
+        m = map(CUDA.Const, m)
+        ρ = map(CUDA.Const, ρ)
+        p = map(CUDA.Const, p)
+        p_boundary = map(CUDA.Const, p_boundary)
+        v = map(CUDA.Const, v)
+        v_modified = map(CUDA.Const, v_modified)
+
         momentumequationneighbors!(
             shape,
             dimension,
@@ -458,7 +489,7 @@ computeforces_cuda!(
     typeinfo,
     particleids,
     typeids,
-    neighborids,
+    neighborindexes,
     ρ_0,
     μ_dynamic,
     μ_bulk,
@@ -488,19 +519,19 @@ Compute the forces for all particles on the GPU
   - `particleids::Array{Int}`:                                         input array of local particle ids by type
   - `typeids::Array{Int}`:                                             input array of particle type ids
   - `neighborindexes::Array{Int}`:                                     input array of neighbor particle global indexes
-  - `ρ_0::Array{PulvisScalar}:                                         input array of initial densities by particle type
+  - `ρ_0::Array{PulvisScalar}`:                                        input array of initial densities by particle type
   - `μ_dynamic::Array{PulvisScalar}`:                                  input array of dynamic viscosity by particle type
   - `μ_bulk::Array{PulvisScalar}`:                                     input array of bulk viscosity by particle type
   - `p_background::Array{PulvisScalar}`:                               input array of background pressure by particle type
   - `r::StateData`:                                                    input arrays of particle positions by particle type and id
-  - `radius::StateData`:                                               input arrays of particle radi by particle type and id
+  - `radius::StateData`:                                               input arrays of particle radii by particle type and id
   - `m::StateData`:                                                    input arrays of particle masses by particle type and id
   - `ρ::StateData`:                                                    input arrays of particle densities by particle type and id
   - `p::StateData`:                                                    input arrays of particle pressures by particle type and id
   - `p_boundary::StateData`:                                           input arrays of particle boundary pressures by particle type and id
-  - `v::StateData`:                                                    output arrays of particle velocities by particle type and id
+  - `v::StateData`:                                                    input arrays of particle velocities by particle type and id
   - `a::StateData`:                                                    output arrays of particle acceleration by particle type and id
-  - `v_modified::StateData`:                                           output arrays of modified particle velocities by particle type and id
+  - `v_modified::StateData`:                                           input arrays of modified particle velocities by particle type and id
   - `a_modified::StateData`:                                           output arrays of modified particle acceleration by particle type and id
 
 # Returns:

@@ -35,7 +35,7 @@ dWdr_ij = 0.3
 speccoeff = Pulvis.specificcoefficient(momentumformulation, ρ_i, ρ_j, m_i, m_j, dWdr_ij)
 
 # verify
-@assert speccoeff ≈ dWdr_ij * m_i
+@assert speccoeff ≈ dWdr_ij * m_j
 
 # output
 
@@ -48,7 +48,7 @@ function specificcoefficient_Monagahn(
     m_j::PulvisScalar,
     dWdr_ij::PulvisScalar,
 )
-    return dWdr_ij * m_i
+    return dWdr_ij * m_j
 end
 
 """
@@ -436,8 +436,11 @@ Compute the modified velocity force contribution
   - `speccoeff::PulvisScalar`:                       specific coefficient
   - `e_ij::Array{PulvisScalar}`:                     normalized vector between particles
   - `a_modified::Array{PulvisScalar}`:               output modified acceleration array to sum in the background pressure forces
-  - `v_modified_i::Array{PulvisScalar}`:             modified velocity of first particle, optional
-  - `v_modified_j::Array{PulvisScalar}`:             modified velocity of second particle, optional
+
+  # Keyword Arguments:
+
+  - `v_modified_i::Array{PulvisScalar}`:             input modified velocity of first particle, optional
+  - `v_modified_j::Array{PulvisScalar}`:             input modified velocity of second particle, optional
 
 # Returns:
 

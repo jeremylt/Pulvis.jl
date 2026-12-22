@@ -57,7 +57,7 @@ end
 
 """
 ```julia
-addparticlestate!(name, dimension, stateinfo)
+addparticlestate!(name, dimension, type, stateinfo)
 ```
 
 Add a particle state name and dimension
@@ -66,6 +66,7 @@ Add a particle state name and dimension
 
   - `name::String`:                name of new particle state
   - `dimension::Int`:              dimension of new particle state
+  - `type::Type`:                  type of new particle state
   - `stateinfo::Array{StateInfo}`: input/output array of particle state information
 
 # Returns:
@@ -113,7 +114,7 @@ end
 
 """
 ```julia
-addparticlestatedata!(typename, typeinfo, statenames, stateinfo, particledata, initialize)
+addparticlestatedata!(typename, typeinfo, statenames, stateinfo, statedata, initialize)
 ```
 
 Add new particle state arrays for particle type
@@ -125,7 +126,7 @@ Add new particle state arrays for particle type
   - `statenames::Array{String}`:   input array of names of particle states to add
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
-  - `initialize::Bool`:            flag to initialize state data array (default True)
+  - `initialize::Bool`:            flag to initialize state data array, default `true`
 
 # Returns:
 
@@ -228,7 +229,7 @@ end
 
 """
 ```julia
-getparticlestatedata!(particledata, statename)
+getparticlestatedata(statedata, statename)
 ```
 
 Get the state data for a specific state
@@ -392,14 +393,14 @@ end
 
 """
 ```julia
-addparticles!(typename, numparticles, newdata, typeinfo, stateinfo, particledata)
+addparticles!(typename, numparticles, newdata, typeinfo, stateinfo, statedata)
 ```
 
 Add new particle state arrays for particle type
 
 # Arguments:
 
-  - `typename::String`:            name of particle type to remove particles for
+  - `typename::String`:            name of particle type to add particles for
   - `numparticles::Int`:           number of new particles to add
   - `newdata::Dict`:               input dictionary of new particle state data arrays
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information

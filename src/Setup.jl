@@ -87,8 +87,11 @@ Setup simulation data structures
   - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
-  - `isrestart::Bool`:             boolean flag for restart
-  - `usedevice::Bool`:             boolean flag to compute on device
+
+# Keyword Arguments:
+
+  - `isrestart::Bool`:             boolean flag for restart, default `false`
+  - `usedevice::Bool`:             boolean flag to compute on device, default `true`
 
 # Returns:
 
@@ -189,7 +192,10 @@ Read input file and generate initial particles
   - `materialdata::Dict`:          input/output dictionary of material parameter arrays
   - `stateinfo::Array{StateInfo}`: input array of particle state information
   - `statedata::Dict`:             input/output dictionary of particle state data arrays
-  - `usedevice::Bool`:             boolean flag to compute on device
+
+# Keyword Arguments:
+
+  - `usedevice::Bool`:             boolean flag to compute on device, default `true`
 
 # Returns:
 

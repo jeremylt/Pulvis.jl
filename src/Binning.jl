@@ -19,7 +19,7 @@ Convert bin id to x/y/z ids
 
 # Returns:
 
-  - nothing
+  - (xid, yid, zid) bin location tuple
 
 # Example:
 
@@ -358,9 +358,8 @@ Populate list of particle pairs
 
   - `bininfo::BinInfo`:            info about background bin layout
   - `typeinfo::Array{TypeInfo}`:   input array of particle type information
-  - `typeinfo::Array{TypeInfo}`:   input array of particle type information
   - `r::StateData`:                input arrays of particle positions by particle type and id
-  - `radius::StateData`:           input arrays of particle radi by particle type and id
+  - `radius::StateData`:           input arrays of particle radii by particle type and id
   - `particleids::Array{Int}`:     output array of local particle ids by type
   - `typeids::Array{Int}`:         output array of particle type ids
   - `neighborindexes::Array{Int}`: output array of neighbor particle global indexes
@@ -386,7 +385,7 @@ bininfo = BinInfo(lower, upper, width, counts)
 
 # particle data
 r = StateData{2}([[0.0, 2.5, 2.5, 0.0, 1.0, 2.0, 0.5, 2.0, 3.5], [1.0, 3.0, 5.0]])
-radius = StateData{2}([[2.0, 2.0, 1.0], [2.0]])
+radius = StateData{2}([[2.0, 2.0, 1.5], [2.0]])
 
 # build particle pair lists
 particleids::AbstractArray{Int} = []
@@ -399,7 +398,7 @@ Pulvis.buildpairlist!(typeinfo, bininfo, r, radius, particleids, typeids, neighb
 @assert typeids == [1, 1, 1, 2]
 #                           --- offsets ---  -- neighbors --
 #                                           |  1  |  2  | 4|
-@assert neighborindexes[1:10] == [6, 8, 10, 10, 11, 2, 3, 1, 3, 3]
+@assert neighborindexes[1:10] == [6, 8, 9, 10, 10, 2, 3, 1, 1, 0]
 
 # output
 
@@ -471,8 +470,10 @@ function buildpairlist!(
                 neighbortypeid = typeids[neighborindex]
                 neighborid = particleids[neighborindex]
                 r_j = view(r[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3))
-                if ((r_i[1] - r_j[1])^2 + (r_i[2] - r_j[2])^2 + (r_i[3] - r_j[3])^2) <=
-                   radius_i_2
+                absdistance_2 =
+                    ((r_i[1] - r_j[1])^2 + (r_i[2] - r_j[2])^2 + (r_i[3] - r_j[3])^2)
+                if absdistance_2 <= radius_i_2 &&
+                   absdistance_2 <= radius[neighbortypeid][neighborid]^2
                     if neighborindexessize < current
                         resize!(neighborindexes, Int(ceil(neighborindexessize * 1.2)))
                         neighborindexessize = length(neighborindexes)
@@ -484,6 +485,6 @@ function buildpairlist!(
         end
     end
     neighborindexes[numparticles + 1] = current
-    neighborindexes[(current + 1)] = 0
+    neighborindexes[current] = 0
     return nothing
 end

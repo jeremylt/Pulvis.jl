@@ -1091,7 +1091,7 @@ function gradwij_QuinticSpline_1D!(
     e_ij::AbstractArray{PulvisScalar},
     gradW_ij::AbstractArray{PulvisScalar},
 )
-    gradW_ij .= e_ij * dwdrij_QuinticSpline_1D(r_ij, support)
+    gradW_ij .= e_ij .* dwdrij_QuinticSpline_1D(r_ij, support)
     return nothing
 end
 
@@ -1148,7 +1148,7 @@ function gradwij_QuinticSpline_2D!(
     e_ij::AbstractArray{PulvisScalar},
     gradW_ij::AbstractArray{PulvisScalar},
 )
-    gradW_ij .= e_ij * dwdrij_QuinticSpline_2D(r_ij, support)
+    gradW_ij .= e_ij .* dwdrij_QuinticSpline_2D(r_ij, support)
     return nothing
 end
 
@@ -1205,6 +1205,6 @@ function gradwij_QuinticSpline_3D!(
     e_ij::AbstractArray{PulvisScalar},
     gradW_ij::AbstractArray{PulvisScalar},
 )
-    gradW_ij .= e_ij * dwdrij_QuinticSpline_3D(r_ij, support)
+    gradW_ij .= e_ij .* dwdrij_QuinticSpline_3D(r_ij, support)
     return nothing
 end

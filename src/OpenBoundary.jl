@@ -107,7 +107,7 @@ function prescribeopenboundarystates_dirichlet!(
         r_i = view(r, ((particleid_i - 1) * 3 + 1):(particleid_i * 3))
 
         v[((particleid_i - 1) * 3 + 1):(particleid_i * 3)] .=
-            -functions[boundaryid_i](r_i, time, 0) * normals[boundaryid_i]
+            -functions[boundaryid_i](r_i, time, 0) .* normals[boundaryid_i]
     end
     return nothing
 end
@@ -230,9 +230,8 @@ function checkopenboundaryphasechange!(
         numboundaries = length(normals)
 
         for particleid_i ∈ 1:numparticles
+            r_i = view(r[fluidtypeindex], ((particleid_i - 1) * 3 + 1):(particleid_i * 3))
             for boundaryid_j ∈ 1:numboundaries
-                r_i =
-                    view(r[fluidtypeindex], ((particleid_i - 1) * 3 + 1):(particleid_i * 3))
                 distancefromplane =
                     normals[boundaryid_j][1] * (r_i[1] - planepoints[boundaryid_j][1]) +
                     normals[boundaryid_j][2] * (r_i[2] - planepoints[boundaryid_j][2]) +
@@ -253,7 +252,7 @@ function checkopenboundaryphasechange!(
     end
 
     # boundary particles to move
-    for boundaryname ∈ ["open boundary, Neumann phase", "open boundary, Dirichlet phase"]
+    for boundaryname ∈ ("open boundary, Neumann phase", "open boundary, Dirichlet phase")
         particlestomovetofluid::Vector{Int} = []
         particlestoremoveboundary::Vector{Int} = []
 
@@ -275,8 +274,7 @@ function checkopenboundaryphasechange!(
                     # change over to fluid phase
                     push!(particlestomovetofluid, particleid_i)
                     r_i .+=
-                        numparticlesperdirection *
-                        initialparticlespacing *
+                        (numparticlesperdirection * initialparticlespacing) .*
                         normals[boundaryid_i]
                 elseif distancefromplane > maxinteractiondistance
                     push!(particlestoremoveboundary, particleid_i)

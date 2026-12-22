@@ -60,23 +60,24 @@ function preinteractionroutine_semiimpliciteuler!(
     hasangularacceleration =
         findfirst(s -> s.name == "angular acceleration", stateinfo) != nothing
 
-    for i ∈ 1:length(typeinfo)
-        if typeinfo[i].name == "boundary phase" || typeinfo[i].name == "rigid phase"
+    for typeid ∈ 1:length(typeinfo)
+        if typeinfo[typeid].name == "boundary phase" ||
+           typeinfo[typeid].name == "rigid phase"
             continue
         end
 
         # update velocity and position, then clear acceleration
-        statedata["velocity"][i] .+= timeinfo.dt * statedata["acceleration"][i]
-        statedata["position"][i] .+= timeinfo.dt * statedata["velocity"][i]
-        statedata["acceleration"][i] .= 0.0
+        statedata["velocity"][typeid] .+= timeinfo.dt .* statedata["acceleration"][typeid]
+        statedata["position"][typeid] .+= timeinfo.dt .* statedata["velocity"][typeid]
+        statedata["acceleration"][typeid] .= 0.0
 
         # update angular velocity and acceleration
         if hasangularvelocity && hasangularacceleration
-            if length(statedata["angular velocity"][i]) > 0 &&
-               length(statedata["angular acceleration"][i]) > 0
-                statedata["angular velocity"][i] .+=
-                    timeinfo.dt * statedata["angular acceleration"][i]
-                statedata["angular acceleration"][i] .= 0.0
+            if !isempty(statedata["angular velocity"][typeid]) &&
+               !isempty(statedata["angular acceleration"][typeid])
+                statedata["angular velocity"][typeid] .+=
+                    timeinfo.dt .* statedata["angular acceleration"][typeid]
+                statedata["angular acceleration"][typeid] .= 0.0
             end
         end
     end

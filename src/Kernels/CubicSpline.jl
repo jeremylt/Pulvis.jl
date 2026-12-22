@@ -1001,7 +1001,7 @@ function gradwij_CubicSpline_1D!(
     e_ij::AbstractArray{PulvisScalar},
     gradW_ij::AbstractArray{PulvisScalar},
 )
-    gradW_ij .= e_ij * dwdrij_CubicSpline_1D(r_ij, support)
+    gradW_ij .= e_ij .* dwdrij_CubicSpline_1D(r_ij, support)
     return nothing
 end
 
@@ -1058,7 +1058,7 @@ function gradwij_CubicSpline_2D!(
     e_ij::AbstractArray{PulvisScalar},
     gradW_ij::AbstractArray{PulvisScalar},
 )
-    gradW_ij .= e_ij * dwdrij_CubicSpline_2D(r_ij, support)
+    gradW_ij .= e_ij .* dwdrij_CubicSpline_2D(r_ij, support)
     return nothing
 end
 
@@ -1115,6 +1115,6 @@ function gradwij_CubicSpline_3D!(
     e_ij::AbstractArray{PulvisScalar},
     gradW_ij::AbstractArray{PulvisScalar},
 )
-    gradW_ij .= e_ij * dwdrij_CubicSpline_3D(r_ij, support)
+    gradW_ij .= e_ij .* dwdrij_CubicSpline_3D(r_ij, support)
     return nothing
 end

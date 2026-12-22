@@ -55,37 +55,40 @@ function preinteractionroutine_velocityverlet!(
     hasmodifiedacceleration =
         findfirst(s -> s.name == "modified acceleration", stateinfo) != nothing
 
-    for i ∈ 1:length(typeinfo)
-        if typeinfo[i].name == "boundary phase" || typeinfo[i].name == "rigid phase"
+    for typeid ∈ 1:length(typeinfo)
+        if typeinfo[typeid].name == "boundary phase" ||
+           typeinfo[typeid].name == "rigid phase"
             continue
         end
 
         # update velocity and position, then clear acceleration
-        statedata["velocity"][i] .+= (timeinfo.dt / 2.0) * statedata["acceleration"][i]
-        statedata["acceleration"][i] .= 0.0
+        statedata["velocity"][typeid] .+=
+            (timeinfo.dt / 2.0) .* statedata["acceleration"][typeid]
+        statedata["acceleration"][typeid] .= 0.0
 
         # update angular velocity and acceleration
         if hasangularvelocity && hasangularacceleration
-            if length(statedata["angular velocity"][i]) > 0 &&
-               length(statedata["angular acceleration"][i]) > 0
-                statedata["angular velocity"][i] .+=
-                    (timeinfo.dt / 2.0) * statedata["angular acceleration"][i]
-                statedata["angular acceleration"][i] .= 0.0
+            if !isempty(statedata["angular velocity"][typeid]) &&
+               !isempty(statedata["angular acceleration"][typeid])
+                statedata["angular velocity"][typeid] .+=
+                    (timeinfo.dt / 2.0) .* statedata["angular acceleration"][typeid]
+                statedata["angular acceleration"][typeid] .= 0.0
             end
         end
 
         # update position
         if hasmodifiedvelocity &&
            hasmodifiedacceleration &&
-           length(statedata["modified velocity"][i]) > 0 &&
-           length(statedata["modified acceleration"][i]) > 0
-            statedata["modified velocity"][i] .= statedata["velocity"][i]
-            statedata["modified velocity"][i] .+=
-                (timeinfo.dt / 2.0) * statedata["modified acceleration"][i]
-            statedata["modified acceleration"][i] .= 0.0
-            statedata["position"][i] .+= timeinfo.dt * statedata["modified velocity"][i]
+           !isempty(statedata["modified velocity"][typeid]) &&
+           !isempty(statedata["modified acceleration"][typeid])
+            statedata["modified velocity"][typeid] .= statedata["velocity"][typeid]
+            statedata["modified velocity"][typeid] .+=
+                (timeinfo.dt / 2.0) .* statedata["modified acceleration"][typeid]
+            statedata["modified acceleration"][typeid] .= 0.0
+            statedata["position"][typeid] .+=
+                timeinfo.dt .* statedata["modified velocity"][typeid]
         else
-            statedata["position"][i] .+= timeinfo.dt * statedata["velocity"][i]
+            statedata["position"][typeid] .+= timeinfo.dt .* statedata["velocity"][typeid]
         end
     end
     return nothing
@@ -120,21 +123,23 @@ function postinteractionroutine_velocityverlet!(
     hasangularacceleration =
         findfirst(s -> s.name == "angular acceleration", stateinfo) != nothing
 
-    for i ∈ 1:length(typeinfo)
-        if typeinfo[i].name == "boundary phase" || typeinfo[i].name == "rigid phase"
+    for typeid ∈ 1:length(typeinfo)
+        if typeinfo[typeid].name == "boundary phase" ||
+           typeinfo[typeid].name == "rigid phase"
             continue
         end
 
         # update velocity
-        statedata["velocity"][i] .+= (timeinfo.dt / 2.0) * statedata["acceleration"][i]
-        statedata["acceleration"][i] .= 0.0
+        statedata["velocity"][typeid] .+=
+            (timeinfo.dt / 2.0) .* statedata["acceleration"][typeid]
+        statedata["acceleration"][typeid] .= 0.0
 
         # update angular velocity and acceleration
         if hasangularvelocity && hasangularacceleration
-            if length(statedata["angular velocity"][i]) > 0 &&
-               length(statedata["angular acceleration"][i]) > 0
-                statedata["angular velocity"][i] .+=
-                    (timeinfo.dt / 2.0) * statedata["angular acceleration"][i]
+            if !isempty(statedata["angular velocity"][typeid]) &&
+               !isempty(statedata["angular acceleration"][typeid])
+                statedata["angular velocity"][typeid] .+=
+                    (timeinfo.dt / 2.0) .* statedata["angular acceleration"][typeid]
             end
         end
     end

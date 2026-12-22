@@ -40,7 +40,7 @@ pulvissetinitialstates!(boundarydata, typeinfo, materialdata, statedata)
 timeinfo[1] = TimeInfo(
     timeinfo[1].current,
     timeinfo[1].dt,
-    0.05,
+    1.0,
     timeinfo[1].step,
     timeinfo[1].stepssincepairlistrebuild,
     3,

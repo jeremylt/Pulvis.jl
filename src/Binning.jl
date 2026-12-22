@@ -42,8 +42,8 @@ bininfo = BinInfo(lower, upper, width, counts)
 """
 function binidtodimids(bininfo::BinInfo, binid::Int)
     xid = mod1(binid, bininfo.counts[1])
-    yid = ceil(mod1(binid, bininfo.counts[1] * bininfo.counts[2]) / bininfo.counts[1])
-    zid = ceil(binid / (bininfo.counts[1] * bininfo.counts[2]))
+    yid = cld(mod1(binid, bininfo.counts[1] * bininfo.counts[2]), bininfo.counts[1])
+    zid = cld(binid, (bininfo.counts[1] * bininfo.counts[2]))
     return (xid, yid, zid)
 end
 
@@ -244,14 +244,9 @@ function particlestobins!(
     totalbins *= bininfo.counts[2]
     totalbins *= bininfo.counts[3]
     if length(bins) < totalbins
-        for i ∈ (length(bins) + 1):totalbins
+        for binid ∈ (length(bins) + 1):totalbins
             push!(bins, Vector{Int}([0]))
         end
-    end
-
-    # clear old data
-    for i ∈ 1:totalbins
-        bins[i] .= 0
     end
 
     # populate bins
@@ -269,7 +264,6 @@ function particlestobins!(
             )
             if length(bins[binid]) < bincounts[binid] + 1
                 resize!(bins[binid], Int(ceil((bincounts[binid] + 1) * 1.2)))
-                bins[binid][(bincounts[binid] + 1):end] .= 0
             end
             bins[binid][bincounts[binid] + 1] = particleid + count
             bincounts[binid] += 1
@@ -277,7 +271,16 @@ function particlestobins!(
         end
         count += numparticles
     end
-    binids[(count + 1):end] .= 0
+
+    # mark bin ends
+    if length(binids) > count
+        binids[(count + 1)] = 0
+    end
+    for binid ∈ 1:totalbins
+        if length(bins[binid]) > bincounts[binid]
+            bins[binid][bincounts[binid] + 1] = 0
+        end
+    end
     return nothing
 end
 
@@ -447,6 +450,7 @@ function buildpairlist!(
 
         # interaction radius
         radius_i = radius[typeid][particleid]
+        radius_i_2 = radius_i^2
 
         # check each neighbor bin
         binid = binids[particleindex]
@@ -455,18 +459,21 @@ function buildpairlist!(
             if neighborbin == -1
                 break
             end
+
             # check each neighbor in bin
             for neighborindex ∈ bins[neighborbin]
-                if neighborindex == particleindex || neighborindex == 0
+                if neighborindex == particleindex
                     continue
+                elseif neighborindex == 0
+                    break
                 end
 
                 # neighbor location
                 neighbortypeid = typeids[neighborindex]
                 neighborid = particleids[neighborindex]
                 r_j = view(r[neighbortypeid], ((neighborid - 1) * 3 + 1):(neighborid * 3))
-                if √((r_i[1] - r_j[1])^2 + (r_i[2] - r_j[2])^2 + (r_i[3] - r_j[3])^2) <=
-                   radius_i
+                if ((r_i[1] - r_j[1])^2 + (r_i[2] - r_j[2])^2 + (r_i[3] - r_j[3])^2) <=
+                   radius_i_2
                     if neighborindexessize < current
                         resize!(neighborindexes, Int(ceil(neighborindexessize * 1.2)))
                         neighborindexessize = length(neighborindexes)

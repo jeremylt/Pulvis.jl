@@ -705,7 +705,7 @@ pulvissetinitialstates!(boundarydata, typeinfo, materialdata, statedata)
 
 # verify
 for i ∈ 1:length(typeinfo)
-    if length(statedata["density"][i]) > 0
+    if !isempty(statedata["density"][i])
         @assert statedata["density"][i][1] ≈ materialdata["initial density"][i]
     end
     @assert statedata["radius"][i][1] ≈ materialdata["initial radius"][i]
@@ -728,7 +728,7 @@ function setinitialstates!(
     for i ∈ 1:length(typeinfo)
         # initial density
         ρ_0 = materialdata["initial density"][i]
-        if length(statedata["density"][i]) > 0
+        if !isempty(statedata["density"][i])
             statedata["density"][i] .= ρ_0
         end
 

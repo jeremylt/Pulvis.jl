@@ -107,7 +107,7 @@ function pressuregradient_Monagahn!(
     e_ij::AbstractArray{PulvisScalar},
     a::AbstractArray{PulvisScalar},
 )
-    a .+= -(p_i / ρ_i^2 + p_j / ρ_j^2) * speccoeff * e_ij
+    a .+= (-(p_i / ρ_i^2 + p_j / ρ_j^2) * speccoeff) .* e_ij
     return nothing
 end
 
@@ -237,16 +237,17 @@ function shearforces_Monagahn!(
 
     # diffusion
     diffusion_coeff = 5.0 * μ_scaled - μ_bulk
-    a .+= speccoeff * diffusion_coeff * inv_ρ_factor * v_ij
-
     # convection
     convection_coeff = kernelfac * (μ_bulk + μ_scaled)
+
     a .+=
-        speccoeff *
-        convection_coeff *
-        (v_ij[1] * e_ij[1] + v_ij[2] * e_ij[2] + v_ij[3] * e_ij[3]) *
-        inv_ρ_factor *
-        e_ij
+        (speccoeff * diffusion_coeff * inv_ρ_factor) .* v_ij .+
+        (
+            speccoeff *
+            convection_coeff *
+            (v_ij[1] * e_ij[1] + v_ij[2] * e_ij[2] + v_ij[3] * e_ij[3]) *
+            inv_ρ_factor
+        ) .* e_ij
     return nothing
 end
 
@@ -320,7 +321,7 @@ function standardbackgroundpressure_Monagahn!(
     e_ij::AbstractArray{PulvisScalar},
     a_modified::AbstractArray{PulvisScalar},
 )
-    a_modified .+= -speccoeff * p_background * (1.0 / ρ_i^2 + 1.0 / ρ_j^2) * e_ij
+    a_modified .+= (-speccoeff * p_background * (1.0 / ρ_i^2 + 1.0 / ρ_j^2)) .* e_ij
     return nothing
 end
 
@@ -403,7 +404,7 @@ function generalizedbackgroundpressure_Monagahn!(
     e_ij::AbstractArray{PulvisScalar},
     a_modified::AbstractArray{PulvisScalar},
 )
-    a_modified .+= -p_background_mod * m_j / ρ_i^2 * dWdr_ij_mod * e_ij
+    a_modified .+= (-p_background_mod * m_j / ρ_i^2 * dWdr_ij_mod) .* e_ij
     return nothing
 end
 
@@ -519,8 +520,8 @@ function modifiedvelocitycontribution_Monagahn!(
 )
     if v_modified_i != nothing
         a_modified .+=
-            speccoeff * (
-                (
+            (
+                speccoeff * (
                     (v_modified_i[1] - v_i[1]) * e_ij[1] +
                     (v_modified_i[2] - v_i[2]) * e_ij[2] +
                     (v_modified_i[3] - v_i[3]) * e_ij[3]
@@ -529,8 +530,8 @@ function modifiedvelocitycontribution_Monagahn!(
     end
     if v_modified_j != nothing
         a_modified .+=
-            speccoeff * (
-                (
+            (
+                speccoeff * (
                     (v_modified_j[1] - v_j[1]) * e_ij[1] +
                     (v_modified_j[2] - v_j[2]) * e_ij[2] +
                     (v_modified_j[3] - v_j[3]) * e_ij[3]

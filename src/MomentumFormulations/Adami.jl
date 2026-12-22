@@ -111,7 +111,7 @@ function pressuregradient_Adami!(
     e_ij::AbstractArray{PulvisScalar},
     a::AbstractArray{PulvisScalar},
 )
-    a .+= -((ρ_i * p_j + ρ_j * p_i) / (ρ_i + ρ_j)) * speccoeff * e_ij
+    a .+= (-((ρ_i * p_j + ρ_j * p_i) / (ρ_i + ρ_j)) * speccoeff) .* e_ij
     return nothing
 end
 
@@ -226,7 +226,7 @@ function shearforces_Adami!(
     end
 
     a .+=
-        speccoeff * (2.0 * μ_i * μ_j / (μ_i + μ_j)) / absdist *
+        (speccoeff * (2.0 * μ_i * μ_j / (μ_i + μ_j)) / absdist) .*
         SVector(v_i[1] - v_j[1], v_i[2] - v_j[2], v_i[3] - v_j[3])
     return nothing
 end
@@ -300,7 +300,7 @@ function standardbackgroundpressure_Adami!(
     e_ij::AbstractArray{PulvisScalar},
     a_modified::AbstractArray{PulvisScalar},
 )
-    a_modified .+= -speccoeff * p_background * e_ij
+    a_modified .+= (-speccoeff * p_background) .* e_ij
     return nothing
 end
 
@@ -384,7 +384,7 @@ function generalizedbackgroundpressure_Adami!(
     e_ij::AbstractArray{PulvisScalar},
     a_modified::AbstractArray{PulvisScalar},
 )
-    a_modified .+= -p_background_mod * m_i / ρ_i^2 * dWdr_ij_mod * e_ij
+    a_modified .+= (-p_background_mod * m_i / ρ_i^2 * dWdr_ij_mod) .* e_ij
     return nothing
 end
 
@@ -500,7 +500,8 @@ function modifiedvelocitycontribution_Adami!(
 )
     if v_modified_i != nothing
         a_modified .+=
-            speccoeff * (
+            (
+                speccoeff *
                 0.5 *
                 ρ_i *
                 (
@@ -512,7 +513,8 @@ function modifiedvelocitycontribution_Adami!(
     end
     if v_modified_j != nothing
         a_modified .+=
-            speccoeff * (
+            (
+                speccoeff *
                 0.5 *
                 ρ_j *
                 (

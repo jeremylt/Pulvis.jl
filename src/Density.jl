@@ -150,8 +150,8 @@ function sumweightedmassneighbors!(
     typeid = typeids[particleindex]
 
     # loop over pairs for target particle
-    for i ∈ neighborindexes[particleindex]:(neighborindexes[particleindex + 1] - 1)
-        neighborindex = neighborindexes[i]
+    for j ∈ neighborindexes[particleindex]:(neighborindexes[particleindex + 1] - 1)
+        neighborindex = neighborindexes[j]
         neighborid = particleids[neighborindex]
         neighbortypeid = typeids[neighborindex]
 

@@ -264,7 +264,7 @@ function momentumequationneighbors!(
                     v_j,
                     speccoeff,
                     e_ij,
-                    a_modified_i;
+                    a_i;
                     v_modified_i = v_modified_i,
                     v_modified_j = v_modified_j,
                 )

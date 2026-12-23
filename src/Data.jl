@@ -850,7 +850,7 @@ function copyparticles!(
         end
         if statename == "boundary id"
             statedata["boundary id"][typeindexdestination][(numparticlesdestination * statedimension + 1):(numparticlesaftercopy * statedimension)] .=
-                statedata["boundary id"][typeindexdestination][numparticlesdestination]
+                statedata["boundary id"][typeindexdestination][max(1, numparticlesdestination)]
         elseif startswith(statename, "modified")
             statedata[statename][typeindexdestination][(numparticlesdestination * statedimension + 1):(numparticlesaftercopy * statedimension)] .=
                 0.0

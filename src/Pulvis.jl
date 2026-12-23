@@ -24,23 +24,19 @@ using YAML
 # types
 include("Enums.jl")
 include("Types.jl")
-
 # utilities
 include("Binning.jl")
 include("Data.jl")
 include("Kernels.jl")
 include("OpenBoundary.jl")
-
 # physics
 include("EquationsOfState.jl")
 include("MomentumFormulations.jl")
 include("InteractionModels.jl")
 include("Density.jl")
 include("Momentum.jl")
-
 # time stepping
 include("TimeIntegrators.jl")
-
 # drivers
 include("Drivers.jl")
 include("Settings.jl")
